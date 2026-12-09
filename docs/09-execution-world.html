@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
+<meta name="theme-color" content="#0969da">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="index.html">目录</a>
+  <span class="crumb">第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval</span>
+</header>
+<main>
+<div class="nav nav-prev"><a href="08-system-prompt.html"><span>← 上一章</span>第 8 章 System Prompt 组装与上下文注入</a></div>
+<article>
+<h1 id="第-9-章-执行世界与沙箱fs-shell-subprocess-sandbox-approval">第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval</h1>
+<blockquote>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs"><code>packages/fs</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell"><code>packages/shell</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess"><code>packages/subprocess</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox"><code>packages/sandbox</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction"><code>packages/interaction</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/credentials"><code>packages/credentials</code></a>
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/filesystem.zh.md"><code>docs/subsystems/filesystem.zh.md</code></a>（745 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/sandbox.zh.md"><code>docs/subsystems/sandbox.zh.md</code></a> · 各包 README</p>
+</blockquote>
+<h2 id="本章目标">本章目标</h2>
+<p>第 7 章讲了工具怎么被调用。本章讲<strong>调用真的发生的那一刻</strong>——进程怎么起、文件怎么写、权限怎么被限制。读完你能回答：</p>
+<ol>
+<li>「One execution world」到底意味着什么？为什么把 fs 和 subprocess 指向远程，Bash / PTY / LSP 就<strong>一起</strong>搬走了，不需要各自的 fork？</li>
+<li><code>FsTarget</code> 为什么只有两个字段？它怎么同时表达本地路径和远程 URI？</li>
+<li><code>resolve(request) → spec</code> 这个拆分为什么是 DSH 点名的<strong>模板</strong>？</li>
+<li>子进程的环境为什么要被清洗？清掉什么、留下什么、为什么？</li>
+<li><code>SandboxPolicy</code> 为什么<strong>随调用走</strong>而不固定在 provider 上？</li>
+<li><code>ConfinedArgv</code> 为什么除了 <code>argv</code> 还要返回 <code>denialSignatures</code> 和 <code>runnerFailureRules</code>？</li>
+<li>沙箱的"fail closed"具体拒绝做什么？<code>full</code> 和 <code>partial</code> 的差别对调用方意味着什么？</li>
+<li>升级阶梯（escalation）为什么"只能更宽"？没有审批服务时会怎样？</li>
+</ol>
+<hr />
+<h2 id="91-最重要的一条主张one-execution-world">9.1 最重要的一条主张：one execution world</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L146"><code>docs/architecture.zh.md:146</code></a>：</p>
+<blockquote>
+<p>seam 正是替换一个提供方就能改变整个产品的原因。<strong>文件系统与进程提供方共享同一个执行世界，因此把它们指向远程沙箱，也就把 Bash、PTY 和 LSP 一并搬了过去，无需提供方专用 fork。</strong></p>
+</blockquote>
+<p>这是整个 DSH 可替换性主张里<strong>收益最大的一条</strong>。拆开看：</p>
+<pre><code>ctx.fs          ──┐
+ctx.subprocess  ──┼── 同一个 &quot;执行世界&quot;
+ctx.sandbox     ──┘
+       │
+       ├─→ Bash 工具（通过 ctx.shell）
+       ├─→ PTY / 持久终端（通过 ctx.subprocess.spawnTerminal）
+       ├─→ LSP（通过 ctx.subprocess 起语言服务器）
+       └─→ 文件工具（通过 ctx.fs）
+</code></pre>
+<p><strong>只要换掉这三个 provider，上面四个消费者全部跟着搬家。</strong> 不需要为"远程 Bash"写一个 Bash fork，也不需要为"远程 LSP"写一个 LSP fork——它们都只是调用 <code>ctx.fs</code> / <code>ctx.subprocess</code> 的普通消费者。</p>
+<h3 id="但沙箱不是换世界">但"沙箱"不是"换世界"</h3>
+<p>这里有一条容易混的边界。<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L12"><code>sandbox/README.md:12</code></a>：</p>
+<blockquote>
+<p>This is <strong>same-world confinement</strong>: the process still <strong>shares the host kernel and filesystem</strong>; use a <strong>container, microVM, or remote executor</strong> when the whole environment must be isolated.</p>
+</blockquote>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L1-L5"><code>sandbox.ts:1-5</code></a> 的模块注释说得更直接：</p>
+<blockquote>
+<p>Service Definition for the <strong>same-world</strong> process-confinement capability seam... <strong>Containers, microVMs, and remote execution replace the surrounding capability seam instead</strong>; this service shares the host kernel and filesystem.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>机制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>同一世界内约束</strong>（本包的 <code>ctx.sandbox</code>）</td>
+<td>bwrap / Landlock / Seatbelt / Windows ACL</td>
+</tr>
+<tr>
+<td><strong>换一个世界</strong></td>
+<td><strong>替换 <code>ctx.fs</code> + <code>ctx.subprocess</code> + <code>ctx.sandbox</code></strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>所以 sandbox 不是"更强的隔离"，而是"同一台机器上的文件效果策略"。</strong> 想要真正的隔离，换的是另外三个 seam。</p>
+<hr />
+<h2 id="92-四个-service-definition-对照">9.2 四个 Service Definition 对照</h2>
+<table>
+<thead>
+<tr>
+<th>seam</th>
+<th><code>ctx</code> 键</th>
+<th>必选方法</th>
+<th>形态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/fs/src/index.ts"><code>FileSystem</code></a></td>
+<td><code>ctx.fs</code></td>
+<td><code>readText</code> / <code>readBytes</code> / <code>readByteRange</code> / <code>listDir</code> / <code>writeText</code> / <code>editText</code> / <code>patchText</code> / <code>deleteFile</code> / <code>moveFile</code> / <code>stat</code> / <code>resolve</code></td>
+<td>10+ 个具体操作</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/shell/src/index.ts"><code>ShellExecutor</code></a></td>
+<td><code>ctx.shell</code></td>
+<td><code>resolve(request)</code> + <code>execute(spec)</code></td>
+<td><strong>两段式</strong></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts"><code>SubprocessRuntime</code></a></td>
+<td><code>ctx.subprocess</code></td>
+<td><code>resolveExecutable</code> / <code>terminalEnvironment</code> / <code>spawn</code> / <code>spawnTerminal</code></td>
+<td>完全显式</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts"><code>SandboxProvider</code></a></td>
+<td><code>ctx.sandbox</code></td>
+<td><code>confine(argv, policy, signal)</code></td>
+<td><strong>单方法</strong></td>
+</tr>
+</tbody>
+</table>
+<p>四者的粒度差异是有意的：<code>ctx.fs</code> 暴露细粒度操作（因为文件操作本身就是细粒度的），而 <code>ctx.sandbox</code> 只暴露一个 <code>confine</code>（因为它的职责就是把 argv 包一层）。</p>
+<hr />
+<h2 id="93-fstarget-的极简设计">9.3 <code>FsTarget</code> 的极简设计</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/fs/src/types.ts#L60-L68"><code>fs/types.ts:60-68</code></a>：</p>
+<pre><code class="language-ts">export interface FsTarget {
+  /** Opaque key for stale guards and target lookup. */
+  targetKey: FsTargetKey
+  /**
+   * Path for model/UI-facing output. May be a local absolute path,
+   * workspace-relative path, or remote URI depending on the backend.
+   */
+  displayPath: string
+}
+</code></pre>
+<p><strong>只有两个字段。</strong> 而且注意分工：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>targetKey</code></td>
+<td><strong>不透明</strong>——陈旧守卫和查找用；调用方不该解析它</td>
+</tr>
+<tr>
+<td><code>displayPath</code></td>
+<td><strong>面向模型/UI</strong>——可以是本地绝对路径、工作区相对路径，或<strong>远程 URI</strong></td>
+</tr>
+</tbody>
+</table>
+<p>这个设计的价值在于：<code>FsTarget</code> <strong>对"文件在哪"保持中立</strong>。一个远程后端可以返回 <code>sftp://host/path</code> 作为 <code>displayPath</code>，而 <code>targetKey</code> 是它自己的句柄。消费方（文件工具、UI）不需要知道区别。</p>
+<h3 id="16-个可路由错误码">16 个可路由错误码</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/fs/src/types.ts#L202-L219"><code>fs/types.ts:202-219</code></a>：</p>
+<pre><code class="language-ts">export const FS_ERROR_CODES = [
+  'FS_NOT_FOUND', 'FS_NOT_DIRECTORY', 'FS_NOT_TEXT', 'FS_NOT_REGULAR_FILE',
+  'FS_TOO_LARGE', 'FS_PERMISSION_DENIED', 'FS_SANDBOX_DENIED', 'FS_IO_ERROR',
+  'FS_STALE_VERSION', 'FS_NOT_OBSERVED', 'FS_AMBIGUOUS_EDIT', 'FS_EDIT_NOT_FOUND',
+  'FS_ABORTED', 'FS_PATCH_MISMATCH', 'FS_SAME_TARGET', 'FS_ALREADY_EXISTS',
+] as const
+</code></pre>
+<p>两个值得注意的：</p>
+<ul>
+<li><strong><code>FS_STALE_VERSION</code></strong> —— 乐观并发控制的失败。写操作可以带 <code>expected: { version }</code>，版本不匹配就拒绝。</li>
+<li><strong><code>FS_SANDBOX_DENIED</code></strong> —— <strong>沙箱拒绝和普通权限拒绝是两个不同的码</strong>。这很重要：前者意味着"策略生效了"，后者意味着"文件系统不允许"。第 7 章讲过 sandbox 的 <code>denialSignatures</code> 就是为区分这个服务的。</li>
+</ul>
+<h3 id="fs-事件单槽决策"><code>fs/*</code> 事件：单槽决策</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/fs/src/index.ts#L61-L85"><code>fs/fs/src/index.ts:61-85</code></a>：</p>
+<pre><code class="language-ts">'fs/write-intent'(target, actor, next): Promise&lt;FsWriteIntent | undefined&gt;   // @mode waterfall
+'fs/edit-intent'(target, actor, next): Promise&lt;{ version: FsVersion } | undefined&gt;
+'fs/delete-intent'(target, actor, next): ...
+</code></pre>
+<p>JSDoc 里有一句关键区别：</p>
+<blockquote>
+<p><strong>Single-slot decision</strong> ... Calling <code>next()</code> yields the bare provider's unconditional write; <strong>the first listener that returns an intent owns the decision rather than composing with peers.</strong></p>
+</blockquote>
+<p><strong>这是"单槽"而不是"累加"</strong>——第一个返回的监听器<strong>独占</strong>决策，不与后续组合。对比第 2 章的 waterfall 语义：这里用 waterfall 的<strong>短路</strong>特性表达"谁先决定谁负责"。</p>
+<p>用途就是<strong>先读后编辑</strong>：一个策略插件在这里返回"你必须先读过这个文件、且版本是 X"的守卫。</p>
+<hr />
+<h2 id="94-shellresolverequest-spec-模板">9.4 <code>shell</code>：<code>resolve(request) → spec</code> 模板</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/shell/src/index.ts#L78-L93"><code>shell/shell/src/index.ts:78-93</code></a>：</p>
+<pre><code class="language-ts">/**
+ * Apply implementation-owned defaults and caps to a request before execution.
+ */
+abstract resolve(request: ShellExecRequest): ShellExecSpec
+
+/**
+ * Prepare and spawn the command under its resolved deadline.
+ * @param spec - a resolved spec from {@link resolve}, never a raw request.
+ */
+abstract execute(spec: ShellExecSpec): Promise&lt;ShellExecution&gt;
+</code></pre>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 把这条点名为<strong>模板</strong>：</p>
+<blockquote>
+<p><strong>Explicit &gt; implicit at package boundaries</strong>: defaulting is an explicit <code>resolve(request): Spec</code> step in the owning implementation, <strong>never a hidden <code>?? default</code> inside <code>run()</code></strong> (the <code>dsh-shell</code> request/spec split is the template).</p>
+</blockquote>
+<h3 id="为什么要拆成两半">为什么要拆成两半</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>request</th>
+<th>spec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>谁产生</td>
+<td><strong>调用方</strong>（工具）</td>
+<td><strong>实现方</strong>（executor）</td>
+</tr>
+<tr>
+<td>描述</td>
+<td>"我想要什么"</td>
+<td>"实际要执行什么"</td>
+</tr>
+<tr>
+<td>默认值</td>
+<td>未填</td>
+<td>已补全、已封顶</td>
+</tr>
+<tr>
+<td>可测试性</td>
+<td>——</td>
+<td><strong>可以单独断言</strong></td>
+</tr>
+</tbody>
+</table>
+<p>如果把默认值塞进 <code>execute()</code> 里，就有两个问题：</p>
+<ol>
+<li><strong>无法单独验证补全逻辑</strong>（要真的起进程才能看到最终参数）。</li>
+<li><strong>补全规则散落在执行路径各处</strong>（<code>??</code> 写在哪个分支里只有读代码才知道）。</li>
+</ol>
+<p>拆开之后，<code>resolve()</code> 是<strong>纯函数</strong>，<code>execute()</code> 只接受完全确定的 spec。</p>
+<h3 id="另一条相关设计">另一条相关设计</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/shell/src/index.ts#L42-L47"><code>shell/shell/src/index.ts:42-47</code></a>：</p>
+<blockquote>
+<p>"Foreground" is a property of <strong>what the caller awaits</strong>, not of the spawn — a caller that awaits <code>result</code> ran the command in the foreground; one that keeps the handle ran it in the background.</p>
+</blockquote>
+<p><strong>前台/后台不是两种执行路径，而是同一个 handle 的两种等待方式。</strong> 这消除了"前台模式"和"后台模式"两套代码。</p>
+<hr />
+<h2 id="95-subprocess完全显式的-spec-与环境清洗">9.5 <code>subprocess</code>：完全显式的 spec 与环境清洗</h2>
+<h3 id="不应用任何默认">不应用任何默认</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts#L153-L160"><code>subprocess/src/index.ts:153-160</code></a>：</p>
+<pre><code class="language-ts">/**
+ * Start one managed child process from a fully-specified spec; **this seam
+ * applies no defaults**.
+ */
+abstract spawn(spec: SubprocessSpawnSpec): SubprocessHandle
+</code></pre>
+<p>这是 §9.4 那条原则在更底层的一致性体现：<strong><code>ctx.subprocess</code> 是最底层，它不猜任何东西</strong>。命令默认值、shell 语义、超时、协议分帧、终端就绪——全归消费者。</p>
+<h3 id="环境清洗两条例行规则">环境清洗：两条例行规则</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts#L47-L87"><code>subprocess/src/index.ts:47-87</code></a>：</p>
+<pre><code class="language-ts">export const SENSITIVE_ENV_PATTERN = /KEY|PASSWORD|SECRET|TOKEN/i
+
+export function scrubbedParentEnv(): Record&lt;string, string&gt; {
+  const env: Record&lt;string, string&gt; = {}
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value !== undefined &amp;&amp; !SENSITIVE_ENV_PATTERN.test(key) &amp;&amp; !key.toUpperCase().startsWith(DSH_ENV_PREFIX)) env[key] = value
+  }
+  for (const [name, value] of Object.entries(proxyEnvironmentForChild())) {
+    if (value === undefined) Reflect.deleteProperty(env, name)
+    else env[name] = value
+  }
+  return env
+}
+</code></pre>
+<p><strong>清洗两条</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>名字匹配 <code>/KEY\|PASSWORD\|SECRET\|TOKEN/i</code></td>
+<td><strong>harness 自己的 <code>DEEPSEEK_API_KEY</code> 不能隐式泄漏给子进程</strong></td>
+</tr>
+<tr>
+<td>名字以 <code>DSH_*</code> 开头</td>
+<td><strong>harness 身份不隐式泄漏</strong></td>
+</tr>
+</tbody>
+</table>
+<p>注释里有一条很实用的说明：</p>
+<blockquote>
+<p><code>PATH</code>, <code>HOME</code>, locale, and proxy variables <strong>survive</strong>, so child CLIs run normally; <strong>harness identity never leaks implicitly</strong> (a deliberately forwarded credential or current <code>DSH_*</code> fact goes through the spec's explicit <code>env</code>, <strong>which merges after this scrub</strong>).</p>
+</blockquote>
+<p><strong>清洗是默认，显式转发是例外。</strong> 想给子进程传凭据，必须写进 spec 的 <code>env</code>——<strong>那个合并发生在清洗之后</strong>，所以显式意图能覆盖默认策略。</p>
+<p>而且两条匹配都是<strong>大小写不敏感</strong>的，理由写得很实在：</p>
+<blockquote>
+<p>Windows environment names are <strong>case-insensitive</strong>, so a parent <code>dsh_*</code> entry would otherwise survive and read back as <code>$env:DSH_*</code> in the child.</p>
+</blockquote>
+<h3 id="代理继承的一个坑">代理继承的一个坑</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts#L78-L81"><code>subprocess/src/index.ts:78-81</code></a>：</p>
+<blockquote>
+<p>A child Node <strong>ignores the inherited proxy variables unless the flag this adds is set</strong>, so an MCP stdio server or subagent CLI would <strong>connect directly while its parent proxies</strong>. The same overlay restores each proxy name to what the user exported, undoing this process's own normalization.</p>
+</blockquote>
+<p><strong>这就是我在本次会话开头亲身踩到的那个问题</strong>（直连 130KB/s vs 走代理 4.2MB/s）——Node 的 fetch 默认不读代理环境变量，必须显式开 <code>NODE_USE_ENV_PROXY</code>。DSH 在这里替子进程处理了。</p>
+<h3 id="输出读取是偏移式非消费">输出读取是"偏移式、非消费"</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts#L107-L110"><code>subprocess/src/index.ts:107-110</code></a>：</p>
+<blockquote>
+<p>Collect-mode readers are <strong>offset-based and non-consuming</strong>, so <strong>independent readers never consume one another's output</strong>; lossy reads report truncation and the spill file holding the complete stream when one exists.</p>
+</blockquote>
+<p><strong>多个读取者互不干扰</strong>——这是把"读输出"当成游标而不是流式消费。对应第 4 章 <code>AssistantStreamAccumulator</code> 的"记录级读取器"思路：<strong>同一份数据可以被多个消费者独立读取</strong>。</p>
+<hr />
+<h2 id="96-sandbox策略随调用走">9.6 <code>sandbox</code>：策略随调用走</h2>
+<h3 id="三种模式">三种模式</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L34-L43"><code>sandbox/src/index.ts:34-43</code></a>：</p>
+<pre><code class="language-ts">export type SandboxMode = 'read-only' | 'workspace-write' | 'danger-full-access'
+export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read-only</code></td>
+<td>只允许必需的 sink（如 <code>/dev/null</code>）</td>
+</tr>
+<tr>
+<td><code>workspace-write</code></td>
+<td>允许工作区根、额外根（后端支持时）、后端定义的临时区</td>
+</tr>
+<tr>
+<td><code>danger-full-access</code></td>
+<td><strong>绕过约束</strong>——消费者直接用原 argv</td>
+</tr>
+</tbody>
+</table>
+<p>注意类型上的一处用心：<code>ConfinedSandboxMode</code> 排除了 <code>danger-full-access</code>，而 <code>SandboxPolicy extends SandboxExecutionPolicy</code> 把 <code>mode</code> 收窄成 <code>ConfinedSandboxMode</code>。</p>
+<p><strong>所以 <code>confine()</code> 在类型上就不可能被要求"约束成完全放行"</strong>——放行不是约束，是消费者不调 <code>confine()</code>。</p>
+<h3 id="策略为什么随调用走">策略为什么随调用走</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L80-L91"><code>sandbox/src/index.ts:80-91</code></a> 的 JSDoc 给了一个具体场景：</p>
+<blockquote>
+<p><strong>carried PER CALL, not fixed on the provider</strong>: two consumers may confine under different policies <strong>at the same instant</strong> (bash under <code>read-only</code> while a confined child agent needs its state directory writable), and <strong>an approved escalated retry is a new call with a wider policy</strong>. <strong>Defaulting/resolution is an explicit step at the consumer boundary</strong>; the provider treats the policy as fully specified.</p>
+</blockquote>
+<p>三条理由：</p>
+<ol>
+<li><strong>同一时刻不同消费者要不同策略</strong>（父 agent 只读、子 agent 要写自己的状态目录）。</li>
+<li><strong>升级重试就是"用更宽策略的新调用"</strong>——不需要给 provider 加状态。</li>
+<li><strong>默认值和解析是消费者边界上的显式步骤</strong>——同一个 <code>resolve → spec</code> 模板。</li>
+</ol>
+<h3 id="confinedargv不只要-argv"><code>ConfinedArgv</code>：不只要 argv</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L114-L135"><code>sandbox/src/index.ts:114-135</code></a>：</p>
+<pre><code class="language-ts">export interface ConfinedArgv {
+  argv: string[]
+  enforcement: SandboxEnforcement
+  denialSignatures: readonly string[]
+  runnerFailureRules: readonly RunnerFailureRule[]
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>argv</code></td>
+<td>实际要 spawn 的 argv（runner + profile + 分隔符 + 调用方 argv）</td>
+</tr>
+<tr>
+<td><code>enforcement</code></td>
+<td><code>'full' \| 'partial'</code></td>
+</tr>
+<tr>
+<td><code>denialSignatures</code></td>
+<td>本后端<strong>拒绝文件效果时</strong>在 stderr 里产生的大小写不敏感子串</td>
+</tr>
+<tr>
+<td><code>runnerFailureRules</code></td>
+<td>结构化"runner 起不来"的证据规则</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么需要后两个？</strong> 因为 <code>confine()</code> 只是把 argv 包了一层，真正的执行在子进程里。调用方<strong>只能从 stderr 反推发生了什么</strong>——而这里有两种完全不同的失败：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>runner 失败</strong></td>
+<td>沙箱根本没跑起来，<strong>命令从未执行</strong></td>
+</tr>
+<tr>
+<td><strong>denial</strong></td>
+<td>沙箱<strong>正常工作</strong>并挡住了写操作</td>
+</tr>
+</tbody>
+</table>
+<p>注释（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L131-L133"><code>sandbox/src/index.ts:131-133</code></a>）：</p>
+<blockquote>
+<p>runner failure means the command <strong>never ran</strong>, while denial means <strong>confinement worked</strong> and blocked it.</p>
+</blockquote>
+<p><strong>这两种情况的正确反应完全相反</strong>：前者要报"沙箱不可用"，后者要报"操作被策略拒绝"（并可能触发升级）。</p>
+<h3 id="为什么-denial-是方言">为什么 denial 是"方言"</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L119-L127"><code>sandbox/src/index.ts:119-127</code></a>：</p>
+<blockquote>
+<p>The selected backend's denial <strong>DIALECT</strong>: the case-insensitive stderr substrings a file effect denied by THIS backend produces (<strong>EROFS</strong> text under bwrap's read-only binds, <strong>EACCES</strong> under Landlock, <strong>EPERM</strong> under Seatbelt). A consumer that infers denials from a failed run's stderr matches against <strong>exactly these rather than a cross-backend union</strong> — <strong>the union claims denials a given backend never produces</strong>.</p>
+</blockquote>
+<p><strong>返回本后端的方言，而不是所有后端的并集。</strong> 因为并集会让一个后端误判出它根本不可能产生的错误。</p>
+<p><code>RunnerFailureRule</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L100-L107"><code>sandbox/src/index.ts:100-107</code></a>）的匹配顺序也很讲究：</p>
+<blockquote>
+<p>A consumer first applies <code>allowedExitCodes</code> when present, <strong>removes <code>informationalLines</code> by case-insensitive exact line equality</strong>, then matches <code>fatalSignatures</code> case-insensitively within each remaining stderr line. <strong>Exit status alone never proves runner failure.</strong></p>
+</blockquote>
+<p><strong>退出码单独永远不能证明 runner 失败</strong>——必须有匹配的致命 stderr 行。</p>
+<hr />
+<h2 id="97-fail-closed绝不无约束直通">9.7 fail-closed：绝不无约束直通</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L203-L207"><code>sandbox/src/index.ts:203-207</code></a>：</p>
+<blockquote>
+<p>Abstract process-sandbox service. <code>confine</code> must return enforcing argv or <strong>fail closed at wrap or runner-execution time</strong>; <strong>silent unconfined passthrough is forbidden.</strong></p>
+</blockquote>
+<p>对应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L70"><code>README.md:70</code></a>：</p>
+<blockquote>
+<p>When no backend can enforce the requested mode, the call <strong>fails with <code>SANDBOX_UNAVAILABLE</code> rather than running unconfined</strong>; the error text <strong>names the missing platform runner</strong>.</p>
+</blockquote>
+<p>错误信息本身就是一份装不装什么的指引（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L152-L160"><code>sandbox/src/index.ts:152-160</code></a>）：</p>
+<blockquote>
+<p>Install bubblewrap or run a Landlock-enforcing kernel (Linux), ensure sandbox-exec is usable (macOS), or ensure the ACL restricted-token runner can start (Windows) — otherwise switch the consumer to <code>danger-full-access</code>.</p>
+</blockquote>
+<h3 id="两类失败要分开">两类失败要分开</h3>
+<table>
+<thead>
+<tr>
+<th>错误</th>
+<th>何时</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SandboxUnavailableError</code>（<code>SANDBOX_UNAVAILABLE</code>）</td>
+<td>没有任何后端能用</td>
+<td><strong>拒绝执行</strong></td>
+</tr>
+<tr>
+<td><code>SandboxPreparationError</code></td>
+<td>后端可用但<strong>准备宿主状态失败</strong></td>
+<td>回滚已准备的部分，命令不跑</td>
+</tr>
+</tbody>
+</table>
+<p><code>SandboxPreparationError</code> 有两个码（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L165-L172"><code>sandbox/src/index.ts:165-172</code></a>）：</p>
+<ul>
+<li><code>SANDBOX_PREPARATION_FAILED</code> —— Windows ACL 授权或私有临时目录建不起来，<code>cause</code> 带平台错误。</li>
+<li><code>SANDBOX_INVALID_TEMP_ROOT</code> —— <strong>宿主临时根位于工作区内</strong>，那样私有临时目录会继承工作区授权 → 直接拒绝，并提示"移动临时根或工作区"。</li>
+</ul>
+<p><strong>第二条是个很细的安全漏洞</strong>：如果临时目录在工作区里，那么"给沙箱进程一个可写的临时区"就等于<strong>扩大了工作区本身的可写范围</strong>。DSH 选择直接报错而不是默默接受。</p>
+<h3 id="full-vs-partial"><code>full</code> vs <code>partial</code></h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L73-L78"><code>sandbox/src/index.ts:73-78</code></a>：</p>
+<blockquote>
+<p><code>partial</code> means an active backend or <strong>older kernel ABI</strong> cannot govern every promised file effect; <strong>callers requiring an absolute boundary must not treat it as <code>full</code></strong>.</p>
+</blockquote>
+<p>当前的 <code>partial</code> 场景（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L62"><code>README.md:62</code></a>）：<strong>Windows ACL 那一档</strong>和<strong>较老的 Landlock ABI</strong>。</p>
+<p><strong>它把"策略是否真的被完整执行"变成一个显式返回值</strong>，而不是让调用方假设。</p>
+<hr />
+<h2 id="98-升级阶梯与审批">9.8 升级阶梯与审批</h2>
+<h3 id="阶梯是封闭表">阶梯是封闭表</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L100"><code>README.md:100</code></a>：</p>
+<blockquote>
+<p>The ladder is a <strong>closed table</strong> — <code>read-only</code> may escalate to <code>workspace-write</code> or <code>danger-full-access</code>, <code>workspace-write</code> <strong>only</strong> to <code>danger-full-access</code> — <strong>checked at execution, never baked into a tool schema</strong>, whose enum stays the closed target vocabulary.</p>
+</blockquote>
+<pre><code>read-only ──→ workspace-write ──→ danger-full-access
+    └──────────────────────────────→┘
+</code></pre>
+<p>三条规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L66"><code>README.md:66</code></a>）：</p>
+<ol>
+<li><strong>只能更宽</strong>。请求当前模式或更弱的模式是 <strong>no-op</strong>——按当前模式跑，<strong>不需要审批</strong>。</li>
+<li><strong>同一个调用只能重试一次</strong>（"retry <strong>this exact call once</strong>"）。</li>
+<li><strong>只对那一次调用生效</strong>。</li>
+</ol>
+<h3 id="四类升级失败码">四类升级失败码</h3>
+<table>
+<thead>
+<tr>
+<th>码</th>
+<th>触发</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SANDBOX_ESCALATION_INVALID_ARGUMENT</code></td>
+<td>字段没配对、justification 空白、target/effective 不是合法模式</td>
+</tr>
+<tr>
+<td><code>SANDBOX_ESCALATION_UNAVAILABLE</code></td>
+<td>组合里没有审批服务、没有调用 Agent、或没有审批通道</td>
+</tr>
+<tr>
+<td><code>SANDBOX_ESCALATION_REJECTED</code></td>
+<td>用户拒绝</td>
+</tr>
+<tr>
+<td><code>SANDBOX_ESCALATION_CANCELLED</code></td>
+<td>审批请求无决策地结束</td>
+</tr>
+</tbody>
+</table>
+<p>而且（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L66"><code>README.md:66</code></a>）：</p>
+<blockquote>
+<p><strong>An escalation that yields no grant throws <code>SandboxEscalationError</code> before anything runs</strong> ... If the call itself was cancelled, <strong>the call's cancellation propagates instead</strong>.</p>
+</blockquote>
+<p><strong>没有授权就在任何东西跑起来之前抛</strong>——不会出现"先跑了一半再发现没权限"。</p>
+<h3 id="approval-seamask-never">approval seam：ask / never</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L36"><code>user-approval/README.md:36</code></a>：</p>
+<blockquote>
+<p><code>ask</code> (the default) delegates to the composed answerers; <strong><code>never</code> rejects every request deterministically before interactive dispatch</strong> — the strict headless stance for CI and unattended runs.</p>
+</blockquote>
+<p><code>never</code> 的实现有一个值得学的细节（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L78"><code>README.md:78</code></a>）：</p>
+<blockquote>
+<p>The <code>never</code> policy is <strong>enforced inside the service before waterfall dispatch</strong>, so <strong>a listener registered later with <code>prepend</code> cannot bypass</strong> the deterministic rejection.</p>
+</blockquote>
+<p><strong><code>never</code> 不是"一个优先级更高的监听器"，而是在 waterfall 之前就短路。</strong> 否则一个用 <code>prepend: true</code> 注册的监听器就能绕过它——第 2 章讲过 <code>prepend</code> 只是插入位置，不是权限。</p>
+<p>另外两条契约：</p>
+<ul>
+<li><strong>没有 terminal answerer → 请求解析为 <code>unavailable</code> 并 fail closed</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L32"><code>README.md:32</code></a>）："the service itself <strong>never prompts a human</strong>"——它只是个路由，不实现 UI。</li>
+<li><strong>请求必须在一个打开的轮次内</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L78"><code>README.md:78</code></a>）：</li>
+</ul>
+<blockquote>
+<p>The request must be <strong>turn-enclosed</strong> because <strong>the turn is the durable log's commit/replay boundary</strong> — a bare event between turns is <strong>indistinguishable from a crash tail</strong>.</p>
+</blockquote>
+<p><strong>这是第 5 章那条"仅追加 + 崩溃恢复"约束的直接后果</strong>：轮次之间的事件无法与"崩溃残尾"区分，所以不能在那里写审计记录。</p>
+<h3 id="策略变更是追加新快照而不是改头部">策略变更是"追加新快照"而不是"改头部"</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L86"><code>README.md:86</code></a>：</p>
+<blockquote>
+<p>The system-prompt contribution <code>approval:policy</code> states the complete current meaning of the effective policy ... <strong>after retained history</strong>, so switching policy <strong>appends a new full snapshot instead of rewriting the stable request header</strong>.</p>
+</blockquote>
+<p>这正是第 8 章那条分类规则的应用：<strong>会变的东西进运行时上下文（对话流中间），不动系统提示词前缀</strong>，从而不废掉前缀缓存。</p>
+<hr />
+<h2 id="99-credentials只传引用不传值">9.9 credentials：只传引用，不传值</h2>
+<p>第 1 章列过 <code>credentials</code> 组的职责（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/README.md#L74"><code>packages/README.md:74</code></a>）：</p>
+<blockquote>
+<p>Credential-<strong>reference</strong> and credential-<strong>record</strong> seam + env-over-<code>.env</code> provider + authorization flows that ask a human</p>
+</blockquote>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/credentials.zh.md"><code>docs/subsystems/credentials.zh.md</code></a> 的定义：</p>
+<blockquote>
+<p><strong>CredentialRef</strong> references (<strong>never values</strong>) in configuration, <strong>per-operation resolution</strong>, UI-safe <code>CredentialInfo</code>, provider source layers</p>
+</blockquote>
+<p>三条设计：</p>
+<table>
+<thead>
+<tr>
+<th>原则</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>配置里只放<strong>引用</strong></td>
+<td><code>cordis.yml</code> 里写 <code>apiKeyEnv: DEEPSEEK_API_KEY</code>，不写值</td>
+</tr>
+<tr>
+<td><strong>按操作解析</strong></td>
+<td>每次需要时才解析，不是启动时全读进内存</td>
+</tr>
+<tr>
+<td>UI 安全</td>
+<td><code>CredentialInfo</code> 是脱敏视图，UI 能展示"已配置哪个来源"但拿不到值</td>
+</tr>
+</tbody>
+</table>
+<p>配合 §9.5 的环境清洗，形成一条完整的链路：<strong>配置里是引用 → 按需解析 → 只在显式转发时才进子进程环境</strong>。</p>
+<hr />
+<h2 id="910-扩展点与定制指引">9.10 扩展点与定制指引</h2>
+<table>
+<thead>
+<tr>
+<th>你想做的事</th>
+<th>怎么做</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>换成远程执行</td>
+<td><strong>替换 <code>ctx.fs</code> + <code>ctx.subprocess</code> + <code>ctx.sandbox</code></strong> 三个 provider</td>
+<td>消费者（Bash/PTY/LSP）不用改</td>
+</tr>
+<tr>
+<td>加一个沙箱后端</td>
+<td>实现 <code>SandboxProvider.confine()</code></td>
+<td>必须 fail closed；返回本后端的 denial 方言</td>
+</tr>
+<tr>
+<td>约束某个命令</td>
+<td>通过 <code>ctx.shell</code> 的 <code>resolve(request) → spec</code></td>
+<td>默认值写在 <code>resolve</code> 里，不要藏在 <code>execute</code></td>
+</tr>
+<tr>
+<td>调整默认沙箱模式</td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox-policy"><code>dsh-sandbox-policy</code></a> 的 <code>mode</code> + <code>workspaceRoot</code></td>
+<td>按会话生效，可被调用覆盖</td>
+</tr>
+<tr>
+<td>加"先读后编辑"守卫</td>
+<td>监听 <code>fs/write-intent</code> / <code>fs/edit-intent</code></td>
+<td><strong>单槽</strong>——第一个返回的独占决策</td>
+</tr>
+<tr>
+<td>给子进程传凭据</td>
+<td>写进 spec 的 <code>env</code></td>
+<td>会<strong>合并清洗之后</strong>，所以显式意图有效</td>
+</tr>
+<tr>
+<td>控制审批策略</td>
+<td><code>user-approval</code> 的 <code>policy: ask \| never</code></td>
+<td><code>never</code> 在 waterfall 之前强制，不可被 <code>prepend</code> 绕过</td>
+</tr>
+<tr>
+<td>加审批通道</td>
+<td>注册 <code>approval/request</code> waterfall 监听器</td>
+<td>没有 terminal answerer 就 fail closed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="五条已知限制">五条已知限制</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L175-L179"><code>sandbox/README.md:175-179</code></a> 里几条值得记：</p>
+<ul>
+<li><strong>文件效果是策略的全部词汇</strong> —— 不表达网络、进程、syscall、设备、凭据限制。</li>
+<li><strong>只能同世界约束</strong> —— 容器/微 VM/远程要换实现。</li>
+<li><strong>拒绝报告是 stderr 方言</strong> —— 没有类型化的运行时拒绝通道，要分类就得从子进程输出推断。</li>
+<li><strong>runner 诊断是带内的</strong> —— 退出码加 stderr <strong>无法证明是哪一行是谁写的</strong>，所以一个故意模仿 runner 的子进程可以造成<strong>误判</strong>（但<strong>无法绕过约束</strong>，只是诊断归因错了）。带外的 runner 状态通道被推迟。</li>
+<li><strong>一个 context 一个 provider</strong> —— 同时用多种沙箱机制需要 provider 级阶梯或独立的 Cordis context。</li>
+</ul>
+<p>第 4 条值得特别注意：<strong>它诚实地承认了诊断可能被误判，并明确说明这不影响安全性</strong>。这是"限制"写法的好范例。</p>
+<hr />
+<h2 id="911-本章自检">9.11 本章自检</h2>
+<ol>
+<li>「One execution world」指哪三个 provider 共享什么？换掉它们能让哪些消费者一起搬家？</li>
+<li><code>ctx.sandbox</code> 和"容器/微 VM"分别解决什么问题？想要真隔离该换什么？</li>
+<li><code>FsTarget</code> 为什么只有两个字段？<code>targetKey</code> 和 <code>displayPath</code> 的分工？</li>
+<li><code>FS_SANDBOX_DENIED</code> 和 <code>FS_PERMISSION_DENIED</code> 为什么必须分开？</li>
+<li><code>fs/write-intent</code> 为什么是"单槽"而不是"累加"？</li>
+<li><code>resolve(request) → spec</code> 拆分的两个好处是什么？不拆会怎样？</li>
+<li>子进程环境清洗的两条规则？为什么显式转发能生效？</li>
+<li><code>DSH_*</code> 为什么也要清洗？</li>
+<li>子进程输出读取为什么设计成"偏移式、非消费"？</li>
+<li><code>SandboxPolicy</code> 为什么随调用走？举一个"同一时刻不同策略"的场景。</li>
+<li><code>denialSignatures</code> 为什么返回"本后端的方言"而不是所有后端的并集？</li>
+<li>"runner 失败"和"denial"的正确反应分别是什么？为什么必须区分？</li>
+<li><code>SANDBOX_INVALID_TEMP_ROOT</code> 防的是什么安全问题？</li>
+<li>升级为什么"只能更宽"？请求更弱的模式会怎样？</li>
+<li><code>never</code> 审批策略为什么必须在 waterfall 之前强制？</li>
+<li>审批请求为什么必须在一个打开的轮次内？这和崩溃恢复有什么关系？</li>
+</ol>
+<hr />
+<h2 id="下一章">下一章</h2>
+<p>第 10 章讲<strong>委派与并行</strong>：<code>subagent</code> / <code>workflow</code> / <code>agent-team</code> / <code>jobs</code>。你会看到"同一个接口后面千差万别的 provider"——从新建一个子 agent，到把一个轮次委派给另一个产品（Claude Code、Codex）；以及 workflow 的脚本编排、agent-team 的共享任务 DAG、jobs 的后台任务运行时各自怎么设计。</p>
+</article>
+<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#91-最重要的一条主张one-execution-world">9.1 最重要的一条主张：one execution world</a></li><li><a href="#92-四个-service-definition-对照">9.2 四个 Service Definition 对照</a></li><li><a href="#93-fstarget-的极简设计">9.3 FsTarget 的极简设计</a></li><li><a href="#94-shellresolverequest-spec-模板">9.4 shell：resolve(request) → spec 模板</a></li><li><a href="#95-subprocess完全显式的-spec-与环境清洗">9.5 subprocess：完全显式的 spec 与环境清洗</a></li><li><a href="#96-sandbox策略随调用走">9.6 sandbox：策略随调用走</a></li><li><a href="#97-fail-closed绝不无约束直通">9.7 fail-closed：绝不无约束直通</a></li><li><a href="#98-升级阶梯与审批">9.8 升级阶梯与审批</a></li><li><a href="#99-credentials只传引用不传值">9.9 credentials：只传引用，不传值</a></li><li><a href="#910-扩展点与定制指引">9.10 扩展点与定制指引</a></li><li><a href="#911-本章自检">9.11 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
+<div class="nav nav-next"><a href="10-delegation.html"><span>下一章 →</span>第 10 章 委派与并行：subagent / workflow …</a></div>
+</main>
+<footer>
+  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
+     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
+     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
+</footer>
+</body>
+</html>

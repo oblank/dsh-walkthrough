@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 5 章 Session：仅追加事件日志与模型历史投影</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
+<meta name="theme-color" content="#0969da">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="index.html">目录</a>
+  <span class="crumb">第 5 章 Session：仅追加事件日志与模型历史投影</span>
+</header>
+<main>
+<div class="nav nav-prev"><a href="04-llm.html"><span>← 上一章</span>第 4 章 LLM 词汇表、流式线协议与适配器 seam</a></div>
+<article>
+<h1 id="第-5-章-session仅追加事件日志与模型历史投影">第 5 章 Session：仅追加事件日志与模型历史投影</h1>
+<blockquote>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src"><code>packages/core/session/src/</code></a>（2358 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session-store/src"><code>packages/core/session-store/src/</code></a>（1773 行）
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/README.md"><code>packages/core/session/README.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session.zh.md"><code>docs/subsystems/session.zh.md</code></a> · 决策记录：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/notes/implemented/architecture/2026-06-18-session-surface.md"><code>2026-06-18-session-surface.md</code></a></p>
+</blockquote>
+<h2 id="本章目标">本章目标</h2>
+<p>DSH 的会话不是"一个消息数组"，而是<strong>一个仅追加的事件日志 + 一套把日志投影成模型历史的规则</strong>。读完本章你能回答：</p>
+<ol>
+<li>「Model-visible ⟺ logged」这条不变式在代码里是怎么强制的？</li>
+<li>核心只有 <strong>14 个事件类型</strong>，为什么这么少？</li>
+<li><strong>Surface</strong> 是什么？为什么压缩（compaction）不能直接改历史，必须走 <code>surfaceOp</code>？</li>
+<li><code>append</code> 和 <code>{ op: 'replace', startSeq, endSeq }</code> 的语义区别？为什么 replace 必须列出被遮蔽的节点？</li>
+<li><code>ignorable</code> 标记为什么<strong>默认是"必须理解"</strong>？这样设计吃亏在哪、换来什么？</li>
+<li><code>TurnEndReason</code> 的七种取值里，哪两种<strong>从不实时发出</strong>？为什么需要它们？</li>
+<li><code>deriveMessages()</code> 的缓存是怎么失效的？</li>
+</ol>
+<hr />
+<h2 id="51-核心不变式">5.1 核心不变式</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 里的一句话，是整个会话系统存在的理由：</p>
+<blockquote>
+<p><strong>Model-visible ⟺ logged</strong>: anything that reaches a model request must be reconstructable from the session log; a new model-visible input requires a session event.</p>
+</blockquote>
+<p>翻译成工程约束：<strong>每个模型请求都必须能从日志重建。</strong> 由此推出：</p>
+<ul>
+<li>新增任何"模型能看见"的输入 → <strong>必须新增一个 session 事件</strong>，不能只在内存里拼。</li>
+<li>日志是<strong>唯一真源</strong>（source of truth），UI、transcript、fork、遥测、持久化全部从中派生。</li>
+<li>因此日志必须<strong>只追加</strong>——历史一旦写错，重建就不可信。</li>
+</ul>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/README.md#L168"><code>packages/core/session/README.md:168</code></a> 补充了包的边界设计：</p>
+<blockquote>
+<p>The package contains the definitions that every writer and reader of a Session log shares, and <strong>no object that owns a log</strong>. ... The package <strong>never imports the Session Store</strong>, at run time or in a type position, so a consumer of these definitions does not load the implementation of the store.</p>
+</blockquote>
+<p>这就是<strong>接口和实现分两个包</strong>的原因（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/session.ts"><code>interface Session</code></a> 在 <code>dsh-session</code>，实现在 <code>dsh-session-store</code>）。好处是：只想读事件类型定义的插件，不需要把整个 store 实现加载进来。</p>
+<hr />
+<h2 id="52-十四条核心事件">5.2 十四条核心事件</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L274-L420"><code>types.ts:274-420</code></a> 的 <code>SessionEventMap</code> 核心只有 <strong>14 个成员</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>分类</th>
+<th>事件</th>
+<th>关键语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>轮次边界</strong></td>
+<td><code>turn/start</code></td>
+<td>在 loop 领取排队输入<strong>之前</strong>打开轮次</td>
+</tr>
+<tr>
+<td></td>
+<td><code>turn/end</code></td>
+<td>带 <code>TurnEndReason</code> 关闭；<strong>loop 在轮次边界不 await flush</strong></td>
+</tr>
+<tr>
+<td><strong>步骤边界</strong></td>
+<td><code>step/start</code> / <code>step/end</code></td>
+<td>一次模型调用 + 它引发的工具执行</td>
+</tr>
+<tr>
+<td><strong>模型可见消息</strong></td>
+<td><code>user/message</code></td>
+<td>直接人类提示 / <code>agent.inject()</code> 注入 / goal 续行轮</td>
+</tr>
+<tr>
+<td></td>
+<td><code>developer/message</code></td>
+<td>增量会话变更（工具增减）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>system/message</code></td>
+<td>系统指令与通告；<strong>首次组装就占据节点 0，即使内容为空</strong></td>
+</tr>
+<tr>
+<td></td>
+<td><code>assistant/message</code></td>
+<td>组装好的助手消息 + <strong>精确的紧凑流</strong> + <code>usage</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>tool/result</code></td>
+<td>工具结果 + 可选失败身份 + 可选 <code>meta</code></td>
+</tr>
+<tr>
+<td><strong>尝试记录</strong></td>
+<td><code>assistant/attempt</code></td>
+<td>到达终态但<strong>没有产生模型可见消息</strong>的尝试</td>
+</tr>
+<tr>
+<td><strong>工具调用</strong></td>
+<td><code>tool/call</code></td>
+<td>模型请求一次工具调用，<code>arguments</code> 是<strong>未解析的原始 JSON</strong></td>
+</tr>
+<tr>
+<td><strong>请求状态</strong></td>
+<td><code>request/header</code></td>
+<td>下一次请求的完整头部快照（log-only）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>request/context</code></td>
+<td>路由元数据（log-only）</td>
+</tr>
+<tr>
+<td><strong>生命周期</strong></td>
+<td><code>session/end-seed</code></td>
+<td>分隔继承来的历史与后续本会话的工作</td>
+</tr>
+</tbody>
+</table>
+<p>而<strong>本 build 实际的完整词汇表有 66 个</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/known-event-types.ts"><code>known-event-types.ts</code></a>）：其余 52 条是插件通过声明合并加进来的——<code>compaction/*</code>、<code>goal/change</code>、<code>approval/*</code>、<code>image/offload</code>、<code>llm/retry</code>、<code>schedule/change</code>、<code>session/title</code>……</p>
+<p><strong>核心只保留"任何 agent 都需要"的事件</strong>，这是很克制的设计。</p>
+<h3 id="几个注释里藏着的契约">几个注释里藏着的契约</h3>
+<p><strong><code>turn/end</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L282-L290"><code>types.ts:282-290</code></a>）：</p>
+<blockquote>
+<p>The loop <strong>does not await a flush at turn boundaries</strong>: <code>dsh-session-checkpoint-policy</code> owns the per-request durability checkpoint, and consumers that read storage after <code>whenIdle()</code> flush themselves.</p>
+</blockquote>
+<p>即：<strong>轮次边界不是持久化屏障</strong>。持久化的时机由单独的策略包拥有——这是一个刻意解耦，避免把"逻辑轮次"和"物理落盘"绑死。</p>
+<p><strong><code>system/message</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L311-L321"><code>types.ts:311-321</code></a>）：</p>
+<blockquote>
+<p>The first accepted assembly <strong>reserves node 0, even with empty content</strong>. ... <strong>Empty active text withdraws its instructions while preserving the source.</strong> ... <strong>Empty system nodes remain in the surface but produce no model message.</strong></p>
+</blockquote>
+<p>三条都很微妙：空内容节点<strong>保留位置但不产生消息</strong>。这保证了后续的 <code>replace</code> 范围引用稳定——节点身份不会因为内容为空而消失。</p>
+<p><strong><code>tool/result</code> 的 <code>meta</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L354-L366"><code>types.ts:354-366</code></a>）：</p>
+<blockquote>
+<p><code>meta</code> is <strong>opaque to the core</strong> (the producing tool owns its shape and reads it back in <code>presentResult</code>) but <strong>MUST be JSON-serializable</strong>: <code>Session.append</code> runtime-validates all event data with <code>isJsonValue</code>, so a <strong>non-serializable <code>meta</code> is rejected at the source</strong>, and the durable log reproduces the identical card on replay.</p>
+</blockquote>
+<p>这条把"运行时验证"和"产品效果"连起来了：因为 <code>meta</code> 必须可序列化，所以<strong>重放时 UI 卡片能一模一样地重建</strong>。第 7 章讲工具呈现时会回到这里。</p>
+<hr />
+<h2 id="53-仅追加的物理含义">5.3 "仅追加"的物理含义</h2>
+<h3 id="序号连续不变式">序号连续不变式</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/session.ts#L116-L117"><code>session.ts:116-117</code></a>：</p>
+<blockquote>
+<p>The next event's sequence number — <strong>always the log length</strong> (the <code>seq = log.length</code> contiguity contract).</p>
+</blockquote>
+<p>序号不是自增计数器，而是<strong>数组长度</strong>。这意味着：</p>
+<ul>
+<li>序号天然连续，中间不能有洞。</li>
+<li><code>seq</code> 直接就是日志数组的下标——所以 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session-store/src/index.ts#L571"><code>session-store/src/index.ts:571</code></a> 可以写 <code>this.log[seq]!</code> 并注明「Surface sequences are built from this.log — seq is always a valid index <strong>by construction</strong>」。</li>
+</ul>
+<h3 id="单次-append-的契约">单次 append 的契约</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/session.ts#L133-L173"><code>session.ts:133-173</code></a> 的单事件 <code>append</code> JSDoc 信息量极大，挑几条：</p>
+<blockquote>
+<p>The hot path <strong>never blocks on I/O</strong> — persistence plugins buffer asynchronously.</p>
+<p>Once the event enters the log, <strong>the append is committed</strong>: observer failures are <strong>logged and contained per listener</strong>, so they do not change the return value or prevent later listeners from observing the same accepted event.</p>
+<p>@throws ... if <code>data</code> or surface metadata is <strong>not losslessly JSON-serializable</strong> (BigInt, function, symbol, undefined, negative zero, non-finite number, circular reference, sparse array, or an exotic object such as Map/Set/Date/class instance)</p>
+<p><strong>One iterative pass reads, validates, and copies each nested value once</strong>, so a <strong>stateful getter cannot supply one value to validation and another to storage</strong>.</p>
+<p>The event log is the durable source of truth, so <strong>a bad event fails at the append site rather than later during a backend flush</strong>.</p>
+</blockquote>
+<p>最后一条是核心取舍：<strong>验证成本前置</strong>。在 append 点拒绝坏事件，而不是等几个小时后的 flush 才发现——那时已经无法定位是谁写的了。</p>
+<p>"stateful getter"那条是防御性编程的好例子：一个对象如果 <code>get x()</code> 每次返回不同值，朴素实现会在校验时读一次、存储时再读一次，于是<strong>存进去的东西和校验通过的东西不是同一个</strong>。</p>
+<h3 id="批量-append-的原子性">批量 append 的原子性</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/session.ts#L122-L131"><code>session.ts:122-131</code></a>：</p>
+<blockquote>
+<p>Append consecutive events together after <strong>validating every candidate</strong> and dispatch. Observers read the <strong>complete committed log</strong> and final message surface.</p>
+</blockquote>
+<p>多事件 append 是"全验证 → 全提交 → 再广播"，所以 observer 看到的永远是完整的一批，不会看到中间态。</p>
+<hr />
+<h2 id="54-surface唯一的派生路径">5.4 Surface：唯一的派生路径</h2>
+<p><strong>这是本章最重要的机制。</strong></p>
+<h3 id="问题在-surface-之前历史改写是顺序敏感的监听器">问题：在 surface 之前，历史改写是"顺序敏感的监听器"</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/notes/implemented/architecture/2026-06-18-session-surface.md#L9"><code>.agents/notes/implemented/architecture/2026-06-18-session-surface.md:9</code></a> 记录了动机：</p>
+<blockquote>
+<p>The event log is authoritative, but history manipulation had no durable shared mechanism. Without one, plugins such as compaction would <strong>rewrite derived requests through order-sensitive listeners</strong> without recording which events each replacement used. <strong>Every new history manipulation would also require changes to <code>deriveMessages()</code></strong>.</p>
+</blockquote>
+<p>三个痛点：<strong>监听器顺序脆弱</strong>、<strong>改动无法持久记录</strong>、<strong>每加一种历史操纵就要改核心</strong>。</p>
+<h3 id="解法把历史怎么摆变成日志里的一条标记">解法：把"历史怎么摆"变成日志里的一条标记</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L441-L470"><code>types.ts:441-470</code></a>：</p>
+<pre><code class="language-ts">export type SurfaceOp =
+  | 'append'
+  | { op: 'replace'; startSeq: SessionSeq; endSeq: SessionSeq }
+</code></pre>
+<ul>
+<li><strong><code>'append'</code></strong> —— 加到尾巴。用户/助手/工具消息的正常路径。</li>
+<li><strong><code>{ op: 'replace', startSeq, endSeq }</code></strong> —— 用这个节点<strong>替换</strong>从 <code>startSeq</code> 到 <code>endSeq</code>（含两端）的 surface 节点。用于压缩；<strong>任何</strong>做 surface 替换的生产者都可以用。</li>
+</ul>
+<p>而 <code>SurfaceIntent</code> 把"哪个事件类型必须带什么"编码进类型（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L462-L470"><code>types.ts:462-470</code></a>）：</p>
+<pre><code class="language-ts">export type SurfaceIntent&lt;T extends SurfaceEventType = SurfaceEventType&gt; = {
+  surfaceOp: SurfaceOp
+} &amp; (T extends 'assistant/message' ? {
+  /** Assistant messages embed their provider stream instead of citing source events. */
+  sourceEventSeqs?: never
+} : {
+  /** Complete non-empty set of known earlier source-event seqs. */
+  sourceEventSeqs?: SessionSeq[]
+})
+</code></pre>
+<p><strong>只有 5 种事件能进 surface</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L431-L436"><code>types.ts:431-436</code></a>）：<code>system/message</code>、<code>developer/message</code>、<code>user/message</code>、<code>assistant/message</code>、<code>tool/result</code>。</p>
+<p>其余 9 种（轮次/步骤边界、<code>assistant/attempt</code>、<code>request/*</code>、<code>session/end-seed</code>）是 <strong>log-only</strong>：它们进日志，但<strong>不产生模型消息</strong>。<code>SessionEvent</code> 的条件类型（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L509-L512"><code>types.ts:509-512</code></a>）在编译期就禁止它们携带 surface 元数据。</p>
+<h3 id="为什么-replace-必须列出被遮蔽的节点">为什么 replace 必须列出被遮蔽的节点</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/surface.ts#L317-L352"><code>surface.ts:317-352</code></a> 的 <code>assertSourceEventReferences</code>：</p>
+<pre><code class="language-ts">const missing = shadowedSeqs.filter(seq =&gt; !sources.has(seq))
+if (missing.length &gt; 0) {
+  throw new Error(`surface replace: sourceEventSeqs must include every shadowed surface node; missing ${missing.join(', ')}`)
+}
+</code></pre>
+<p><strong>替换操作必须声明它吃掉了哪些节点。</strong> 意义有两条：</p>
+<ol>
+<li><strong>可审计</strong>：事后能回答"这个替换把什么挤掉了"。</li>
+<li><strong>可校验</strong>：声明范围和实际被遮蔽的节点必须一致，否则报错。</li>
+</ol>
+<p>同一个函数还检查了引用只能是<strong>更早</strong>的事件（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/surface.ts#L344-L346"><code>surface.ts:344-346</code></a>）：</p>
+<pre><code class="language-ts">if (nonEarlierSource !== undefined) {
+  throw new Error(`sourceEventSeqs must reference earlier events: ${nonEarlierSource} &gt;= current seq ${event.seq}`)
+}
+</code></pre>
+<p>以及 <code>assistant/message</code> <strong>禁止</strong>携带 <code>sourceEventSeqs</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/surface.ts#L322-L324"><code>surface.ts:322-324</code></a>）——因为它嵌入的是自己的 provider stream，引用关系是另一套。</p>
+<h3 id="fold从存储日志重建-surface">fold：从存储日志重建 surface</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session-store/src/surface.ts#L278-L293"><code>session-store/src/surface.ts:278-293</code></a>：</p>
+<pre><code class="language-ts">export function foldSurface(events: readonly SessionEvent[], projections: readonly SessionMessageProjection[] = []): SurfaceFoldResult {
+  const state = createFoldState()
+  const replacements: SurfaceFoldReplacement[] = []
+  for (const [index, event] of events.entries()) {
+    const replacement = applySurfaceEvent(state, event, SessionSeq(index), events, SessionLogOffset(0), projections)
+    if (replacement !== undefined) replacements.push(replacement)
+  }
+  return { nodes: [...state.nodes], replacements, projectedMessages: new Map(state.projectedMessages) }
+}
+</code></pre>
+<p><strong>一次线性遍历，就重建出模型可见顺序。</strong> 返回三样东西：</p>
+<ul>
+<li><code>nodes</code> —— 当前的 surface 节点 seq 数组（<strong>模型可见顺序</strong>）</li>
+<li><code>replacements</code> —— 替换历史（谁替换了谁）</li>
+<li><code>projectedMessages</code> —— 纯插件投影后的消息（<code>ReadonlyMap&lt;SessionSeq, Message&gt;</code>）</li>
+</ul>
+<h3 id="运行时surfacemanager-与两代计数器">运行时：SurfaceManager 与两代计数器</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session-store/src/surface.ts#L296-L370"><code>session-store/src/surface.ts:296-370</code></a>。两个单调计数器（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/surface.ts#L252-L261"><code>surface.ts:252-261</code></a>）：</p>
+<table>
+<thead>
+<tr>
+<th>计数器</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>replaceGeneration</code></td>
+<td>已提交的<strong>位置替换</strong>次数</td>
+</tr>
+<tr>
+<td><code>contentGeneration</code></td>
+<td>已提交的替换 + <strong>插件拥有的消息改动</strong>次数</td>
+</tr>
+</tbody>
+</table>
+<p><code>contentGeneration</code> 比 <code>replaceGeneration</code> 多算一类，因为它还要覆盖 <code>SessionMessageProjection</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/surface.ts#L35-L47"><code>surface.ts:35-47</code></a>）——插件可以注册一个纯函数，在<strong>不改节点身份</strong>的前提下改变某个消息的内容。这就是"修改现有消息内容的插件注册纯消息投影"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L136"><code>docs/architecture.zh.md:136</code></a>）。</p>
+<p><code>prepareBatch</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session-store/src/surface.ts#L337-L370"><code>surface.ts:337-370</code></a>）还做了一个优化：如果整批都是纯 append 且没有插件投影参与，就走<strong>共享状态</strong>的快速路径；否则在<strong>隔离的 fold 状态</strong>上先算一遍，全部成功后再一次性 adopt。<strong>这就是"批量 append 原子性"在 surface 层的实现。</strong></p>
+<h3 id="derivemessages-的缓存靠代际失效"><code>deriveMessages()</code> 的缓存靠代际失效</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session-store/src/index.ts#L551-L579"><code>session-store/src/index.ts:551-579</code></a>：</p>
+<pre><code class="language-ts">/** The derived-message cache: frozen projections, extended per unseen node. */
+private derived: Message[] = []
+/** Surface position (nodes projected) the cache has reached. */
+private derivedNodes = 0
+/** {@link SurfaceManager.contentGeneration} the cache was built under. */
+private derivedGeneration = 0
+
+deriveMessages(): Message[] {
+  const surface = this.surface
+  const nodes = surface.nodes
+  const generation = surface.contentGeneration
+  if (generation !== this.derivedGeneration) {     // ← 代际变了就整体重来
+    this.derived = []
+    this.derivedNodes = 0
+    this.derivedGeneration = generation
+  }
+  for (const seq of nodes.slice(this.derivedNodes)) {
+    const msg = this.deriveEventMessage(this.log[seq]!)
+    if (msg) this.derived.push(msg)
+  }
+  this.derivedNodes = nodes.length
+  return [...this.derived]                          // ← 每次返回新数组
+}
+</code></pre>
+<p>两条规则：</p>
+<ul>
+<li><strong>纯尾部增长（<code>append</code>）</strong>：只投影 <code>nodes.slice(derivedNodes)</code> 的新节点，<strong>O(新增节点)</strong>。</li>
+<li><strong>一旦发生替换或插件消息投影</strong>（<code>contentGeneration</code> 前进）：<strong>整个缓存作废重建</strong>。因为 replace 会删除中间的节点，增量维护一个被"抠掉一段"的数组得不偿失。</li>
+</ul>
+<p>还有两个细节对应 <code>Session.deriveMessages()</code> 的 JSDoc（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/session.ts#L215-L222"><code>session.ts:215-222</code></a>）：</p>
+<blockquote>
+<p>The returned array is a <strong>fresh snapshot per call</strong> (later appends never grow an array a caller already holds); the <code>Message</code> objects in it are <strong>SHARED and deep-frozen</strong>.</p>
+</blockquote>
+<p>即：<strong>数组是新的，元素是共享且深冻结的</strong>。调用方拿到的数组不会被后续 append 撑大；而因为 <code>Message</code> 深冻结，也不可能通过它反向改到日志。</p>
+<hr />
+<h2 id="55-deriveeventmessage投影规则">5.5 <code>deriveEventMessage</code>：投影规则</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/surface.ts#L120-L152"><code>surface.ts:120-152</code></a>，规则短得惊人：</p>
+<pre><code class="language-ts">export function deriveEventMessage(event: SessionEvent, projectedMessages?: ReadonlyMap&lt;SessionSeq, Message&gt;): Message | null {
+  const projected = projectedMessages?.get(event.seq)
+  if (projected !== undefined) return projected           // ① 插件投影优先
+  // Intentionally non-exhaustive: only message-producing events derive
+  // history; turn/step boundaries, failed attempts, and errors are trace/replay data.
+  switch (event.type) {
+    case 'user/message': {
+      return event.data                                      // ② 原样用
+    }
+    case 'system/message':
+    case 'developer/message':
+    case 'assistant/message': {
+      if (event.data.message.content.length === 0) return null   // ③ 空内容 → 无消息
+      return event.data.message
+    }
+    case 'tool/result': {
+      return event.data.message
+    }
+    default:
+      // A non-surface event (boundary, attempt, log-only record) projects to
+      // no message. Merge-extensible union: no assertNever here.
+      return null
+  }
+}
+</code></pre>
+<p>三点：</p>
+<ol>
+<li><strong>插件投影优先</strong>。这是 <code>contentGeneration</code> 缓存失效的触发源。</li>
+<li><strong>空内容节点投影为 <code>null</code></strong>，但（如前所述）它<strong>仍然占据 surface 位置</strong>。所以"位置"和"是否产生消息"是两件事。</li>
+<li><strong><code>default: return null</code> 而不是 <code>assertNever</code></strong> —— 因为这是 merge-extensible union，插件可以加事件类型，核心必须容忍。</li>
+</ol>
+<p>注释（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/surface.ts#L126-L128"><code>surface.ts:126-128</code></a>）明确说这些是 <strong>trace/replay data</strong>：轮次/步骤边界、失败的尝试、错误。</p>
+<h3 id="一个重要的区分surface-不是-transcript">一个重要的区分：surface 不是 transcript</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/surface.ts#L78-L93"><code>surface.ts:78-93</code></a> 的 <code>isAppendSurfaceEvent</code> 注释：</p>
+<blockquote>
+<p>The model-visible surface <strong>deliberately shadows replaced ranges</strong>, so it is <strong>the wrong source for a human transcript</strong> — a landed replacement would <strong>erase conversation the user already saw</strong>. <strong>Append-origin events are that transcript's durable source material</strong>; replacement copies stay model-only.</p>
+</blockquote>
+<p><strong>这一条极重要</strong>：压缩会替换掉旧节点，模型看不到它们了。但<strong>用户已经看过这些对话</strong>，如果 UI 用 surface 渲染，压缩一发生用户的历史就消失了。</p>
+<p>所以有两个视图：</p>
+<table>
+<thead>
+<tr>
+<th>视图</th>
+<th>数据源</th>
+<th>谁用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>模型历史</strong></td>
+<td>surface（含 replace 遮蔽）</td>
+<td>发给 provider 的 <code>messages</code></td>
+</tr>
+<tr>
+<td><strong>人类 transcript</strong></td>
+<td>append-origin 事件</td>
+<td>聊天界面</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="56-ignorable默认要求宁可过度拒绝">5.6 <code>ignorable</code>：默认要求，宁可过度拒绝</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L498-L508"><code>types.ts:498-508</code></a>：</p>
+<pre><code class="language-ts">/**
+ * Marks an event a reader may safely skip when it does not recognize `type`.
+ * **Absent means required**: a reader meeting an unrecognized type without this
+ * marker MUST refuse to reconstruct the session instead of silently dropping the
+ * event, because an unrecognized required event may change how the rest of the
+ * log is interpreted. ... **defaulting to required means a forgotten marker
+ * over-refuses (an inconvenience) rather than silently resuming a gutted session.**
+ */
+ignorable?: true
+</code></pre>
+<p><strong>默认是"必须理解"</strong>，理由写在最后一句——这是典型的"失败方向选择"：</p>
+<table>
+<thead>
+<tr>
+<th>选择</th>
+<th>忘了标记的后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>默认 ignorable</td>
+<td><strong>静默</strong>跳过一个可能影响全局解读的事件 → 重建出一个残缺但看起来正常的会话</td>
+</tr>
+<tr>
+<td>默认 required（DSH 的选择）</td>
+<td>拒绝打开 → 用户看到明确报错</td>
+</tr>
+</tbody>
+</table>
+<p><code>KNOWN_SESSION_EVENT_TYPES</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/known-event-types.ts"><code>known-event-types.ts</code></a>）是配套的：本 build 认识的 66 个类型。遇到集合外的类型且没有 <code>ignorable</code>，读取路径<strong>拒绝</strong>。</p>
+<p>同一个文件的注释还解释了<strong>为什么不用"事件名注册表"</strong>：</p>
+<blockquote>
+<p>event-name registration was rejected because it <strong>does not classify omission safety</strong> and would make <strong>reads composition-dependent</strong>.</p>
+</blockquote>
+<p>即：知道事件名 ≠ 知道"跳过它是否安全"；而且注册表方案会让"能不能读这个会话"取决于你装了哪些插件——那太脆弱了。</p>
+<hr />
+<h2 id="57-turnendreason七种其中两种从不实时发出">5.7 <code>TurnEndReason</code>：七种，其中两种从不实时发出</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L193-L222"><code>types.ts:193-222</code></a>：</p>
+<table>
+<thead>
+<tr>
+<th>取值</th>
+<th>是谁写的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>completed</code></td>
+<td>loop</td>
+</tr>
+<tr>
+<td><code>aborted</code>（带 <code>reason</code>）</td>
+<td>loop</td>
+</tr>
+<tr>
+<td><code>blocked</code></td>
+<td>loop</td>
+</tr>
+<tr>
+<td><code>error</code>（带结构化 <code>LlmFailure</code>）</td>
+<td>loop</td>
+</tr>
+<tr>
+<td><code>max-tokens</code></td>
+<td>loop</td>
+</tr>
+<tr>
+<td><strong><code>interrupted</code></strong></td>
+<td><strong>agent-loop resume / session-query 冷读时补写</strong> ← 从不实时</td>
+</tr>
+<tr>
+<td><strong><code>forked</code></strong></td>
+<td><strong>fork seed 构造时补写</strong> ← 从不实时</td>
+</tr>
+</tbody>
+</table>
+<p>两个"从不实时"的标记承载了<strong>事后修复</strong>的语义。</p>
+<p><strong><code>interrupted</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L208-L214"><code>types.ts:208-214</code></a>）：</p>
+<blockquote>
+<p>A <strong>crash-orphaned turn</strong> was closed after the fact: agent-loop resume appends this closer for a stored log whose last turn never ended, and session-query <strong>synthesizes it on cold reads</strong>. The loop never emits this marker live, and <strong>the events recorded before the crash remain intact</strong>.</p>
+</blockquote>
+<p><strong><code>forked</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L215-L221"><code>types.ts:215-221</code></a>）：</p>
+<blockquote>
+<p>Fork-seed construction closed a turn that <strong>was still open at the fork boundary</strong> in the source session. Only fork seeds carry this marker.</p>
+</blockquote>
+<p><strong>设计要点：修复是"追加一个收尾事件"，而不是"改写历史"。</strong> 崩溃前记录的事件原样保留——这直接由"仅追加"不变式保障。</p>
+<p><code>aborted</code> 的 <code>reason</code> 类型也值得看一眼（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L180-L188"><code>types.ts:180-188</code></a>）：</p>
+<pre><code class="language-ts">export type AgentCancelCause =
+  | { readonly kind: 'user' }
+  | { readonly kind: 'parent' }
+  | { readonly kind: 'hook'; readonly reason: string }
+  | { readonly kind: 'disposed' }
+
+/** Durable cancellation cause, including imports whose original coarse record carried no cause. */
+export type TurnEndCancelCause = AgentCancelCause | { readonly kind: 'legacy' }
+</code></pre>
+<p><code>legacy</code> 的存在说明了一件事：<strong>旧的持久化记录里"取消"没有原因</strong>，迁移时不能编一个，只能如实标记为 legacy。</p>
+<hr />
+<h2 id="58-一次尝试-一条持久记录">5.8 一次尝试 = 一条持久记录</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/README.md#L170"><code>packages/core/session/README.md:170</code></a>：</p>
+<blockquote>
+<p>Each model attempt that reaches settlement commits <strong>one event</strong>: <code>assistant/message</code> carries the assembled model-visible message plus its compact timed stream, while <code>assistant/attempt</code> retains a failed, retried, cancelled, or stream-error attempt <strong>without adding model history</strong>. <strong>A hard process loss before settlement leaves no durable attempt stream.</strong></p>
+</blockquote>
+<p>三句话三条规则：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>写什么</th>
+<th>进历史吗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>成功（或中断但有可见前缀）</td>
+<td><code>assistant/message</code></td>
+<td>✅（中断时带 <code>interrupted: true</code>）</td>
+</tr>
+<tr>
+<td>失败 / 重试 / 取消 / 流错误</td>
+<td><code>assistant/attempt</code></td>
+<td>❌</td>
+</tr>
+<tr>
+<td>进程在终态前硬崩</td>
+<td>不写</td>
+<td>❌</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么成功时要把整个紧凑流塞进 <code>assistant/message</code>？</strong> 因为要满足"重放保真"——第 4 章的 <code>AssistantStreamAccumulator</code> 就是为这个服务的。而且 <code>usage</code> <strong>跟着这条事件一起走</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L323-L341"><code>types.ts:323-341</code></a>）：</p>
+<blockquote>
+<p>Carries the step's <code>usage</code> when the adapter reported token accounting, so <strong>the model output and its accounting travel together (there is no separate usage record)</strong>.</p>
+</blockquote>
+<p><strong>没有独立的 usage 记录</strong>——这是刻意的：模型输出和它的计量必须一致，分成两条事件就可能对不上。</p>
+<p><code>interrupted: true</code> 的语义（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L327-L331"><code>types.ts:327-331</code></a>）：</p>
+<blockquote>
+<p>A turn cancelled mid-stream finalizes its <strong>delivered text/reasoning prefix</strong> as this event with <code>interrupted: true</code>; <strong>undispatched tool calls are absent</strong>. The marker distinguishes that prefix without <strong>re-deriving interruption from turn boundaries</strong>.</p>
+</blockquote>
+<p>这直接对应第 4 章的 <code>interruptedBlocks()</code>：中断时保留文本前缀、丢弃未派发的工具调用。</p>
+<hr />
+<h2 id="59-requestheader-与-requestcontext">5.9 <code>request/header</code> 与 <code>request/context</code></h2>
+<h3 id="header-是完整快照不是增量">header 是完整快照，不是增量</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L233-L244"><code>types.ts:233-244</code></a> 的 <code>EpochHeader</code>：调用配置（provider/model/推理强度/采样标量）、适配器落实的默认值、工具 schema。</p>
+<p>注意这个被明确保留的字段（<code>@persistenceReserved</code>）：</p>
+<pre><code class="language-ts">/** Retired request text; system prompts belong to system/message events.
+ * @persistenceReserved
+ */
+system?: never
+</code></pre>
+<p><strong><code>system</code> 曾经在 header 里，现在禁止了</strong>——系统提示词属于 <code>system/message</code> 事件。这保证了"系统提示词的每一次变化都是历史的一部分"。</p>
+<h3 id="四种-reason">四种 reason</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L258-L266"><code>types.ts:258-266</code></a>：</p>
+<pre><code class="language-ts">export type RequestHeaderReason = 'initial' | 'resume' | 'change' | 'series'
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>reason</th>
+<th>何时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initial</code></td>
+<td>日志的第一个 header（新会话）</td>
+</tr>
+<tr>
+<td><code>resume</code></td>
+<td>一个 loop 实例在<strong>已有 header 的日志</strong>上的第一个请求（进程重启、fork seed）</td>
+</tr>
+<tr>
+<td><code>change</code></td>
+<td>后续请求用了<strong>不同的</strong> header</td>
+</tr>
+<tr>
+<td><code>series</code></td>
+<td>header <strong>没变</strong>，但开启了一段显式不同的消息序列，或跟在 surface 替换之后</td>
+</tr>
+</tbody>
+</table>
+<p><code>RequestHeaderReason</code> 与 <code>startsSeries</code> 的组合规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/README.md#L178"><code>session/README.md:178</code></a>）：</p>
+<blockquote>
+<p>An explicit message-series start, a surface replacement, or a plugin-owned message change writes a <strong><code>series</code></strong> snapshot when the envelope is unchanged; a <strong>simultaneous change</strong> uses <strong><code>startsSeries: true</code></strong>.</p>
+</blockquote>
+<p><strong>为什么要为"没变的 header"也写一条？</strong> 因为它的作用不是记录变化，而是<strong>标记序列边界</strong>——一次压缩之后，之前的消息序列和之后的不再是同一个上下文，这个边界必须持久化。</p>
+<h3 id="requestcontext-不参与重建"><code>request/context</code> 不参与重建</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L388-L394"><code>types.ts:388-394</code></a>：</p>
+<blockquote>
+<p>It <strong>does not participate in request reconstruction, header equality, or system-section admission</strong>.</p>
+</blockquote>
+<p>它是给 UI 和诊断看的路由元数据（上下文窗口、<code>systemPromptUpdate</code> 模式）。<strong>明确声明"不参与重建"</strong>避免了它变成一个隐性依赖。</p>
+<hr />
+<h2 id="510-session-事件store-层的四个钩子">5.10 <code>session/*</code> 事件：store 层的四个钩子</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/index.ts#L40-L86"><code>packages/core/session/src/index.ts:40-86</code></a>：</p>
+<table>
+<thead>
+<tr>
+<th>事件</th>
+<th>模式</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>session/created(scoped, session)</code></td>
+<td><code>emit</code></td>
+<td>只读的创建通告；<strong>新事件在全部同步监听器成功返回前拒绝</strong></td>
+</tr>
+<tr>
+<td><code>session/disposed(scoped, session)</code></td>
+<td><code>emit</code></td>
+<td>已通告的会话离开 store 时发一次（含发布回滚）</td>
+</tr>
+<tr>
+<td><code>session/event(scoped, session, event)</code></td>
+<td><code>emit</code></td>
+<td><strong>post-commit、fire-and-forget</strong> 的追加feed</td>
+</tr>
+<tr>
+<td><code>session/flush(scoped, session)</code></td>
+<td><strong><code>parallel</code></strong></td>
+<td><strong>被 await 的</strong>持久化检查点，没有 waterfall veto</td>
+</tr>
+</tbody>
+</table>
+<p>三个细节：</p>
+<ol>
+<li><strong><code>session/created</code> 的同步失败会否决创建并回滚</strong>（配对的 disposal），但返回 promise 的 rejection <strong>只记日志</strong>——因为它无法追溯否决一个已经完成的同步边界。这是"同步契约"和"异步副作用"的清晰分界。</li>
+<li><strong><code>session/event</code> 的回调在日志 push 之后才跑</strong>，且失败被容纳。批量 append 时<strong>每个成员都先提交，再按序广播</strong>。</li>
+<li><strong><code>session/flush</code> 是 <code>parallel</code> 模式</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md#L21-L27"><code>docs/cordis-primer.zh.md:21-27</code></a>）：所有监听器并行、全部被 await、<strong>没有 waterfall 拦截</strong>。持久化检查点不应该允许任何一个插件否决。</li>
+</ol>
+<p>四个事件都标注了 <strong>Scope-filtered dispatch</strong>：agent 作用域的监听器只会收到<strong>通过该 agent 上下文进入的会话</strong>的事件。这是第 2 章 filter 机制的直接应用。</p>
+<hr />
+<h2 id="511-格式版本概览">5.11 格式版本（概览）</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L92"><code>types.ts:92</code></a>：<code>export const SESSION_FORMAT_VERSION = 4</code></p>
+<p>它的 JSDoc 是一份完整的迁移政策，摘要几条：</p>
+<blockquote>
+<p>The version is a <strong>single monotonic integer with no major/minor split</strong>. Retain it when older readers resume correctly, <strong>preserve safely ignorable records</strong>, or refuse required features before execution, mutation, or tail repair.</p>
+<p><strong>Bump when an existing discriminator cannot prevent unsafe interpretation; a structural difference alone is insufficient.</strong></p>
+<p><strong>Same-version readers retain earlier representations</strong>: the adjacent migration chain does not run when stored and current versions match.</p>
+</blockquote>
+<p>物理层面（JSONL 文件、generation 目录、zstd、相邻迁移链）在第 13 章展开。这里只需记住逻辑层的结论：<strong>版本号不是"结构变了就升"，而是"现有判别式无法防止不安全解读才升"</strong>。</p>
+<hr />
+<h2 id="512-扩展点与定制指引">5.12 扩展点与定制指引</h2>
+<table>
+<thead>
+<tr>
+<th>你想做的事</th>
+<th>怎么做</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加一个模型可见的输入</td>
+<td><strong>新增 session 事件</strong>（声明合并进 <code>SessionEventMap</code>）</td>
+<td>这是不变式的强制要求</td>
+</tr>
+<tr>
+<td>加一个纯记录型事件</td>
+<td>设 <code>ignorable: true</code></td>
+<td>只在"丢掉它不影响重建"时才设</td>
+</tr>
+<tr>
+<td>修改已有消息内容（不改身份）</td>
+<td>注册 <code>SessionMessageProjection</code></td>
+<td>必须纯函数；会推进 <code>contentGeneration</code></td>
+</tr>
+<tr>
+<td>替换一段历史（如压缩）</td>
+<td><code>surfaceOp: { op: 'replace', startSeq, endSeq }</code></td>
+<td><strong>必须用 <code>sourceEventSeqs</code> 列出全部被遮蔽节点</strong></td>
+</tr>
+<tr>
+<td>渲染人类 transcript</td>
+<td>用 <code>isAppendSurfaceEvent</code> 过滤</td>
+<td><strong>不要用 surface</strong>，replace 会吃掉用户看过的内容</td>
+</tr>
+<tr>
+<td>观察每次追加</td>
+<td>监听 <code>session/event</code></td>
+<td>post-commit，失败被容纳</td>
+</tr>
+<tr>
+<td>参与持久化检查点</td>
+<td>监听 <code>session/flush</code></td>
+<td><code>parallel</code> 模式，必须全部 await</td>
+</tr>
+<tr>
+<td>读日志</td>
+<td>用 <code>readEvents()</code>，不要 <code>eventAt</code>/<code>snapshotEvents</code></td>
+<td>后两者已 deprecated（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md">决策记录</a>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="一条容易犯的错误">一条容易犯的错误</h3>
+<p><code>session/end-seed</code> 的 JSDoc（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/types.ts#L408-L410"><code>types.ts:408-410</code></a>）明确警告：</p>
+<blockquote>
+<p><strong>Only the <code>Session</code> constructor and <code>buildForkSeed</code> may create this marker.</strong> Session append does not reject other writers, so <strong>a plugin appending one would silently classify every live bracket before it as seed history</strong>.</p>
+</blockquote>
+<p>也就是说：<strong>这个标记写错位置不会被拒绝，但会静默地把此前所有内容变成"继承来的历史"</strong>。它给出了一个很好的例子——运行时校验覆盖不到的地方，靠文档和约定守住。</p>
+<hr />
+<h2 id="513-本章自检">5.13 本章自检</h2>
+<ol>
+<li>「Model-visible ⟺ logged」这条不变式，对"加一个新工具"意味着什么？</li>
+<li><code>seq</code> 为什么等于 <code>log.length</code>？这让哪些代码变简单了？</li>
+<li><code>append</code> 为什么要求"一次遍历完成读取、校验、复制"？stateful getter 会造成什么后果？</li>
+<li>Surface 出现之前，历史改写是怎么做的？三个痛点分别是什么？</li>
+<li><code>append</code> 和 <code>replace</code> 的区别？只有哪 5 种事件能进 surface？</li>
+<li><code>replace</code> 为什么必须用 <code>sourceEventSeqs</code> 列出全部被遮蔽节点？</li>
+<li>为什么人类 transcript 不能直接用 surface 渲染？</li>
+<li><code>ignorable</code> 默认是哪一边？这个默认选择在"忘了标记"时会导致什么？</li>
+<li><code>TurnEndReason</code> 里哪两种从不实时发出？它们各自是谁补写的？为什么这种修复符合"仅追加"？</li>
+<li>一次成功的模型调用写几条事件？<code>usage</code> 为什么不单独记录？</li>
+<li><code>assistant/attempt</code> 和 <code>assistant/message</code> 的分工是什么？进程在终态前崩掉会留下什么？</li>
+<li><code>request/header</code> 的四种 <code>reason</code> 分别何时写？为什么 header 没变也要写一条 <code>series</code>？</li>
+<li><code>session/flush</code> 为什么是 <code>parallel</code> 而不是 waterfall？</li>
+</ol>
+<hr />
+<h2 id="下一章">下一章</h2>
+<p>第 6 章讲<strong>驱动这一切的循环</strong>：<code>Agent</code> 接口与默认实现 <code>AgentLoop</code>。你会看到 <code>turn/step</code> 状态机怎么运转、<code>agent/*</code> 事件在哪个精确时刻触发（waterfall 还是 serial）、请求如何构建与冻结、重试保留了什么、以及取消在哪个阶段"什么都不提交"。</p>
+</article>
+<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#51-核心不变式">5.1 核心不变式</a></li><li><a href="#52-十四条核心事件">5.2 十四条核心事件</a></li><li><a href="#53-仅追加的物理含义">5.3 &quot;仅追加&quot;的物理含义</a></li><li><a href="#54-surface唯一的派生路径">5.4 Surface：唯一的派生路径</a></li><li><a href="#55-deriveeventmessage投影规则">5.5 deriveEventMessage：投影规则</a></li><li><a href="#56-ignorable默认要求宁可过度拒绝">5.6 ignorable：默认要求，宁可过度拒绝</a></li><li><a href="#57-turnendreason七种其中两种从不实时发出">5.7 TurnEndReason：七种，其中两种从不实时发出</a></li><li><a href="#58-一次尝试-一条持久记录">5.8 一次尝试 = 一条持久记录</a></li><li><a href="#59-requestheader-与-requestcontext">5.9 request/header 与 request/context</a></li><li><a href="#510-session-事件store-层的四个钩子">5.10 session/* 事件：store 层的四个钩子</a></li><li><a href="#511-格式版本概览">5.11 格式版本（概览）</a></li><li><a href="#512-扩展点与定制指引">5.12 扩展点与定制指引</a></li><li><a href="#513-本章自检">5.13 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
+<div class="nav nav-next"><a href="06-agent-loop.html"><span>下一章 →</span>第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期</a></div>
+</main>
+<footer>
+  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
+     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
+     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
+</footer>
+</body>
+</html>

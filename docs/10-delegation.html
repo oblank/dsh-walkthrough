@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 10 章 委派与并行：subagent / workflow / agent-team / jobs</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
+<meta name="theme-color" content="#0969da">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="index.html">目录</a>
+  <span class="crumb">第 10 章 委派与并行：subagent / workflow / agent-team / jobs</span>
+</header>
+<main>
+<div class="nav nav-prev"><a href="09-execution-world.html"><span>← 上一章</span>第 9 章 执行世界与沙箱：fs / shell / subpro…</a></div>
+<article>
+<h1 id="第-10-章-委派与并行subagent-workflow-agent-team-jobs">第 10 章 委派与并行：subagent / workflow / agent-team / jobs</h1>
+<blockquote>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent"><code>packages/subagent</code></a>（5560 行，9 个包）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/workflow"><code>packages/workflow</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team"><code>packages/team</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/jobs"><code>packages/jobs</code></a>
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/subagent.zh.md"><code>docs/subsystems/subagent.zh.md</code></a>（792 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/workflow.zh.md"><code>workflow.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/jobs.zh.md"><code>jobs.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/agent-team.zh.md"><code>agent-team.zh.md</code></a></p>
+</blockquote>
+<h2 id="本章目标">本章目标</h2>
+<p>这章讲<strong>一个 agent 怎么让别的 agent 或后台任务替它干活</strong>。读完你能回答：</p>
+<ol>
+<li><code>subagent</code> 的 9 个包分别是什么角色？"一个服务、多个 provider"具体怎么落地？</li>
+<li><code>SubagentProvider</code> 为什么只有<strong>两个可选方法</strong>？<code>prepareContinuable</code> 为什么被强调成"是数据，不是能力"？</li>
+<li>子 agent 的容量上限为什么"<strong>不排队</strong>"？slot 归属谁？</li>
+<li>子 agent 的命名规则是什么？为什么 <code>resolveName</code> <strong>不授予任何权限</strong>？</li>
+<li>workflow 的 <code>WorkflowError.fatal</code> 标志解决什么问题？不区分会怎样？</li>
+<li>agent-team 的任务板为什么用 <code>expectedRevision</code>？<code>writeScopes</code> 是<strong>警告</strong>还是<strong>授权</strong>？</li>
+<li><code>JobRegistry</code> 为什么要在构造函数里显式拒绝直接加载自己？</li>
+<li>job 的输出环为什么要区分"消费游标"和"绝对偏移"？</li>
+</ol>
+<hr />
+<h2 id="101-四个子系统各解决什么">10.1 四个子系统各解决什么</h2>
+<table>
+<thead>
+<tr>
+<th>子系统</th>
+<th><code>ctx</code> 键</th>
+<th>解决什么</th>
+<th>粒度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent"><code>subagent</code></a></td>
+<td><code>ctx.subagents</code></td>
+<td><strong>把任务交给子 agent</strong>，可继续、可发现</td>
+<td>一次委派 / 一个子会话</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/workflow/workflow"><code>workflow</code></a></td>
+<td><code>ctx.workflowEngine</code></td>
+<td><strong>脚本编排多个子 agent</strong>（fan-out、pipeline）</td>
+<td>一段 JS 脚本</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team"><code>agent-team</code></a></td>
+<td><code>ctx.agentTeam</code></td>
+<td><strong>共享任务 DAG</strong>，多成员协作</td>
+<td>一个任务板</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/jobs/jobs"><code>jobs</code></a></td>
+<td><code>ctx.jobs</code></td>
+<td><strong>后台任务运行时</strong>（进程/长时间操作）</td>
+<td>一个后台作业</td>
+</tr>
+</tbody>
+</table>
+<p>它们的层次关系：</p>
+<pre><code>workflow   ──编排──→  subagent  ──创建/驱动──→  agent-loop（第 6 章）
+   │                    ↑
+   └──也用──→ jobs      └── team 在 subagent 之上加&quot;任务板&quot;这层协调
+</code></pre>
+<p>注意 <strong><code>agent-team</code> 不拥有任何 agent</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team/README.md#L146"><code>team/agent-team/README.md:146</code></a>）：</p>
+<blockquote>
+<p>Team <strong>owns no Agent</strong>: teammates remain under the subagent runtime, which owns their capacity, settlement, and teardown.</p>
+</blockquote>
+<p>它只负责"任务和归属关系"。</p>
+<hr />
+<h2 id="102-subagent一个服务多个-provider">10.2 <code>subagent</code>：一个服务，多个 provider</h2>
+<h3 id="9-个包的角色分工">9 个包的角色分工</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/README.md#L25-L35"><code>packages/subagent/README.md:25-35</code></a>：</p>
+<table>
+<thead>
+<tr>
+<th>包</th>
+<th>角色</th>
+<th>注册到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent"><code>subagent</code></a></td>
+<td><strong>Service Definition</strong>：provider 注册表、一次性运行、可继续子会话、发现</td>
+<td><code>ctx.subagents</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent-spawn-in-process"><code>subagent-spawn-in-process</code></a></td>
+<td>全新 in-process 子 agent</td>
+<td><code>ctx.subagents</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent-fork-in-process"><code>subagent-fork-in-process</code></a></td>
+<td>从父级已完成历史播种的 in-process 子 agent</td>
+<td><code>ctx.subagents</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent-acp"><code>subagent-acp</code></a></td>
+<td>通过 ACP 的 out-of-process 子 agent</td>
+<td><code>ctx.subagents</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent-codex"><code>subagent-codex</code></a></td>
+<td><strong>真的 Codex</strong>（官方 app-server 协议）</td>
+<td><code>ctx.subagents</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent-claude-code"><code>subagent-claude-code</code></a></td>
+<td><strong>真的 Claude Code</strong>（官方 Agent SDK）</td>
+<td><code>ctx.subagents</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent-dsh-sdk"><code>subagent-dsh-sdk</code></a></td>
+<td>通过 TS SDK 的 out-of-process DSH 子 agent</td>
+<td><code>ctx.subagents</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/tool-subagent"><code>tool-subagent</code></a></td>
+<td>面向模型的委派工具</td>
+<td><code>ctx.tools</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/tool-subagent-control"><code>tool-subagent-control</code></a></td>
+<td>相邻 agent 的消息、中断、列表</td>
+<td><code>ctx.tools</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意第 5、6 行</strong>：<code>subagent-codex</code> 和 <code>subagent-claude-code</code> 让 DSH 能把一个轮次<strong>委派给另一个产品</strong>。第 1 章说过"subagent 提供方在同一个接口之后同样千差万别，从新建一个子 agent，到把一个轮次委派给另一个产品"——这就是那 6 个 provider 包。</p>
+<p>设计原则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/README.md#L109"><code>subagent/README.md:109</code></a>）：</p>
+<blockquote>
+<p><strong>One service, many providers.</strong> The service is a named-provider registry; each backend registers under a unique name and a request picks one by name.</p>
+</blockquote>
+<h3 id="subagentprovider-契约"><code>SubagentProvider</code> 契约</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/src/types.ts#L331-L374"><code>types.ts:331-374</code></a>。只有<strong>两个可选方法</strong>：</p>
+<pre><code class="language-ts">export interface SubagentProvider {
+  readonly name: string                     // 唯一注册名（spawn / fork / acp / ...）
+  readonly capabilities: SubagentCapabilities
+  readonly inheritsParentContext: boolean
+  readonly agentRouteDefaults?: Readonly&lt;{ provider: string; model: string }&gt;
+
+  /** 建立一个外部执行并返回它的 handle。一次性。 */
+  start?(request: ResolvedSubagentStartRequest): Promise&lt;SubagentRun&gt;
+
+  /** 可选（可继续创建能力）：贡献&quot;区分本 provider 可继续子会话&quot;的创建输入。 */
+  prepareContinuable?(request: ContinuableCreateRequest): Promise&lt;ContinuableCreateSpec&gt;
+}
+</code></pre>
+<p><code>capabilities</code> 是<strong>可选能力的显式声明</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/src/types.ts#L140-L146"><code>types.ts:140-146</code></a>）：</p>
+<pre><code class="language-ts">export interface SubagentCapabilities {
+  readonly agentOptions: boolean
+  readonly agentPreset: boolean
+  readonly outputSchema: boolean
+  readonly depthLimit: boolean
+}
+</code></pre>
+<p><code>SubagentStartRequest</code> 里对应的四个可选字段（<code>agentOptions</code> / <code>agentPreset</code> / <code>outputSchema</code> / <code>maxDepth</code>）<strong>在启动前被逐项校验</strong>——不支持就报 <code>UNSUPPORTED_CAPABILITY</code>，而不是静默忽略。</p>
+<pre><code class="language-ts">/** This is DATA, never a capability. */
+</code></pre>
+<h3 id="preparecontinuable为什么强调是数据不是能力"><code>prepareContinuable</code>：为什么强调"是数据，不是能力"</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/src/types.ts#L228-L242"><code>types.ts:228-242</code></a> 的 JSDoc 是本章最值得细读的一段：</p>
+<blockquote>
+<p>A provider's detached contribution to one continuable child's creation. This is <strong>DATA, never a capability</strong>: it carries <strong>no Agent, <code>AgentHandle</code>, prompt delivery, result, disposal, or resume operation</strong>, because <strong>the continuation manager owns the child's whole lifecycle after preparation</strong>.</p>
+</blockquote>
+<p>而 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/src/types.ts#L359-L373"><code>types.ts:359-373</code></a> 补充：</p>
+<blockquote>
+<p>This is <strong>the provider's ONLY participation in a continuable child</strong>. The continuation manager owns <strong>identity reservation, composition, Agent creation, prompt delivery, cold resume, ownership, and disposal</strong>, so <strong>a provider never sees the child's Agent, handle, turns, or teardown</strong>.</p>
+</blockquote>
+<p>对比 <code>start()</code>：外部 provider <strong>拿到一个 handle 并负责驱动</strong>。而 <code>prepareContinuable()</code> 的 provider <strong>只交出一份数据</strong>：</p>
+<pre><code class="language-ts">export interface ContinuableCreateSpec {
+  /** 父级日志中未修改的已完成轮次前缀；全新子会话时缺省。 */
+  readonly seed?: readonly SessionEvent[]
+}
+</code></pre>
+<p><strong>两种 provider 的差别就是"交出一个 handle"和"交出一份初始状态"。</strong> 后者让 manager 能统一负责生命周期——这正是 in-process 和 out-of-process 子 agent 能被同一套逻辑管理的原因。</p>
+<p><code>seed</code> 的约束也很硬（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/src/types.ts#L236-L240"><code>types.ts:236-240</code></a>）：</p>
+<blockquote>
+<p><strong>Unmodified</strong> completed-turn prefix of the parent's log, contiguous from seq 0 with lossless JSON and balanced steps and turns... <strong>The manager uses its length as the fork cut and stores the prefix as supplied, so a transformed prefix would diverge from the parent history.</strong></p>
+</blockquote>
+<p><strong>前缀必须原样</strong>——因为 manager 拿它的长度当 fork 切点（第 5 章的 <code>inheritedEventCount</code>），改造过的前缀会让"继承"和"父级历史"对不上。</p>
+<hr />
+<h2 id="103-三个关键机制">10.3 三个关键机制</h2>
+<h3 id="①-容量为什么不排队">① 容量：为什么不排队</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/README.md#L53-L59"><code>subagent/README.md:53-59</code></a>：</p>
+<blockquote>
+<p>Set <code>maxActiveSubagents</code> on the host plugin to limit live and materializing children in each subagent tree. <strong>It defaults to <code>8</code></strong>... <strong>A top-level parent starts a pool shared by its local and external descendants; the root parent consumes no slot.</strong> Creation and cold resume <strong>reserve before yielding</strong>, and disposal returns the slot <strong>only after cleanup</strong>.</p>
+</blockquote>
+<p>两条反直觉的规则：</p>
+<p><strong>第一，<code>running</code> 的计数口径很宽</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/README.md#L57"><code>README.md:57</code></a>）：</p>
+<blockquote>
+<p><code>running</code> counts occupied slots, including <strong>starting, idle resident, stopping, and external</strong> children; it excludes the root and <strong>may exceed <code>limit</code> after a decrease</strong>.</p>
+</blockquote>
+<p><strong>第二，到上限时直接拒绝，不排队</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/README.md#L59"><code>README.md:59</code></a>）：</p>
+<blockquote>
+<p>At capacity, creation or cold resume <strong>rejects with <code>ACTIVATION_LIMIT_REACHED</code></strong>... <strong>Admission does not queue, because a parent waiting for descendants must not wait for its own occupied slot.</strong></p>
+</blockquote>
+<p><strong>这就是不排队的理由</strong>：如果一个父 agent 占着 slot 等子 agent，而子 agent 在排队等 slot——<strong>死锁</strong>。所以宁可让调用方显式处理"容量不足"，也不引入一个可能自锁的隐式队列。</p>
+<p>而 <code>capacityOf(caller)</code> <strong>读容量不占 slot</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/README.md#L57"><code>README.md:57</code></a>）——查询本身是安全的。</p>
+<h3 id="②-命名解析不等于授权">② 命名：解析不等于授权</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/README.md#L70-L72"><code>subagent/README.md:70-72</code></a> 定义了完整的命名模型：</p>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>格式</td>
+<td>1–32 个小写字母/数字/连字符，<strong>以字母开头</strong>，<strong>不能叫 <code>lead</code></strong></td>
+</tr>
+<tr>
+<td>唯一性</td>
+<td><strong>在创建者的子级中唯一</strong></td>
+</tr>
+<tr>
+<td>缺省</td>
+<td>取第一个空闲的 <code>agent-N</code></td>
+</tr>
+<tr>
+<td>根</td>
+<td>永远是 <code>lead</code></td>
+</tr>
+<tr>
+<td>全名</td>
+<td>从根开始的斜杠路径（去掉 <code>lead/</code> 前缀），如 <code>reviewer/checker</code></td>
+</tr>
+</tbody>
+</table>
+<p>两条防御：</p>
+<ul>
+<li><strong>重名报 <code>DUPLICATE_AGENT_NAME</code>，格式错报 <code>INVALID_AGENT_NAME</code></strong>，而且<strong>都在启动前拒绝</strong>，「the runtime <strong>never substitutes another name</strong>」。</li>
+<li>名字在<strong>准入时同步预留</strong>，目录项提交或启动失败时释放——所以并发的两次创建不会抢到同一个名字。</li>
+</ul>
+<p>而 <code>resolveName</code> 有一条关键约束（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/README.md#L72"><code>README.md:72</code></a>）：</p>
+<blockquote>
+<p><strong>Resolution grants no authority</strong>: messaging, interruption, and task assignment <strong>authorize the resolved Session id</strong>.</p>
+</blockquote>
+<p><strong>解析名字只是查找，真正的授权检查发生在拿到 Session id 之后。</strong> 而且：</p>
+<blockquote>
+<p>Any other text that names no member is <strong>returned unchanged as a Session id</strong>, because a single token can be one; a slash-separated address never is, so an unmatched path fails with <code>AGENT_NAME_NOT_FOUND</code>.</p>
+</blockquote>
+<p><strong>单 token 可能是合法 Session id，所以未匹配的单 token 原样返回；带斜杠的路径不可能是 Session id，所以未匹配就报错。</strong> 这是一个"语法歧义靠形状消解"的判定规则。</p>
+<h3 id="③-冷恢复">③ 冷恢复</h3>
+<p>可继续子会话最特别的能力是<strong>冷恢复</strong>——子 agent 已经不在内存里，但仍能被唤醒继续。规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/README.md#L87"><code>README.md:87</code></a>）：</p>
+<blockquote>
+<p>Selecting a cold child's model <strong>restores the child for maintenance under its live root</strong>, records the choice through the restored Agent, and <strong>releases it before returning</strong>. The restoration <strong>takes no capacity slot, publishes no <code>subagent/start</code> or <code>subagent/end</code>, sends no completion notice, and refuses manager-routed input</strong>.</p>
+</blockquote>
+<p><strong>恢复是为了改配置，不是为了执行</strong>——所以它不占容量、不发事件、不接受输入。这避免了"只是想改个模型却触发了一堆生命周期事件"。</p>
+<p>代价是一条诚实的失败码（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subagent/subagent/README.md#L87"><code>README.md:87</code></a>）：</p>
+<blockquote>
+<p><code>PERSISTENCE_UNCONFIRMED</code> ... means <strong>the choice may have changed without confirmed persistence</strong>; <strong>reload the child state before retrying</strong>.</p>
+</blockquote>
+<p><strong>它承认"可能改了但没落盘"</strong>，而不是谎报成功或谎报失败。</p>
+<hr />
+<h2 id="104-workflow脚本编排">10.4 <code>workflow</code>：脚本编排</h2>
+<h3 id="service-definition">Service Definition</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/workflow/workflow/src/index.ts#L163-L174"><code>workflow/workflow/src/index.ts:163-174</code></a>：</p>
+<pre><code class="language-ts">export abstract class WorkflowEngine extends Service {
+  constructor(ctx: Context) { super(ctx, 'workflowEngine') }
+
+  abstract start(request: WorkflowStartRequest): WorkflowRun
+}
+</code></pre>
+<p><strong>只有一个抽象方法。</strong> 契约（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/workflow/workflow/src/index.ts#L156-L162"><code>index.ts:156-162</code></a>）：</p>
+<blockquote>
+<p>Invalid requests throw <strong>before publication</strong>; a live run is <strong>holder-owned</strong>, its <strong>result never rejects</strong>, and disposal waits for script and child cleanup. Lifecycle listener failures are <strong>contained</strong>, and <code>workflow/end</code> fires <strong>exactly once</strong> as the result settles.</p>
+</blockquote>
+<p>四条：请求校验在发布前、结果永不 reject、销毁等待清理、事件恰好一次。</p>
+<h3 id="六个事件">六个事件</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/workflow/workflow/src/index.ts#L40-L90"><code>index.ts:40-90</code></a>：</p>
+<table>
+<thead>
+<tr>
+<th>事件</th>
+<th>何时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>workflow/start</code></td>
+<td>运行建立</td>
+</tr>
+<tr>
+<td><code>workflow/phase(title)</code></td>
+<td>脚本调用 <code>phase()</code> —— <strong>只用于观察分组，无语义</strong></td>
+</tr>
+<tr>
+<td><code>workflow/log(message)</code></td>
+<td>脚本调用 <code>log()</code></td>
+</tr>
+<tr>
+<td><code>workflow/agent-start</code></td>
+<td>一次 <code>agent()</code> 调用建立了已发布的子运行</td>
+</tr>
+<tr>
+<td><code>workflow/agent-end</code></td>
+<td>该调用结算 —— <strong>每条启动路径上恰好一次</strong></td>
+</tr>
+<tr>
+<td><code>workflow/end</code></td>
+<td>运行结算 —— 与 <code>start</code> 配对</td>
+</tr>
+</tbody>
+</table>
+<p><code>agent-end</code> 的注释里有一条很细的保证（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/workflow/workflow/src/index.ts#L70-L79"><code>index.ts:70-79</code></a>）：</p>
+<blockquote>
+<p>exactly once per started call <strong>on every stop path</strong> — on an engine termination path <strong>the end is engine-synthesized with outcome <code>'cancelled'</code></strong>.</p>
+</blockquote>
+<p><strong>即使引擎被强制终止，也会补发一个 <code>cancelled</code> 的结束事件</strong>——否则监听方的"启动/结束"配对账目就永远不平。这和 <code>JobRegistry</code> 的"结算"思路一致。</p>
+<p>而且事件发射<strong>容纳监听器失败</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/workflow/workflow/src/index.ts#L181-L189"><code>index.ts:181-189</code></a>）：</p>
+<pre><code class="language-ts">protected emitWorkflowEvent(name: WorkflowEventName, ...args: unknown[]): void {
+  for (const callback of this.ctx.events.dispatch('emit', [name, ...args])) {
+    try {
+      const returned: unknown = (callback as (...payload: unknown[]) =&gt; unknown)(...args)
+      void Promise.resolve(returned).catch((error: unknown) =&gt; {
+        this.ctx.logger.warn(`workflow: ${name} listener rejected: ${renderListenerError(error)}`)
+      })
+    } catch (error: unknown) {
+      this.ctx.logger.warn(`workflow: ${name} listener threw: ${renderListenerError(error)}`)
+    }
+  }
+}
+</code></pre>
+<p><strong>一个观察者抛错不能影响脚本执行。</strong> 注意它用的是 <code>events.dispatch('emit', ...)</code> 而不是 <code>ctx.emit(...)</code>——因为要<strong>逐个容纳</strong>，而不是让 Cordis 的 <code>emit</code> 把错误聚合成 <code>AggregateError</code> 抛出来。</p>
+<h3 id="workflowerrorfatal为什么需要显式区分"><code>WorkflowError.fatal</code>：为什么需要显式区分</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/workflow/workflow/src/index.ts#L125-L137"><code>index.ts:125-137</code></a>：</p>
+<pre><code class="language-ts">export class WorkflowError extends HarnessError {
+  override readonly code: WorkflowErrorCode
+  /** Whether combinators must propagate this error instead of nulling the item. */
+  readonly fatal: boolean
+
+  constructor(message: string, code: WorkflowErrorCode, options?: ErrorOptions &amp; { fatal?: boolean }) {
+    super(message, code, options)
+    this.name = 'WorkflowError'
+    this.code = code
+    this.fatal = options?.fatal ?? true
+  }
+}
+</code></pre>
+<p>JSDoc 解释了它解决的语义问题：</p>
+<blockquote>
+<p><code>fatal</code> drives the combinator discipline: <strong><code>parallel()</code>/<code>pipeline()</code> re-throw a fatal error</strong> (a typo'd option or a tripped cap <strong>must kill the script loudly</strong>), and <strong>reserve the per-item <code>null</code> for child-run failures and ordinary in-stage script errors</strong>.</p>
+</blockquote>
+<p><strong>两种失败必须区分</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>失败</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>致命</strong>（选项写错、超出配额）</td>
+<td><strong>抛出，整个脚本死掉</strong></td>
+</tr>
+<tr>
+<td><strong>子运行失败 / 阶段内普通异常</strong></td>
+<td>该项变成 <code>null</code>，其它项继续</td>
+</tr>
+</tbody>
+</table>
+<p><strong>如果不区分</strong>：把"选项拼错了"当成"某个子任务失败了"，脚本会安静地跑完并且<strong>结果看起来像正常的部分失败</strong>——你永远不知道自己的脚本根本没生效。所以设计上让"配置错误"必须响亮地杀死脚本。</p>
+<p>还有一条关于"无法伪造"的说明（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/workflow/workflow/src/index.ts#L147-L154"><code>index.ts:147-154</code></a>）：</p>
+<blockquote>
+<p>fatality is <strong>host <code>instanceof</code></strong> (<strong>unforgeable from a script realm</strong>).</p>
+</blockquote>
+<p><strong>判定用的是宿主侧的 <code>instanceof</code></strong>，所以脚本里造一个长得一样的对象不能伪装成致命错误。</p>
+<hr />
+<h2 id="105-agent-team共享任务-dag">10.5 <code>agent-team</code>：共享任务 DAG</h2>
+<h3 id="team-的边界">Team 的边界</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team/README.md#L65"><code>team/agent-team/README.md:65</code></a>：</p>
+<blockquote>
+<p>Every root agent and its descendants form <strong>one Team</strong>. Task assignment accepts the root or any reachable continuable descendant discovered by the subagent runtime, <strong>at any depth</strong>. <strong>Historical roster records remain readable but grant no assignment authority.</strong></p>
+</blockquote>
+<p>四条承诺（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team/README.md#L101-L106"><code>README.md:101-106</code></a>）：</p>
+<table>
+<thead>
+<tr>
+<th>承诺</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>One tree identity</strong></td>
+<td>成员关系由 subagent 运行时决定，<strong>Team 不维护第二套成员权威</strong></td>
+</tr>
+<tr>
+<td><strong>Durable log, derived state</strong></td>
+<td>Lead 日志拥有任务和子级目录事实；每个目标 Agent 拥有它接受的消息</td>
+</tr>
+<tr>
+<td><strong>Explicit authority</strong></td>
+<td>每个服务方法都取<strong>确切的活跃调用 Agent</strong></td>
+</tr>
+<tr>
+<td><strong>Bounds that fail loud</strong></td>
+<td><code>maxTasks</code> 是校验过的部署值，耗尽时报<strong>类型化错误</strong>而不是复用 id</td>
+</tr>
+</tbody>
+</table>
+<p>第 1 条是关键：<strong>不复制成员权威</strong>。否则两套成员列表迟早会不一致。</p>
+<h3 id="任务快照与-dag">任务快照与 DAG</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team/src/types.ts#L64-L90"><code>team/agent-team/src/types.ts:64-90</code></a>：</p>
+<pre><code class="language-ts">export interface TeamTaskSnapshot {
+  readonly id: TeamTaskId
+  readonly revision: number
+  readonly subject: string
+  readonly description: string
+  readonly status: TeamTaskStatus
+  readonly ownerId?: SessionId
+  readonly ownerName?: string
+  readonly blockedBy: TeamTaskId[]        // ← 依赖（DAG 的边）
+  readonly writeScopes: string[]          // ← 会碰哪些文件
+}
+
+export type TeamTaskStatus = 'pending' | 'in_progress' | 'completed' | 'deleted'
+</code></pre>
+<p><strong><code>blockedBy</code> 就是 DAG 的入边。</strong> 认领规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team/README.md#L73"><code>README.md:73</code></a>）：</p>
+<blockquote>
+<p>A task is claimable <strong>only while pending and when every dependency is complete</strong>. A rejected claim identifies a non-pending status or unfinished dependencies with <code>TEAM_TASK_BLOCKED</code>; <strong>ownership checks still run first</strong>.</p>
+</blockquote>
+<p><strong>先查所有权，再查依赖</strong>——所以授权失败不会被伪装成"任务被阻塞"，反之亦然。</p>
+<h3 id="writescopes-是警告不是授权"><code>writeScopes</code> 是警告，不是授权</h3>
+<p>这一点必须说清楚（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team/README.md#L77"><code>README.md:77</code></a>）：</p>
+<blockquote>
+<p>Pending and in-progress tasks report <strong>advisory warnings</strong> when their write scopes overlap another in-progress task. Completed and deleted tasks report no overlap warnings. <strong>Warnings never block operations.</strong></p>
+</blockquote>
+<p>以及实现层的表述（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team/README.md#L134"><code>README.md:134</code></a>）：</p>
+<blockquote>
+<p>Normalized workspace-relative <code>writeScopes</code> <strong>warn about overlapping in-progress work without blocking claims or authorizing writes</strong>.</p>
+</blockquote>
+<p><strong><code>writeScopes</code> 既不阻止认领，也不授权写入。</strong> 它只是一个<strong>协调提示</strong>——告诉两个并行的队友"你们可能碰同一个文件"。</p>
+<p>真正的写入授权仍然是第 9 章那套（沙箱策略 + fs 守卫）。<strong>把"提示"和"授权"分开，避免让一个声明位置变成权限系统。</strong></p>
+<h3 id="compare-and-set">compare-and-set</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team/README.md#L75"><code>README.md:75</code></a>：</p>
+<blockquote>
+<p>Every change is <strong>compare-and-set</strong>, so <strong>stale updates cannot overwrite newer work</strong>.</p>
+</blockquote>
+<p>实现层（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team/README.md#L134"><code>README.md:134</code></a>）：</p>
+<blockquote>
+<p>Mutations require <code>expectedRevision</code>; stale updates report <code>TEAM_TASK_STALE_REVISION</code>. Numeric <code>task-&lt;n&gt;</code> ids stay within the <strong>safe-integer range</strong>. <strong>Deleted tasks remain replay tombstones but do not consume <code>maxTasks</code> or appear in <code>listTasks()</code>.</strong></p>
+</blockquote>
+<p>三个细节：</p>
+<ol>
+<li><code>revision</code> 是乐观并发的版本号（和第 9 章 <code>FS_STALE_VERSION</code> 同一个思路）。</li>
+<li><strong>id 保持安全整数范围</strong>——因为可能有消费者把它当数字处理。</li>
+<li><strong>删除的任务留成"墓碑"但不占配额</strong>——重放时能看到"它曾经存在并被删除"，但活跃列表里没有。</li>
+</ol>
+<h3 id="持久化的诚实">持久化的诚实</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team/README.md#L140"><code>README.md:140</code></a>：</p>
+<blockquote>
+<p>Task mutations honor cancellation before appending <code>team/task</code> to the exact live root Session, then await the flush. <strong>Cancellation cannot retract an appended record.</strong> A failed flush or one with no participating listener raises <code>TEAM_TASK_PERSISTENCE_UNCONFIRMED</code> with the task id and revision: <strong>the task is already visible, but durability is unknown. Read that task before retrying.</strong></p>
+</blockquote>
+<p><strong>这正是第 5 章"仅追加"约束的直接后果</strong>：事件一旦 append 就不能撤回。所以当 flush 失败时，唯一诚实的回答是"已经可见了，但不知道落没落盘"——并且<strong>让调用方先去读再决定重试</strong>。</p>
+<p>如果换成"报失败"，调用方可能重试并创建第二条记录；如果换成"报成功"，调用方可能以为已经安全落盘。<strong>报"未知"并给出任务 id 和版本号，是把判断权交给唯一能判断的人。</strong></p>
+<p>另外：<strong>投影失败不会连累日志</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team/README.md#L150"><code>README.md:150</code></a>）：</p>
+<blockquote>
+<p>A failed projection <strong>rejects task reads and mutations with <code>TeamError</code> <code>TEAM_STATE_CORRUPT</code> without appending task events</strong>. Mode selections can still be saved and applied, including disabling Team; <strong>the projection failure remains visible</strong>.</p>
+</blockquote>
+<p><strong>坏状态不写日志、不掩盖，而是让读取和变更失败并保持可见。</strong></p>
+<hr />
+<h2 id="106-周边消息与等待">10.6 周边：消息与等待</h2>
+<p>两个易混的能力边界：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>归属</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>成员发现（<code>list_agents</code>）与消息（<code>send_message</code>）</td>
+<td><strong>subagent 运行时</strong>（路由、发送者归因、冷恢复）</td>
+</tr>
+<tr>
+<td>任务板操作</td>
+<td><strong>agent-team</strong></td>
+</tr>
+</tbody>
+</table>
+<p>而 <code>wait_agent</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/team/agent-team/README.md#L81"><code>README.md:81</code></a>）：</p>
+<blockquote>
+<p>The standard <code>wait_agent</code> tool waits for the <strong>exact caller's next-step inbox</strong> and works <strong>without Team mode</strong>. <strong>Task changes and Team mode changes do not end waits, add inbox input, or start idle Agents.</strong> Use <code>send_message</code> when an Agent needs to act on an update.</p>
+</blockquote>
+<p><strong>"等收件箱"和"等任务状态变化"是两件不同的事。</strong> 任务板更新<strong>不会</strong>唤醒一个空闲 agent——想让它行动，必须显式 <code>send_message</code>。这对应 <code>.agents/notes/implemented/simplification/2026-10-29-inbox-only-agent-wait.md</code> 记录的决策。</p>
+<hr />
+<h2 id="107-jobs后台任务运行时">10.7 <code>jobs</code>：后台任务运行时</h2>
+<h3 id="8-个方法">8 个方法</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/jobs/jobs/src/index.ts#L89-L197"><code>jobs/jobs/src/index.ts:89-197</code></a>：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>start(spec)</code></td>
+<td>预检 + 原子注册，返回 <code>&lt;kind&gt;-&lt;short-uuid&gt;</code></td>
+</tr>
+<tr>
+<td><code>list(caller?)</code></td>
+<td>列出调用者自己拥有的 + 无主的作业</td>
+</tr>
+<tr>
+<td><code>get(id, caller?)</code></td>
+<td>投影一个作业（<strong>不动游标</strong>）</td>
+</tr>
+<tr>
+<td><code>read(id, caller?)</code></td>
+<td><strong>从模型游标消费</strong>并推进到当前总量</td>
+</tr>
+<tr>
+<td><code>readAt(id, from, caller?)</code></td>
+<td>读保留的输出，<strong>不动模型游标</strong></td>
+</tr>
+<tr>
+<td><code>kill(id, caller?, reason?)</code></td>
+<td>请求取消并标记停止</td>
+</tr>
+<tr>
+<td><code>wait(id, timeoutMs, caller?, signal?)</code></td>
+<td>等结算或超时，<strong>不取消作业</strong></td>
+</tr>
+<tr>
+<td><code>remove(id, caller?)</code></td>
+<td>丢弃一个已结算作业的记录</td>
+</tr>
+<tr>
+<td><code>attachController(name)</code></td>
+<td>挂一个 effect 作用域的控制器</td>
+</tr>
+</tbody>
+</table>
+<p>注意 <code>read</code> 和 <code>readAt</code> 的分工：<strong>前者服务模型（推进游标），后者服务观察者（绝对偏移）</strong>。</p>
+<h3 id="一个漂亮的防御抽象类在运行时被擦除">一个漂亮的防御：抽象类在运行时被擦除</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/jobs/jobs/src/index.ts#L89-L101"><code>jobs/jobs/src/index.ts:89-101</code></a>：</p>
+<pre><code class="language-ts">export abstract class JobRegistry extends Service {
+  constructor(ctx: Context) {
+    // `abstract` erases at runtime, so a composition row naming this package
+    // would register a ctx.jobs with no method implementations and fail far
+    // from the misconfiguration. Fail loud at load instead.
+    if (new.target === JobRegistry) {
+      throw new Error('@deepseek-ai/dsh-jobs is the abstract job registry seam; load an implementation such as @deepseek-ai/dsh-jobs-local instead')
+    }
+    super(ctx, 'jobs')
+    installJobArchiveAdmission(ctx, this)
+  }
+</code></pre>
+<p><strong>TypeScript 的 <code>abstract</code> 关键字在运行时不产生任何东西。</strong> 所以在 <code>cordis.yml</code> 里写 <code>@deepseek-ai/dsh-jobs</code> 会注册一个<strong>没有任何方法实现</strong>的 <code>ctx.jobs</code>——然后调用时才会炸，而且错误点离配置错误很远。</p>
+<p><strong>一行 <code>new.target</code> 检查把"运行到一半才炸"变成"加载时立即报错，并告诉你该装哪个包"。</strong> 这是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 那条 "<strong>Misconfiguration fails loud</strong> at load when self-contained" 的教科书式实现。</p>
+<h3 id="输出环两种读法互不干扰">输出环：两种读法互不干扰</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/jobs/jobs/src/index.ts#L80-L88"><code>jobs/jobs/src/index.ts:80-88</code></a>：</p>
+<blockquote>
+<p>Every job owns <strong>one output ring</strong>. Pull sources named by the spec are pumped by the registry and <strong>drained once more before settlement</strong>; pushed appends <strong>land whole</strong>. <strong>The model's consuming cursor and observers' absolute offsets read the same bytes and never disturb each other.</strong></p>
+<p>Ring retention is <strong>bounded</strong>. Appends past the live cap <strong>drop the oldest retained bytes</strong>; a reader below the retained window gets a <strong>lossy read, never an error</strong>. Settlement <strong>trims retention to the settled cap and ends the stream</strong>; the ring has <strong>no separate lifecycle</strong>.</p>
+</blockquote>
+<p>四条设计：</p>
+<table>
+<thead>
+<tr>
+<th>点</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>两种游标</strong></td>
+<td>模型消费游标（<code>read</code>）vs 观察者绝对偏移（<code>readAt</code>），<strong>互不干扰</strong></td>
+</tr>
+<tr>
+<td><strong>有界保留</strong></td>
+<td>超过上限就丢最老的字节</td>
+</tr>
+<tr>
+<td><strong>有损读不是错误</strong></td>
+<td>读不到的部分报 <code>lossy</code> 标志，<strong>不报错</strong>（因为"丢老数据"是设计行为，不是故障）</td>
+</tr>
+<tr>
+<td><strong>环没有独立生命周期</strong></td>
+<td>结算时裁剪保留量并结束流——<strong>不需要单独销毁它</strong></td>
+</tr>
+</tbody>
+</table>
+<p>第 2 条和第 3 条合起来是一个明确的取舍：<strong>宁可丢最老的输出并如实告知，也不无限增长内存</strong>。而且它把这件事做成<strong>正常的读结果</strong>而不是异常——因为它是预期行为。</p>
+<p>这和 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 那条"Applies bounds to the complete result"、以及第 4 章 <code>AssistantStreamAccumulator</code> 的取舍是同一个模式：<strong>有界 + 如实报告截断</strong>。</p>
+<h3 id="归档准入">归档准入</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/jobs/jobs/src/index.ts#L98-L100"><code>jobs/jobs/src/index.ts:98-100</code></a>：</p>
+<pre><code class="language-ts">// Archive admission: the Workspace registry asks what still runs for a
+// Session before hiding it; owned jobs answer here for every implementation.
+installJobArchiveAdmission(ctx, this)
+</code></pre>
+<p><strong>与前缀无关的能力也在抽象类里统一装好</strong> —— 这样每个实现（<code>jobs-local</code> 等）都自动具备归档准入，不需要各写一遍。</p>
+<hr />
+<h2 id="108-四者的关系与选择">10.8 四者的关系与选择</h2>
+<table>
+<thead>
+<tr>
+<th>你想做的事</th>
+<th>用哪个</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交给一个子 agent 做，可能要追问</td>
+<td><code>subagent</code>（<code>spawn</code>/<code>fork</code>）</td>
+<td>可继续、可发现</td>
+</tr>
+<tr>
+<td>委派给 Claude Code / Codex 跑</td>
+<td><code>subagent</code>（<code>claude-code</code>/<code>codex</code> provider）</td>
+<td>同一接口，换 provider</td>
+</tr>
+<tr>
+<td>多阶段 fan-out / 流水线，需要程序化控制</td>
+<td><code>workflow</code></td>
+<td>脚本 + <code>parallel</code>/<code>pipeline</code></td>
+</tr>
+<tr>
+<td>多个 agent 协作、任务有依赖关系</td>
+<td><code>agent-team</code></td>
+<td>任务 DAG + 归属</td>
+</tr>
+<tr>
+<td>跑一个长时间进程并读它的输出</td>
+<td><code>jobs</code></td>
+<td>有界输出环 + 游标</td>
+</tr>
+<tr>
+<td>真正的隔离执行</td>
+<td>不是这四个 —— <strong>换第 9 章的三个 provider</strong></td>
+<td>见第 9 章 §9.1</td>
+</tr>
+</tbody>
+</table>
+<p>一条容易搞混的边界：</p>
+<blockquote>
+<p><strong><code>agent-team</code> 是 <code>subagent</code> 之上的一层协调，不是替代品。</strong> 它不创建也不拥有 agent。</p>
+</blockquote>
+<hr />
+<h2 id="109-扩展点与定制指引">10.9 扩展点与定制指引</h2>
+<table>
+<thead>
+<tr>
+<th>你想做的事</th>
+<th>怎么做</th>
+<th>关键约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加一个子 agent 后端</td>
+<td>实现 <code>SubagentProvider</code> + <code>registerProvider</code></td>
+<td>要么 <code>start()</code>（交出 handle），要么 <code>prepareContinuable()</code>（交出数据）</td>
+</tr>
+<tr>
+<td>声明支持的可选能力</td>
+<td><code>capabilities</code> 四个布尔字段</td>
+<td>声明 false 时对应请求会被<strong>启动前</strong>拒绝</td>
+</tr>
+<tr>
+<td>限制子 agent 数量</td>
+<td><code>maxActiveSubagents</code></td>
+<td>默认 8；到顶<strong>拒绝而不是排队</strong></td>
+</tr>
+<tr>
+<td>让子 agent 用不同 preset</td>
+<td><code>agentPreset</code></td>
+<td>只有 in-process spawn 支持；fork 和 external 拒绝</td>
+</tr>
+<tr>
+<td>写一段多 agent 脚本</td>
+<td><code>WorkflowEngine.start(request)</code></td>
+<td>注意 <code>WorkflowError.fatal</code>：配置错误会杀掉整个脚本</td>
+</tr>
+<tr>
+<td>观察 workflow 进度</td>
+<td><code>workflow/*</code> 六个事件</td>
+<td>每个 <code>agent-start</code> 保证有配对的 <code>agent-end</code></td>
+</tr>
+<tr>
+<td>加共享任务板</td>
+<td><code>ctx.agentTeam</code></td>
+<td><code>writeScopes</code> 只是<strong>警告</strong>，不是授权</td>
+</tr>
+<tr>
+<td>改任务</td>
+<td>带 <code>expectedRevision</code></td>
+<td>陈旧更新报 <code>TEAM_TASK_STALE_REVISION</code></td>
+</tr>
+<tr>
+<td>注册后台作业</td>
+<td><code>JobRegistry.start(spec)</code></td>
+<td>预检失败<strong>不留任何资源</strong></td>
+</tr>
+<tr>
+<td>读作业输出</td>
+<td><code>read</code>（推进游标）/ <code>readAt</code>（不动游标）</td>
+<td>读不到会报 <code>lossy</code>，<strong>不是错误</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1010-本章自检">10.10 本章自检</h2>
+<ol>
+<li>subagent 的 9 个包分别是什么角色？哪两个让 DSH 能委派给别的产品？</li>
+<li><code>SubagentProvider</code> 的两个可选方法分别对应哪两种子 agent？为什么后者被强调成"是数据，不是能力"？</li>
+<li>为什么 <code>ContinuableCreateSpec.seed</code> 必须<strong>原样</strong>提供？</li>
+<li>子 agent 容量到顶时为什么拒绝而不是排队？不排队避免了什么？</li>
+<li>子 agent 全名是怎么构成的？为什么单 token 未匹配会原样返回而斜杠路径会报错？</li>
+<li><code>resolveName</code> 为什么"不授予权限"？真正的授权在哪一步？</li>
+<li>冷恢复为什么"不占容量、不发事件"？</li>
+<li><code>WorkflowError.fatal</code> 区分了哪两类失败？不区分会导致什么？</li>
+<li>workflow 的 <code>agent-end</code> 为什么在强制终止时也要引擎补发？</li>
+<li><code>team</code> 为什么不维护自己的成员权威？</li>
+<li><code>writeScopes</code> 是授权系统吗？真正的写入授权在哪？</li>
+<li><code>TEAM_TASK_PERSISTENCE_UNCONFIRMED</code> 为什么不是"失败"也不是"成功"？</li>
+<li><code>JobRegistry</code> 为什么要在构造函数里检查 <code>new.target</code>？不加会怎样？</li>
+<li>job 的 <code>read</code> 和 <code>readAt</code> 有什么区别？为什么要有两种？</li>
+<li>作业输出读不到为什么报 <code>lossy</code> 而不报错？</li>
+</ol>
+<hr />
+<h2 id="下一章">下一章</h2>
+<p>第 11 章讲<strong>外部集成</strong>：<code>mcp</code> / <code>skill</code> / <code>web</code> / <code>lsp</code> / <code>attachment</code> / <code>document</code>。你会看到 MCP 服务器怎么被"注册成原生工具"、技能是怎么被发现和加载的、以及附件（图片/文件）如何做到"耐久身份 + 校验 + 只读投影"。</p>
+</article>
+<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#101-四个子系统各解决什么">10.1 四个子系统各解决什么</a></li><li><a href="#102-subagent一个服务多个-provider">10.2 subagent：一个服务，多个 provider</a></li><li><a href="#103-三个关键机制">10.3 三个关键机制</a></li><li><a href="#104-workflow脚本编排">10.4 workflow：脚本编排</a></li><li><a href="#105-agent-team共享任务-dag">10.5 agent-team：共享任务 DAG</a></li><li><a href="#106-周边消息与等待">10.6 周边：消息与等待</a></li><li><a href="#107-jobs后台任务运行时">10.7 jobs：后台任务运行时</a></li><li><a href="#108-四者的关系与选择">10.8 四者的关系与选择</a></li><li><a href="#109-扩展点与定制指引">10.9 扩展点与定制指引</a></li><li><a href="#1010-本章自检">10.10 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
+<div class="nav nav-next"><a href="11-integrations.html"><span>下一章 →</span>第 11 章 外部集成：MCP / skill / web / l…</a></div>
+</main>
+<footer>
+  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
+     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
+     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
+</footer>
+</body>
+</html>

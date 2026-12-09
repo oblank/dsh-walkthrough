@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 18 章 定制实战一：加包、加工具、加适配器、加设置卡</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
+<meta name="theme-color" content="#0969da">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="index.html">目录</a>
+  <span class="crumb">第 18 章 定制实战一：加包、加工具、加适配器、加设置卡</span>
+</header>
+<main>
+<div class="nav nav-prev"><a href="17-surfaces.html"><span>← 上一章</span>第 17 章 多形态交付：headless / SDK / ACP…</a></div>
+<article>
+<h1 id="第-18-章-定制实战一加包加工具加适配器加设置卡">第 18 章 定制实战一：加包、加工具、加适配器、加设置卡</h1>
+<blockquote>
+<p>权威来源：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook"><code>docs/cookbook/</code></a> —— 本章是<strong>导读与索引</strong>，具体清单以那些文件为准
+相关：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-package.zh.md"><code>adding-a-package.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md"><code>adding-a-tool.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-an-llm-adapter.zh.md"><code>adding-an-llm-adapter.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-settings-card.zh.md"><code>adding-a-settings-card.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/extension-cookbook.zh.md"><code>extension-cookbook.zh.md</code></a></p>
+</blockquote>
+<h2 id="本章目标">本章目标</h2>
+<p>前 17 章讲机制。本章讲<strong>动手</strong>。读完你能：</p>
+<ol>
+<li>从零建一个合规的 <code>@deepseek-ai/dsh-&lt;name&gt;</code> 包，并知道哪些文件要改、哪些<strong>不用</strong>改。</li>
+<li>写一个工具，并知道哪些是硬约定、哪些是软建议。</li>
+<li>接一个模型提供方，知道<strong>唯一的两条合法报错路径</strong>。</li>
+<li>加一张设置卡，并说清哪些字段会同步到浏览器。</li>
+<li>从"我想加个功能"直接查到该用哪个扩展点。</li>
+</ol>
+<hr />
+<h2 id="181-先查这张表功能-机制">18.1 先查这张表：功能 → 机制</h2>
+<p>在动手写代码前，先看 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/extension-cookbook.zh.md#L147"><code>extension-cookbook.zh.md:147</code></a> 那张映射表。它的开头有一句<strong>宣言</strong>：</p>
+<blockquote>
+<p>每个产品功能都映射到一个文档化扩展点上的监听器——<strong>微内核声明由此可验证</strong>。<strong>没有任何一行修改循环本身。</strong></p>
+</blockquote>
+<p>摘几条最常用的（完整表见原文）：</p>
+<table>
+<thead>
+<tr>
+<th>你想做的</th>
+<th>用哪个机制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加一个模型能调的工具</td>
+<td><code>ctx.tools.register()</code></td>
+</tr>
+<tr>
+<td>拦截/审批工具调用</td>
+<td><code>tools/pre-execute</code> waterfall</td>
+</tr>
+<tr>
+<td>加不可重排的安全策略</td>
+<td><code>ctx.tools.guard()</code></td>
+</tr>
+<tr>
+<td>给分发加超时/重试/指标</td>
+<td><code>tools/execute</code>（around）</td>
+</tr>
+<tr>
+<td>改写工具结果</td>
+<td><code>tools/post-execute</code></td>
+</tr>
+<tr>
+<td>观察最终结果</td>
+<td><code>tools/result</code>（emit）</td>
+</tr>
+<tr>
+<td>让工具提前结束轮次</td>
+<td><code>ToolExecution.concludeTurn()</code></td>
+</tr>
+<tr>
+<td>改系统提示词</td>
+<td><code>ctx.systemPrompt.section()</code></td>
+</tr>
+<tr>
+<td>注入变化的会话信息</td>
+<td><code>agent.inject()</code></td>
+</tr>
+<tr>
+<td>加模型提供方</td>
+<td><code>ctx.llm.registerAdapter()</code></td>
+</tr>
+<tr>
+<td>加子 agent 后端</td>
+<td><code>ctx.subagents.registerProvider()</code></td>
+</tr>
+<tr>
+<td>加 UI 行</td>
+<td><code>ConversationNodeDefinition</code> + keyed renderer</td>
+</tr>
+<tr>
+<td>加定时任务</td>
+<td><code>followup(..., { source: { kind: 'schedule' } })</code></td>
+</tr>
+<tr>
+<td>每个注册都可热重载</td>
+<td><strong>每个注册都是一个 <code>ctx.effect</code></strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>这张表就是"微内核"的可验证形式</strong>：如果某个功能找不到映射，那说明它需要新的扩展点——<strong>而不是去改循环</strong>。</p>
+<hr />
+<h2 id="182-加一个包">18.2 加一个包</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-package.zh.md"><code>adding-a-package.zh.md</code></a> 是<strong>逐文件清单</strong>。六步，其中最重要的是"哪些是自动的"。</p>
+<h3 id="要建的文件">要建的文件</h3>
+<pre><code>packages/&lt;group&gt;/&lt;pkg&gt;/
+  package.json     # 从 packages/core/tools 拷，改 name/description/deps
+  tsconfig.json    # extends ../../../tsconfig.base.json，rootDir src，outDir lib/types
+  src/index.ts     # service default export 或插件 (name/inject/apply/Config)
+  locale/en.json   # 可选展示元信息
+  locale/zh.json
+  README.md        # 服务 API、事件、扩展点 + 门禁要求的两个章节
+</code></pre>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-package.zh.md#L9-L23"><code>adding-a-package.zh.md:9-23</code></a>】</p>
+<h3 id="哪些要手动注册">哪些要手动注册</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>改什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/tsconfig.base.json"><code>tsconfig.base.json</code></a></td>
+<td><strong>已有分组不用改</strong>；新分组要加一条 <code>paths</code> 候选</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/tsconfig.host.json"><code>tsconfig.host.json</code></a> 或 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/tsconfig.client.json"><code>tsconfig.client.json</code></a></td>
+<td>在 <code>references</code> 里加一条。<strong>普通包恰好属于一个 aggregate，绝不两个都加</strong></td>
+</tr>
+</tbody>
+</table>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-package.zh.md#L31-L38"><code>:31-38</code></a>】</p>
+<p><strong>"绝不两个都加"</strong> 直接对应第 1 章 §1.4 那个"一个 <code>ts.Program</code> 不能同时看到 Host 和 Client 的 <code>Context</code> 合并"。文档还专门警告：</p>
+<blockquote>
+<p><code>api/remotes</code> 因 Host 生成约定与 Client 消费约定之间存在<strong>顺序依赖</strong>而使用仓库专属拆分，<strong>新增包不得仿照</strong>。</p>
+</blockquote>
+<p><strong>一个既有的例外不能当成先例</strong> —— 这个态度在 DSH 文档里反复出现（第 16 章那条"<code>ui-slots</code> 的值导出是历史例外，不是新导出的先例"是同一个写法）。</p>
+<h3 id="哪些不用改">哪些<strong>不用</strong>改</h3>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-package.zh.md#L40"><code>:40</code></a>】：</p>
+<blockquote>
+<p>以下内容由 glob 或包 manifest 发现机制自动覆盖，无需手动编辑：根 <code>package.json</code> workspaces、<code>scripts/publint-all.ts</code>、<code>tsdown.config.ts</code>、<code>.oxlintrc.json</code>、<code>scripts/check-workspace-constraints.ts</code>。</p>
+</blockquote>
+<p><strong>这一条是第 1 章那个"包目录名在全仓库唯一"设计的回报</strong>：因为唯一，所以一条通配就能解析，所以新增包不需要改一堆聚合配置。</p>
+<h3 id="packagejson-的不变式门禁强制"><code>package.json</code> 的不变式（门禁强制）</h3>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-package.zh.md#L27"><code>:27</code></a>】列了 8 条，其中三条最容易错：</p>
+<table>
+<thead>
+<tr>
+<th>不变式</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version</code> <strong>与根 <code>package.json</code> 一致</strong></td>
+<td>全体包同版本发布</td>
+</tr>
+<tr>
+<td><strong><code>@deepseek-ai/cordis</code> 同时在 <code>peerDependencies</code> 和 <code>devDependencies</code></strong>（相同范围）</td>
+<td>保证共享同一份 Cordis 实例（第 3 章那个 <code>nodeLinker: hoisted</code> 的理由）</td>
+</tr>
+<tr>
+<td>每个 dsh 对等依赖都要在 <code>devDependencies</code> 里镜像</td>
+<td>pnpm 严格链接下才能解析</td>
+</tr>
+</tbody>
+</table>
+<h3 id="命名给现有角色起名">命名：给现有角色起名</h3>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-package.zh.md#L46-L72"><code>:46-72</code></a>】有一张 15 行的<strong>角色词表</strong>，规定了 <code>Controller</code> / <code>Store</code> / <code>Directory</code> / <code>Presenter</code> / <code>Registry</code> / <code>Runtime</code> / <code>Resolver</code> / <code>Binder</code> / <code>Engine</code> / <code>Policy</code> / <code>Executor</code> / <code>Gateway</code> / <code>Provider</code> / <code>Backend</code> / <code>Handle</code> / <code>Config</code> / <code>Service</code> 各自<strong>适用与不适用</strong>的条件。</p>
+<p>几条特别实用的判据：</p>
+<table>
+<thead>
+<tr>
+<th>词</th>
+<th>用它的条件</th>
+<th><strong>不要</strong>用它</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Store</code></td>
+<td>拥有一组数据 + CRUD/snapshot/subscription</td>
+<td>校验状态机、裁决权限、分派工作。"<strong>类中有 map 不等于 store</strong>"</td>
+</tr>
+<tr>
+<td><code>Registry</code></td>
+<td>拥有一组动态具名注册 + 查询 + 优先级 + 生命周期</td>
+<td>主要约定是分派、执行、取消、策略或编排</td>
+</tr>
+<tr>
+<td><code>Runtime</code></td>
+<td>运行实时工作，跨调用拥有分派/取消</td>
+<td>只存储记录、返回目录、解析一个值</td>
+</tr>
+<tr>
+<td><code>Policy</code></td>
+<td><strong>决定</strong>允许/选择/限制什么</td>
+<td><strong>执行</strong>该决定所允许的机制</td>
+</tr>
+<tr>
+<td><code>Presenter</code></td>
+<td>纯把领域值/工具参数转为渲染意图</td>
+<td>执行 I/O、订阅、修改状态</td>
+</tr>
+<tr>
+<td><code>Service</code></td>
+<td>无法用更精确的词诚实描述</td>
+<td><strong>只因为继承了 Cordis <code>Service</code></strong></td>
+</tr>
+</tbody>
+</table>
+<p>而 <code>ctx</code> 键的单复数也有规则【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-package.zh.md#L50"><code>:50</code></a>】：</p>
+<blockquote>
+<p>一个 engine、runtime、policy、controller、resolver、store 或当前配置使用<strong>单数</strong> <code>ctx</code> key。<strong>registry 或拥有多个具名成员的服务使用复数</strong> key。类的角色与 key 的单复数必须一致。</p>
+</blockquote>
+<p>以及一条容易踩的【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-package.zh.md#L50"><code>:50</code></a>】：</p>
+<blockquote>
+<p><strong>不得让不兼容的 host 与 client 声明复用同一个 Cordis <code>Context</code> key。即使二者使用独立的运行时 context，TypeScript 声明合并仍会同时看到两种类型。</strong></p>
+</blockquote>
+<p><strong>声明合并是全仓库可见的</strong> —— 所以"两端 Context key 冲突"不是运行时问题，是<strong>编译期</strong>问题。</p>
+<h3 id="readme-的强制结构">README 的强制结构</h3>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-package.zh.md#L80-L106"><code>:80-106</code></a>】规定包 README 以固定序列结尾：</p>
+<pre><code class="language-markdown">## Model Experience
+
+### &lt;每个模型上下文条目的 H3&gt;
+
+#### What the model sees      ← 模型看到什么（引用稳定文本）
+#### Token effect             ← token 影响：固定/条件/保留/替换/封顶/零
+#### KV Cache effect          ← 缓存影响，以及会失效的确切条件
+
+## Known Limitations and Deferred Work
+
+- **Consumer-visible gap** — 缺什么操作、后果、维护者约束
+</code></pre>
+<p><strong><code>KV Cache effect</code> 的填写要求特别细</strong>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-package.zh.md#L108"><code>:108</code></a>】：</p>
+<blockquote>
+<p>应区分<strong>仅追加增长、稳定重复的前缀、替换既有请求 token 和独立模型请求</strong>，并列出会使缓存复用失效、且由本包拥有的变化。<strong>"不使缓存失效"仅表示本包保留了已有的可复用前缀；缓存是否可用以及何时淘汰不属于本包约定。</strong></p>
+</blockquote>
+<p><strong>最后那句是在划边界</strong>：一个包只能说"我没破坏可复用前缀"，<strong>不能说"缓存会命中"</strong>——后者不是它能决定的。</p>
+<hr />
+<h2 id="183-加一个工具">18.3 加一个工具</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md"><code>adding-a-tool.zh.md</code></a> 是<strong>约定清单</strong>，不是教程（教程在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/tool.zh.md"><code>docs/user/develop/basic/tool.zh.md</code></a>）。生产级参考是 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/tool-bash"><code>packages/shell/tool-bash</code></a>（三包示例）。</p>
+<h3 id="最小形态">最小形态</h3>
+<pre><code class="language-ts">import { readFile } from 'node:fs/promises'
+import type { Context } from '@deepseek-ai/cordis'
+import { defineTool } from '@deepseek-ai/dsh-tools'
+
+export const name = 'my-tool'
+export const inject = ['tools']
+
+export function apply(ctx: Context) {
+  ctx.tools.register(defineTool({
+    name: 'read_file',
+    description: 'Read a file from disk.',          // 模型看到的
+    parameters: {
+      path: { type: 'string', required: true, description: 'Absolute path' },
+      limit: { type: 'number' },                     // 默认可选
+    },
+    output: {
+      schema: { type: 'string' },
+      render: (_args, value) =&gt; [{ type: 'text', text: value }],
+    },
+    async execute(args, exec) {
+      // args 由 schema 推断出类型：{ path: string; limit?: number }
+      return readFile(args.path, { encoding: 'utf8', signal: exec.signal })
+    },
+  }))
+}
+</code></pre>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md#L9-L37"><code>:9-37</code></a>】</p>
+<h3 id="execute-的七条硬约定"><code>execute()</code> 的七条硬约定</h3>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md#L43-L50"><code>:43-50</code></a>】：</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>约定</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>参数已为你校验</strong></td>
+<td>但 schema 表达不了的约束（非空字符串、正数、跨字段）仍要自己检查并抛 <code>ToolArgsError</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>注册借用你的只读定义</strong></td>
+<td>注册后<strong>不要改 schema 或换回调</strong>；要热替换就 dispose 再注册</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>执行身份受保护</strong></td>
+<td><code>callId</code> / <code>name</code> / <code>arguments</code> / <code>agent</code> / <code>token</code> / <code>signal</code> <strong>全程不可变</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>只返回规范 JSON 值</strong></td>
+<td><code>execute</code> 不返回内容块；<code>output.render</code> 负责模型可见文本</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>抛异常或返回无效值 ⇒ <code>isError</code></strong></td>
+<td>想要 <code>error.name</code> / <code>error.code</code> 保留，就必须抛 <code>HarnessError</code> 子类</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>遵守 <code>exec.signal</code></strong></td>
+<td>让 signal reason 或 <code>AbortError</code> <strong>直接传播</strong>，不要替换成普通 <code>Error</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong><code>presentationMeta</code> 投影可回放的卡片数据</strong></td>
+<td>让卡片在重放中重现，而<strong>不必持久化规范值</strong></td>
+</tr>
+</tbody>
+</table>
+<p>第 5 条有一条很实在的分界【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md#L47"><code>:47</code></a>】：</p>
+<blockquote>
+<p><strong>成功的领域结果即使表示不理想的状态，也应写入规范值</strong>；其 Native 渲染器可以解释该状态，例如<strong>进程以非零状态退出</strong>。</p>
+</blockquote>
+<p><strong>"命令失败"不是"工具失败"</strong> —— 一个返回非零退出码的命令是一次<strong>成功的调用</strong>，它的结果里包含退出码。这条区分让模型能区分"我的命令失败了"和"工具坏了"。</p>
+<p>第 7 条的用途【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md#L49"><code>:49</code></a>】：</p>
+<blockquote>
+<p>核心将其持久化在 <code>tool/result</code> 上并传给 <code>presentResult</code>，因此需要结果期事实的卡片——例如 <code>write</code>/<code>edit</code> 的<strong>已应用 hunk</strong>——<strong>无需持久化规范值也能在回放中重现</strong>。</p>
+</blockquote>
+<p>这和第 7 章讲的 <code>value</code> / <code>content</code> / <code>meta</code> 三分法接上了：<code>meta</code> 必须 JSON 可序列化，所以重放时卡片能一模一样地重建。</p>
+<h3 id="长时间运行的工作">长时间运行的工作</h3>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md#L54-L56"><code>:54-56</code></a>】用 <code>ctx.jobs.start(...)</code>。其中一条时序规则很容易错：</p>
+<blockquote>
+<p><strong><code>ctx.jobs.start()</code> 发布 id 之后，应使用任务自有的取消信号，而不是 <code>exec.signal</code></strong>：之后取消外层调用只会停止等待本次调用，<strong>不会终止已经发布的工作</strong>。</p>
+</blockquote>
+<p><strong>"取消等待"和"取消工作"是两件事</strong> —— 发布之后，生命周期归 <code>job_kill</code> / owner dispose / 服务 teardown 所有。前台工作则仍与 <code>exec.signal</code> 耦合。</p>
+<h3 id="扩展点选择的优先级">扩展点选择的优先级</h3>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md#L62"><code>:62</code></a>】：</p>
+<blockquote>
+<p><strong>尽量不要把部署策略内建到工具中。</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>用哪个</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>可扩展的允许/拒绝/询问</td>
+<td><code>tools/pre-execute</code></td>
+</tr>
+<tr>
+<td><strong>最终的单调拒绝</strong></td>
+<td><code>ctx.tools.guard()</code></td>
+</tr>
+<tr>
+<td>截止时间、重试、指标</td>
+<td><code>tools/execute</code>（around）</td>
+</tr>
+<tr>
+<td>替换展示内容/返回值、附加模型可见上下文</td>
+<td><code>tools/post-execute</code></td>
+</tr>
+<tr>
+<td>观察不可变结果</td>
+<td><code>tools/result</code></td>
+</tr>
+</tbody>
+</table>
+<p>还有一条安全提醒（和第 7 章那个三分法同源）：</p>
+<blockquote>
+<p><strong>替换内容不会阻止程序化访问 <code>value</code>；保密策略会屏蔽或替换该值。</strong></p>
+</blockquote>
+<h3 id="ptc-模式自动覆盖你的工具">PTC 模式自动覆盖你的工具</h3>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md#L66"><code>:66</code></a>】：</p>
+<blockquote>
+<p>在 PTC mode 中，<strong>每个可见的已注册工具都可通过 <code>await tools.&lt;name&gt;(args)</code> 调用，无需额外集成</strong>。生成的 <code>ToolArgsMap</code> 和 <code>ToolOutputMap</code> 会根据<strong>同一组 schema</strong> 分别派生精确的参数类型与规范返回类型。</p>
+</blockquote>
+<p>所以工具的 <code>output.schema</code> 应该按"<strong>实用的程序化 API</strong>"来设计【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md#L68"><code>:68</code></a>】：</p>
+<blockquote>
+<p>直接返回句柄与字段；当标量、数组或 null 确实就是结果时，允许采用相应的根类型；<strong>将面向人类的解释放入 <code>output.render</code></strong>。</p>
+</blockquote>
+<h3 id="ui-卡片四个硬规则">UI 卡片：四个硬规则</h3>
+<p>工具卡片的卡片类型（<code>generic</code> / <code>terminal</code> / <code>diff</code> / <code>read</code> / <code>search</code> / <code>web</code>）见【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md#L74-L86"><code>:74-86</code></a>】。四条硬规则【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md#L90-L92"><code>:90-92</code></a>】：</p>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>纯函数</strong></td>
+<td>展示器在<strong>实时流式</strong>和<strong>日志回放</strong>时都跑，所以不做 I/O、不读会话状态、不用时钟/随机数</td>
+</tr>
+<tr>
+<td><strong>UI 格式不进入模型结果</strong></td>
+<td>围栏代码块、diff、相对化路径不应仅为服务 UI 而进入规范值或 Native 内容</td>
+</tr>
+<tr>
+<td><strong>软校验</strong></td>
+<td>畸形参数让包装器返回 <code>undefined</code>（通用回退）<strong>而非抛异常</strong>——<strong>展示绝不能导致回放崩溃</strong></td>
+</tr>
+<tr>
+<td><strong>工具绝不导入 UI 或传输类型</strong></td>
+<td>中性词汇定义在 <code>dsh-tools</code>；消费方把每个 <code>card</code> 映射到自己的视图</td>
+</tr>
+</tbody>
+</table>
+<p>第 1 条给了一个很实用的自我检查（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md#L90"><code>:90</code></a>）：</p>
+<blockquote>
+<p><strong>如果你发现自己想在 <code>presentCall</code> 内获取文件旧内容或工作目录，请停下</strong>：那属于持久结果元数据或适配器，不属于展示器。</p>
+</blockquote>
+<p>而 Web Client 的边界【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-tool.zh.md#L98-L100"><code>:98-100</code></a>】：</p>
+<blockquote>
+<p><strong>内置 Web Client 不消费 <code>presentCall</code> 或 <code>presentResult</code>。</strong> Session <code>page</code> 与 <code>follow</code> 运输原始 <code>tool/call</code> 和 <code>tool/result</code> 事件，包括持久化的 <code>result.meta</code>。Client 插件在 keyed slot <code>tool.call.toolview</code> 中注册自己的 wire 工具名称...</p>
+</blockquote>
+<p><strong>卡片的展示是客户端从原始事件派生的</strong> —— Host 侧只提供<strong>可回放的数据</strong>，不提供"怎么画"。这是第 16 章那条"web 层是纯展示"的另一半。</p>
+<hr />
+<h2 id="184-加一个模型适配器">18.4 加一个模型适配器</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-an-llm-adapter.zh.md"><code>adding-an-llm-adapter.zh.md</code></a>。两个参考实现：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm-deepseek"><code>llm-deepseek</code></a>（直接 HTTP + SSE）和 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm-pi-ai"><code>llm-pi-ai</code></a>（封装 LLM 库）。</p>
+<h3 id="基本形态">基本形态</h3>
+<pre><code class="language-ts">class MyAdapter extends LlmAdapter {
+  async * stream(options: GenerateOptions): AsyncIterable&lt;StreamChunk&gt; { … }
+}
+
+export const name = 'llm-myprovider'
+export const inject = ['llm']
+export const Config: z&lt;Config&gt; = z.object({ apiKey: z.string(), … })
+
+export function apply(ctx: Context, config: Config) {
+  ctx.llm.registerAdapter(['my-provider'], new MyAdapter(…))
+}
+</code></pre>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-an-llm-adapter.zh.md#L9-L21"><code>:9-21</code></a>】</p>
+<p>三条注册语义：</p>
+<ul>
+<li><strong>注册基于副作用</strong>，可安全支持 HMR。</li>
+<li><strong>每个提供方路由仅对应一个适配器，重复注册会抛出异常</strong>（第 2 章的 provide 冲突）。</li>
+<li><strong>多路由注册要么全部成功，要么全部失败</strong>（就是 <code>AdapterRegistrationHandle.replace</code> 的"整批校验"）。</li>
+</ul>
+<p>而密钥管理【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-an-llm-adapter.zh.md#L23"><code>:23</code></a>】：</p>
+<blockquote>
+<p>schemastery Config 带环境变量回退，通过 cordis.yml 的 <code>!!js process.env.MY_KEY</code> 注入。<strong>切勿在代码中读取自行约定的密钥文件。</strong></p>
+</blockquote>
+<h3 id="七条协议义务">七条协议义务</h3>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-an-llm-adapter.zh.md#L27-L33"><code>:27-33</code></a>】——这些就是第 4 章那些不变式的施工版：</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>义务</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong><code>usage</code> 在 <code>finish</code> 之前</strong>；<code>finish</code> 之后<strong>不再发任何内容</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>工具调用 <code>arguments</code> <strong>全程是原始 JSON 字符串</strong>；块结束时才 stringify</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>按首次出现顺序</strong>分配块 <code>index</code>；同块复用同一 index</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>错误只有两条合法路径</strong>（见下）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>遵守 <code>options.signal</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>不支持的选项<strong>抛 <code>UNSUPPORTED_OPTION</code>，而非静默丢弃</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td>需要原生元数据的提供方，把最小无损 JSON 投影作为 <code>finish.replayState</code> 发出</td>
+</tr>
+</tbody>
+</table>
+<p>第 1 条有一个很实用的实现建议：</p>
+<blockquote>
+<p>稳健做法：<strong>缓冲 finish/usage 直到提供方的流结束标记，再统一 flush</strong>（可处理提供方在末尾发送仅含 usage 的分片的情况）。</p>
+</blockquote>
+<p><strong>"提供方在最后单独发一个只有 usage 的分片"是真实存在的行为</strong> —— 缓冲区能自然处理它。</p>
+<p>第 4 条是本章我认为最重要的一条约定：</p>
+<blockquote>
+<p><strong>错误有且仅有两条合法路径</strong>：从 <code>stream()</code> <strong>抛出</strong>（传输与协议故障——用带稳定 code 的 <code>LlmError</code>），或以 <code>finish {kind: 'error' | 'aborted'}</code> 结束流（提供方带内故障）。消费方两者都处理；<strong>按故障类别选择路径并加以文档化</strong>。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>抛 <code>LlmError</code></strong></td>
+<td>传输/协议故障（连不上、格式不对）</td>
+</tr>
+<tr>
+<td><strong>发 <code>finish {kind:'error'\|'aborted'}</code></strong></td>
+<td>提供方<strong>带内</strong>故障（它回了一个"请求被拒"的响应）</td>
+</tr>
+</tbody>
+</table>
+<p>第 6 条呼应第 4 章那个"显式 &gt; 隐式"：</p>
+<blockquote>
+<p>如果提供方不支持 <code>stop</code> 列表：<strong>抛 <code>LlmError(..., 'UNSUPPORTED_OPTION')</code>，而非静默丢弃。</strong></p>
+</blockquote>
+<p><strong>静默丢弃意味着"我按你要求做了"，实际没做。</strong></p>
+<p>第 7 条有一句重要的免责【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-an-llm-adapter.zh.md#L33"><code>:33</code></a>】：</p>
+<blockquote>
+<p><strong>状态缺失时，切勿仅根据提供方/模型名称推断原生回放。</strong></p>
+</blockquote>
+<p><strong>同名不等于同一份状态。</strong> 第 4 章讲过，<code>LlmRuntime</code> 只在"同一个适配器实例同时拥有历史和目标路由"时才传递 <code>replayState</code>——就是为了防这种推断。</p>
+<h3 id="推理强度不透明的有序-id">推理强度：不透明的有序 ID</h3>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-an-llm-adapter.zh.md#L35"><code>:35</code></a>】：</p>
+<blockquote>
+<p>推理强度是<strong>由适配器映射到提供方请求的有序不透明 ID</strong>。请保留适配器给出的权威可选列表，包括适配器在支持时定义的 <code>off</code>；<strong>不得暴露最终协议值的具体拼写，也不得自动调整不支持的值</strong>。<strong>ID 无需与其协议表示相同。</strong></p>
+</blockquote>
+<p>三条：<strong>不暴露协议拼写</strong>（那是实现细节）、<strong>不自动调整</strong>（静默降级）、<strong>ID 可以与协议值不同</strong>（映射是适配器的职责）。</p>
+<hr />
+<h2 id="185-加一张设置卡">18.5 加一张设置卡</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-settings-card.zh.md"><code>adding-a-settings-card.zh.md</code></a>。核心是<strong>声明 volatile 字段</strong>。</p>
+<h3 id="声明">声明</h3>
+<pre><code class="language-ts">import type { Context, Volatile } from '@deepseek-ai/cordis'
+import z from '@deepseek-ai/schemastery'
+
+export interface Config {
+  endpoint: Volatile&lt;string | undefined&gt;
+  retries: Volatile&lt;number&gt;
+}
+
+export const Config = z.object({
+  endpoint: z.string().volatile(),
+  retries: z.number().step(1).min(0).default(3).volatile(),
+})
+
+export function apply(ctx: Context, config: Config): void {
+  ctx.on('loader/volatile-update', () =&gt; {
+    ctx.logger.info('Retry limit: %d', config.retries.get())
+  })
+}
+</code></pre>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-settings-card.zh.md#L9-L28"><code>:9-28</code></a>】</p>
+<p>三条使用规则：</p>
+<table>
+<thead>
+<tr>
+<th>规则</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>在操作开始时读 <code>.get()</code></strong></td>
+<td>不要缓存（值可变）</td>
+</tr>
+<tr>
+<td><strong>需要一致快照的请求一次性捕获</strong></td>
+<td>避免"读一半时值变了"</td>
+</tr>
+<tr>
+<td><strong>跨字段校验用 <code>.check()</code></strong></td>
+<td>这些检查在<strong>持久化前由 Host 执行</strong>，不进入序列化的表单 schema</td>
+</tr>
+</tbody>
+</table>
+<h3 id="哪些会到浏览器">哪些会到浏览器</h3>
+<p>这一条直接接上第 16 章 §16.4【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-settings-card.zh.md#L36"><code>:36</code></a>】：</p>
+<blockquote>
+<p><strong><code>role('secret')</code> 阻止值进入表单响应。</strong> 对于凭据域管理的值，使用<strong>凭据引用</strong>。<strong>普通字段不进入设置 schema。</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>到表单/浏览器？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.volatile()</code> 顶层</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>role('secret')</code></td>
+<td>❌</td>
+</tr>
+<tr>
+<td>普通字段</td>
+<td>❌</td>
+</tr>
+</tbody>
+</table>
+<h3 id="验证编辑这是清单不是建议">验证编辑（这是清单，不是建议）</h3>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-settings-card.zh.md#L40"><code>:40</code></a>】：</p>
+<blockquote>
+<p>在插件页面修改字段并保存。验证 <strong>profile patch、消费者下一次操作、插件实例标识不变，以及重启后的恢复</strong>。<strong>提交无效值，并确认文件和即时值均未改变。</strong></p>
+</blockquote>
+<p>四条验证点：<strong>patch 写对了、下一次操作生效、实例标识不变（没有重挂）、重启能恢复</strong>。最后还要<strong>反向验证</strong>：坏值不改变任何东西。</p>
+<h3 id="自定义插件页面">自定义插件页面</h3>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-settings-card.zh.md#L42"><code>:42</code></a>】：</p>
+<blockquote>
+<p>自定义插件页面从 Plugins 页面所有者接收 <code>form.state</code> 和 <code>form.mutate(operations, expectedRevision)</code>。<strong>Host 校验完整 Config</strong>，并通过 ConfigEditor 和 volatile HMR 应用修改。</p>
+</blockquote>
+<p><strong><code>expectedRevision</code></strong> 又是乐观并发（第 9/10/13/15 章反复出现的那个模式）。</p>
+<h3 id="浏览器半侧挂在哪一行一个容易踩的规则">浏览器半侧挂在哪一行——一个容易踩的规则</h3>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/adding-a-settings-card.zh.md#L58"><code>:58</code></a>】：</p>
+<blockquote>
+<p>它扫描已启用的 Loader 条目，找出声明了 <code>dsh.client</code> 的包，送出每个包构建好的 <code>./client</code> 导出——<strong>但它只把一个包的半侧挂在说明符恰为裸包名的那一行上</strong>。<strong>从子路径导出挂载的行永远不带半侧</strong>，因此把一个包拆成多行的组合包，其半侧留在根行上，<strong>它注册的每个页面都随根行关闭而消失</strong>。需要在其他行关闭时仍保留页面的子插件，<strong>应作为独立的包发布</strong>。</p>
+</blockquote>
+<p><strong><code>@scope/pkg</code> 有半侧；<code>@scope/pkg/sub</code> 没有。</strong> 而且半侧的生命周期绑在<strong>那一行</strong>上。</p>
+<p>还有一条对仓库外作者的提醒：</p>
+<blockquote>
+<p>生成 <code>./client</code> 的 <code>clientBundle</code> tsdown 预设位于 <code>packages/client/tsdown.client.ts</code>，<strong>而不在任何已发布的包里，因此仓库之外的包要自己复刻这一步构建</strong>。</p>
+</blockquote>
+<p><strong>这是仓库内外的真实差异</strong>，文档明确说了。</p>
+<hr />
+<h2 id="186-一条贯穿全章的原则注册即-effect">18.6 一条贯穿全章的原则：注册即 effect</h2>
+<p>从第 2 章到现在，这条规则在每个实战场景里都会出现：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>表现出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>注册工具</td>
+<td><code>ctx.tools.register()</code> 返回 disposer</td>
+</tr>
+<tr>
+<td>注册适配器</td>
+<td><code>registerAdapter()</code> 返回 handle</td>
+</tr>
+<tr>
+<td>注册 prompt 段</td>
+<td><code>ctx.systemPrompt.section()</code> 返回 disposer</td>
+</tr>
+<tr>
+<td>注册 UI slot</td>
+<td>随调用方 plugin fiber 一起走</td>
+</tr>
+<tr>
+<td>注册进别人的 slot</td>
+<td><code>ctx.slots.inject()</code> 在声明塌掉时自动摘掉</td>
+</tr>
+</tbody>
+</table>
+<p>而 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook/extension-cookbook.zh.md#L174"><code>extension-cookbook.zh.md:174</code></a> 的表里最后一行写得很直接：</p>
+<p>| 插件热重载 | <strong>每个注册都是一个 <code>ctx.effect</code> → 随仓库提供的 HMR 直接生效</strong> |</p>
+<p><strong>你不需要为热重载写任何代码</strong> —— 只要每个注册都走 effect，HMR 自然就对了。</p>
+<hr />
+<h2 id="187-本章自检">18.7 本章自检</h2>
+<ol>
+<li>在动手加功能前，第一件事应该查什么？</li>
+<li>新增一个包时，哪些配置<strong>不用</strong>手动改？为什么？</li>
+<li>为什么普通包"恰好属于一个 aggregate，绝不两个都加"？</li>
+<li><code>Store</code> 和 <code>Registry</code> 的判据分别是什么？"类里有 map"算不算 store？</li>
+<li>为什么"不兼容的 host 与 client 声明不能复用同一个 <code>Context</code> key"？</li>
+<li>包 README 的两个强制章节是什么？<code>KV Cache effect</code> 里"不使缓存失效"到底承诺了什么？</li>
+<li>工具 <code>execute()</code> 为什么不返回内容块？谁负责模型可见文本？</li>
+<li>"命令返回非零退出码"应该算工具成功还是失败？为什么？</li>
+<li>用 <code>ctx.jobs.start()</code> 发布任务后，为什么不该继续用 <code>exec.signal</code>？</li>
+<li>加一个"可重排的审批策略"和"不可重排的最终拒绝"分别用哪个扩展点？</li>
+<li>工具卡片展示器为什么要"纯函数"？违反会怎样？</li>
+<li>为什么"内置 Web Client 不消费 <code>presentCall</code>/<code>presentResult</code>"？</li>
+<li>模型适配器"错误只有两条合法路径"——分别适用什么情况？</li>
+<li>提供方不支持 <code>stop</code> 列表时应该怎么办？为什么不能静默丢弃？</li>
+<li>为什么"状态缺失时不能仅根据 provider/model 名称推断原生回放"？</li>
+<li>推理强度的 ID 为什么要"不透明"？"不暴露协议拼写"防的是什么？</li>
+<li>三类配置字段哪些会到浏览器表单？</li>
+<li>为什么 <code>@scope/pkg/sub</code> 这样的子路径行<strong>没有浏览器半侧</strong>？想在别的行关闭后保留页面该怎么办？</li>
+<li>为什么"你不需要为热重载写任何代码"？</li>
+</ol>
+<hr />
+<h2 id="下一章">下一章</h2>
+<p>第 19 章是最后一章：<strong>agent preset 隔离、写自己的 bundle、以及改完之后跑哪些门禁</strong>。你会看到 preset 怎么在 <code>config.plugins</code> 里用同一套 patch 语言组装一个 agent 的能力集合、bundle 怎么打包成可分发的一层，以及那 97 个 <code>verify-*</code> 里<strong>哪些管你的事</strong>。</p>
+</article>
+<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#181-先查这张表功能-机制">18.1 先查这张表：功能 → 机制</a></li><li><a href="#182-加一个包">18.2 加一个包</a></li><li><a href="#183-加一个工具">18.3 加一个工具</a></li><li><a href="#184-加一个模型适配器">18.4 加一个模型适配器</a></li><li><a href="#185-加一张设置卡">18.5 加一张设置卡</a></li><li><a href="#186-一条贯穿全章的原则注册即-effect">18.6 一条贯穿全章的原则：注册即 effect</a></li><li><a href="#187-本章自检">18.7 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
+<div class="nav nav-next"><a href="19-customize-2.html"><span>下一章 →</span>第 19 章 定制实战二：agent preset、自己的 bun…</a></div>
+</main>
+<footer>
+  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
+     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
+     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
+</footer>
+</body>
+</html>

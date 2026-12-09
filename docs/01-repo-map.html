@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 1 章 仓库地图与工程体系</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
+<meta name="theme-color" content="#0969da">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="index.html">目录</a>
+  <span class="crumb">第 1 章 仓库地图与工程体系</span>
+</header>
+<main>
+<div class="nav nav-prev"><a href="index.html"><span>← 上一章</span>DeepSeek Harness 源码逐章解读</a></div>
+<article>
+<h1 id="第-1-章-仓库地图与工程体系">第 1 章 仓库地图与工程体系</h1>
+<blockquote>
+<p>对应代码：仓库根、<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/README.md"><code>packages/</code></a>、<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps"><code>apps/</code></a>、<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/scripts"><code>scripts/</code></a>、<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/tsconfig.base.json"><code>tsconfig.base.json</code></a>、<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/pnpm-workspace.yaml"><code>pnpm-workspace.yaml</code></a></p>
+</blockquote>
+<h2 id="本章目标">本章目标</h2>
+<p>读完本章你能回答：</p>
+<ol>
+<li>DSH 为什么需要 435 个包，而不是一个大仓库或十几个包？</li>
+<li>一个包放在 <code>packages/&lt;组&gt;/&lt;包&gt;</code> 的哪个组，是按什么规则决定的？</li>
+<li>为什么 TypeScript 工程被劈成 Host / Client 两个<strong>互不相见的 program</strong>？不劈会怎样？</li>
+<li>你改了一行源码后，到底该跑哪条命令？</li>
+<li><code>profile</code> / <code>bundle</code> / <code>patch</code> 这三个词分别指什么？</li>
+<li>从哪条链路开始读源码最省力？</li>
+</ol>
+<hr />
+<h2 id="11-定位一个没有内核的-harness">1.1 定位：一个没有内核的 harness</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/README.md"><code>README.md</code></a> 给出的自我描述是：</p>
+<blockquote>
+<p>It is built on an <strong>everything-is-a-plugin</strong> architecture and powered by <a href="https://github.com/cordiverse/cordis">Cordis</a>.</p>
+</blockquote>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L9-L11"><code>docs/architecture.zh.md:9-11</code></a> 把这句话的含义说透了：</p>
+<blockquote>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md">Cordis</a> 是 dsh 底层的框架：插件向共享上下文贡献服务、类型化事件和可逆的副作用。产品的每一部分都是插件，包括模型适配器、工具注册表、会话日志，以及 agent loop（智能体循环）本身，因此每个都可以从配置替换。</p>
+<p>不存在需要打补丁的特权内核：扩展 dsh 的方式是把插件挂载到其他插件旁边，而各项注册都是副作用，会在其插件卸载时撤销。</p>
+</blockquote>
+<p><strong>这是理解整个代码库的钥匙。</strong> 它直接解释了你后面会反复看到的三条惯例（都写在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md"><code>AGENTS.md</code></a> 的 Conventions 里）：</p>
+<table>
+<thead>
+<tr>
+<th>你看代码时会发现</th>
+<th>背后的规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每个注册都走 <code>ctx.effect()</code> / <code>ctx.on()</code>，<code>register()</code> 返回 disposer</td>
+<td><strong>Registrations are effects</strong> —— 注册即可逆副作用，插件卸载时自动撤销</td>
+</tr>
+<tr>
+<td>新功能倾向于新开一个包，而不是改 <code>agent-loop</code></td>
+<td><strong>Plugins, not loop changes</strong> —— 改循环要同步改架构文档</td>
+</tr>
+<tr>
+<td>抽象类/注册表 + 多个 provider + 消费者工具成组出现</td>
+<td><strong>Capability seam</strong> —— 一个 seam 必须同时有 Definition / Provider / Consumer 三种角色</td>
+</tr>
+</tbody>
+</table>
+<p>不掌握这一层，你会觉得 435 个包是过度设计；掌握之后，你会发现它们是同一模式的 435 次实例化。</p>
+<hr />
+<h2 id="12-实测规模与顶层地图">1.2 实测规模与顶层地图</h2>
+<p>以下是本机检出版本 <code>da0d984253</code> 的实测数据（不是估计）：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>受版本控制的文件</td>
+<td>25,279</td>
+</tr>
+<tr>
+<td>工作树体积</td>
+<td>176.5 MB</td>
+</tr>
+<tr>
+<td><code>packages/</code> 下的包</td>
+<td><strong>435</strong> 个，分 <strong>56</strong> 个组</td>
+</tr>
+<tr>
+<td><code>src/</code> 下的 <code>.ts</code></td>
+<td>3,480 个（28.4 MB）</td>
+</tr>
+<tr>
+<td><code>tests/</code> 下的文件</td>
+<td><strong>5,364 个（55.0 MB）</strong></td>
+</tr>
+<tr>
+<td>包 README</td>
+<td>561 个</td>
+</tr>
+<tr>
+<td><code>docs/</code> 下 Markdown</td>
+<td>985 个</td>
+</tr>
+<tr>
+<td><code>scripts/verify-*.ts</code></td>
+<td><strong>97</strong> 个</td>
+</tr>
+<tr>
+<td><code>scripts/gen-*.ts</code></td>
+<td>29 个</td>
+</tr>
+</tbody>
+</table>
+<p>两个数字值得停下来看一眼：</p>
+<ul>
+<li><strong>测试代码（55 MB）是源码（28.4 MB）的近两倍。</strong> 这不是测试写得啰嗦，而是因为这个 harness 的行为契约极多：会话格式迁移、工具流水线、沙箱策略、HMR 撤销、跨进程 wire 协议，每一项都要有回归证据。</li>
+<li><strong>97 个 <code>verify-*</code> 门禁脚本。</strong> 这是 DSH 最独特的地方：它把「约定」尽可能变成<strong>机器可执行的检查</strong>。见 §1.6。</li>
+</ul>
+<p>顶层目录职责（来自 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#repository-layout"><code>AGENTS.md</code></a> 的 Repository layout，配合实测补充）：</p>
+<table>
+<thead>
+<tr>
+<th>目录</th>
+<th>职责</th>
+<th>实测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/README.md"><code>vendor/</code></a></td>
+<td><strong>Vendored Cordis</strong> —— 从上游 Cordis 仓库 pin 下来的源码副本，被 rescope 成 <code>@deepseek-ai/*</code> 后随发行版一同发布</td>
+<td>13 个包</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/README.md"><code>packages/</code></a></td>
+<td>主体：<code>@deepseek-ai/dsh-&lt;name&gt;</code> workspace 包</td>
+<td>435 个包 / 56 组</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps"><code>apps/</code></a></td>
+<td>产品组装层：<code>cli</code>、<code>web</code>、<code>desktop</code>、<code>desktop-host</code>、<code>desktop-publisher</code>、<code>plugin-market-generator</code></td>
+<td>6 个</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/python/README.md"><code>python/</code></a></td>
+<td>Python SDK 与运行时 wheel</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/native/README.md"><code>native/</code></a></td>
+<td><code>@deepseek-ai/node-addon-system</code>：Landlock/flock 等原生插件</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/scripts"><code>scripts/</code></a></td>
+<td>门禁与生成器</td>
+<td>529 个文件</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/AGENTS.md"><code>docs/</code></a></td>
+<td>文档（1555 个文件，多数有 <code>.zh.md</code> 中文对照）</td>
+<td>985 个 md</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/snapshots/AGENTS.md"><code>snapshots/</code></a></td>
+<td>录制式会话回放测试的期望输出</td>
+<td>15.2 MB</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents"><code>.agents/</code></a></td>
+<td>Agent 工作流与 <strong>Agent Notes</strong>（决策记录）</td>
+<td>21.9 MB</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/benchmarks/AGENTS.md"><code>benchmarks/</code></a></td>
+<td>性能门禁</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/website"><code>website/</code></a></td>
+<td>VitePress 文档站点投影</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>💡 <strong>读代码时最容易被忽略、但价值最高的是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/notes/README.md"><code>.agents/notes/</code></a>。</strong> 它是 DSH 的 ADR（架构决策记录）体系，记录了「为什么这样做、放弃了什么、需要怎样验证」。<code>implemented/</code> 下的笔记描述<strong>已落地的现状</strong>，<code>archived/</code> 下的已冻结、不可当作现行权威。当你看不懂某段代码为何如此时，先去这里搜关键词。</p>
+</blockquote>
+<hr />
+<h2 id="13-packages-的-56-个组按能力族分组">1.3 packages/ 的 56 个组：按能力族分组</h2>
+<h3 id="命名规则">命名规则</h3>
+<ul>
+<li>npm 包名：<code>@deepseek-ai/dsh-&lt;name&gt;</code></li>
+<li>目录：<code>packages/&lt;group&gt;/&lt;pkg&gt;</code>（见 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/pnpm-workspace.yaml#L4"><code>pnpm-workspace.yaml:4</code></a> 的 <code>packages/*/*</code>）</li>
+<li><strong>一个包只属于一个组</strong>；新包加入已有组，新建组要同步更新组 README 和 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/README.md"><code>packages/README.md</code></a> 的总表</li>
+</ul>
+<p>组内目录名在<strong>全仓库范围内唯一</strong>，这条约束换来一个很干净的结果：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/tsconfig.base.json#L308-L313"><code>tsconfig.base.json:308-313</code></a> 用一条通配别名就能把 <code>@deepseek-ai/dsh-&lt;name&gt;</code> 解析到 <code>packages/*/&lt;name&gt;/src</code>，第一命中即胜出，且新增包无需改这个映射文件。</p>
+<pre><code class="language-jsonc">// tsconfig.base.json:307-313（节选，注释为原文）
+&quot;@deepseek-ai/dsh-client-*/client&quot;: [&quot;./packages/client/*/src/client&quot;],
+// One wildcard maps every @deepseek-ai/dsh-&lt;name&gt; to its source. Package
+// dir names are unique across groups, so first-on-disk-wins resolution is
+// unambiguous; adding a package under an existing group needs no edit
+// here.
+</code></pre>
+<blockquote>
+<p>注意最后半句：<strong>聚合项目的 project references 仍然是显式列出的</strong>，因为 TypeScript 的 project references 没有通配形式。所以你会看到 <code>tsconfig.host.json</code> 有 388 条引用、<code>tsconfig.client.json</code> 有 127 条——它们由脚本维护，不是手写。</p>
+</blockquote>
+<h3 id="分组不是按技术层而是按能力族">分组不是按技术层，而是按能力族</h3>
+<p>这一点和大多数 monorepo 不同。DSH 的分组调色板是「领域」：<code>session</code>、<code>llm</code>、<code>shell</code>、<code>fs</code>、<code>subagent</code>…… 而 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/README.md#L29-L86"><code>packages/README.md:29-86</code></a> 是权威总表。摘几条能看出规律的：</p>
+<table>
+<thead>
+<tr>
+<th>组</th>
+<th>职责（原文摘要）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/README.md"><code>core/</code></a></td>
+<td><strong>产品 API 脊柱</strong>：sessions、prompts、tools、agent services，以及具体的 loop</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/README.md"><code>llm/</code></a></td>
+<td>LLM 能力族：抽象服务 + 各 provider 适配器</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/README.md"><code>session/</code></a></td>
+<td>持久会话数据面：persistence seam + 后端、projection seam、日志驱动的标题</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/README.md"><code>shell/</code></a></td>
+<td><strong>Bash 能力族：executor seam、本地实现、面向模型的工具</strong> ← 一个组内同时含三种角色</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/README.md"><code>sandbox/</code></a></td>
+<td>进程约束 seam；bwrap / Landlock / Seatbelt 后端</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/README.md"><code>preset/</code></a></td>
+<td>按 Session 从 preset <code>cordis.yml</code> 组装 agent</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/README.md"><code>bundle/</code></a></td>
+<td>可安装的 <code>dsh --profile</code> patch 层</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/README.md"><code>client/</code></a></td>
+<td>Web GUI 浏览器半边：shell、wire、对象服务、slots、<code>ui-*</code> 插件</td>
+</tr>
+</tbody>
+</table>
+<p><code>shell/</code> 那一行是理解 seam 的最佳样本：<strong>一个组里同时住着 Service Definition（<code>dsh-shell</code>）、Service Provider（<code>dsh-bash-local</code>）和 Consumer（<code>dsh-tool-bash</code>）</strong>。而 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/glossary.zh.md#L9"><code>docs/glossary.zh.md:9</code></a> 明确说：</p>
+<blockquote>
+<p>角色需要独立演进时通常位于不同包，但属于同一关注点时，一个包也可以承担多个角色……<strong>seam 是完整能力，绝不是其中一个角色</strong>。</p>
+</blockquote>
+<h3 id="各组规模实测按包数">各组规模（实测，按包数）</h3>
+<table>
+<thead>
+<tr>
+<th>组</th>
+<th>包数</th>
+<th>组</th>
+<th>包数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>experimental</code></td>
+<td>91</td>
+<td><code>client</code></td>
+<td>86</td>
+</tr>
+<tr>
+<td><code>util</code></td>
+<td>29</td>
+<td><code>session</code></td>
+<td>27</td>
+</tr>
+<tr>
+<td><code>core</code></td>
+<td>15</td>
+<td><code>host</code></td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>shell</code></td>
+<td>13</td>
+<td><code>api</code> / <code>connector</code> / <code>fs</code> / <code>llm</code> / <code>subagent</code></td>
+<td>各 12</td>
+</tr>
+<tr>
+<td><code>test-support</code></td>
+<td>11</td>
+<td><code>boot</code> / <code>context</code></td>
+<td>各 10</td>
+</tr>
+</tbody>
+</table>
+<p><code>experimental</code> 有 91 个包不是巧合——它承载「已评估但未做出产品支持承诺」的能力，<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/README.md"><code>packages/experimental/README.md</code></a> 定义了它的 status 与支持策略。<strong>你读代码时可以先把 <code>experimental/</code> 和 <code>client/</code> 放到最后</strong>：前者不是主干，后者是 UI。</p>
+<hr />
+<h2 id="14-双-typescript-聚合为什么必须有-host-client-两套">1.4 双 TypeScript 聚合：为什么必须有 Host / Client 两套</h2>
+<p>这是 DSH 工程体系里最反直觉、也最容易踩坑的设计。原文见 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/development.md#L55-L91"><code>docs/development.md:55-91</code></a>。</p>
+<h3 id="问题">问题</h3>
+<p>Host（Node 侧）和 Client（浏览器侧）都要在自己的代码里对 Cordis 的 <code>Context</code> 接口做<strong>声明合并</strong>（declaration merging），但合并的 service 不一样：</p>
+<pre><code class="language-ts">// Host 侧看到的
+declare module '@deepseek-ai/cordis' {
+  interface Context { sessions: SessionService; loader: LoaderService /* ... */ }
+}
+// Client 侧看到的（同名的 key，不同的类型）
+declare module '@deepseek-ai/cordis' {
+  interface Context { sessions: ClientSessionModel; loader: ClientLoader /* ... */ }
+}
+</code></pre>
+<p><code>tsconfig.host.json</code> 与 <code>tsconfig.client.json</code> 的头部注释把结论写得很直白：</p>
+<blockquote>
+<p>the two sides merge cordis Context under the same keys, <strong>one program cannot see both</strong>.</p>
+</blockquote>
+<p>这个冲突<strong>只存在于一个 <code>ts.Program</code> 内部</strong>——模块解析永远触发不了它。所以：两个聚合是两个独立的 program，而共享的 <code>paths</code> façade 可以横跨两侧。</p>
+<h3 id="由此推出的三条纪律">由此推出的三条纪律</h3>
+<ol>
+<li><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/tsconfig.base.json"><code>tsconfig.base.json</code></a> <strong>永远不能加 <code>include</code> / <code>files</code></strong>（文件里第 2-4 行的注释就是警告这件事）。加了之后会泄漏进每一个 extends 它的包项目，把 façade 的 match-all 作用域收窄。</li>
+<li>脚本要构建全仓库 <code>ts.Program</code> 时，<strong>必须显式种子 <code>tsconfig.host.json</code> 或 <code>tsconfig.client.json</code>，绝不能从根 solution 出发</strong>——那会把两个聚合压平成一个 program，<code>Context</code> 合并直接冲突。</li>
+<li>新包<strong>只注册进一个聚合</strong>。既需要 Node loader entry 又需要 browser entry，<strong>不构成拆分理由</strong>（普通 Client 插件在 Client 构建阶段会产出两个运行时产物）。</li>
+</ol>
+<p>真正拆成 Host/Client 双 leaf config 的只有 7 个包（<code>api/remotes</code>、<code>api/gateway</code>、<code>api/session-controller</code>、<code>api/workspace-controller</code>、<code>client/connection</code>、<code>session-query/session-log-export</code>、<code>experimental/liveshare-protocol</code>），且 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/scripts/check-workspace-constraints.ts"><code>constraints</code></a> 门禁会自动从「两个 leaf config 同时存在」发现拆分包，所以新增拆分无需改门禁。</p>
+<h3 id="文件角色">文件角色</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>角色</th>
+<th>是否成 program</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/tsconfig.json"><code>tsconfig.json</code></a></td>
+<td>Solution 根：<code>extends</code> base、<code>files: []</code>、引用两个聚合。也是 tsx 跑 <code>scripts/</code> 的解析配置</td>
+<td>否</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/tsconfig.host.json"><code>tsconfig.host.json</code></a></td>
+<td>Host 聚合（388 条引用）</td>
+<td><strong>是</strong></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/tsconfig.client.json"><code>tsconfig.client.json</code></a></td>
+<td>Client 聚合（127 条引用）</td>
+<td><strong>是</strong></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/tsconfig.base.json"><code>tsconfig.base.json</code></a></td>
+<td>共享 compilerOptions + 源码 <code>paths</code> 映射；也是 vitest 指向的解析 façade</td>
+<td>否</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/tsconfig.base.client.json"><code>tsconfig.base.client.json</code></a></td>
+<td>浏览器设置（<code>jsx</code>、DOM libs、<code>types: []</code>）</td>
+<td>否</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="15-三个编译器与构建流水线">1.5 三个编译器与构建流水线</h2>
+<h3 id="编译器可选">编译器可选</h3>
+<p>同一套代码可以用三个 TypeScript 编译器编译（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/development.md#L69-L81"><code>docs/development.md:69-81</code></a>）：</p>
+<ul>
+<li><code>typescript6</code> —— <code>typescript</code> 依赖里的 JS 编译器，<strong>默认</strong></li>
+<li><code>typescript7</code> —— 官方原生编译器，冷启动 <code>typecheck</code>/<code>build</code> 快 4-5 倍</li>
+<li><code>tsrs</code> —— <a href="https://github.com/oxc-project/tsrs">tsrs</a>，TypeScript 7 的 Rust 移植，更快、内存约一半</li>
+</ul>
+<p>选择规则按顺序适用第一条：<code>DSH_TYPESCRIPT_COMPILER</code> 显式指定 → <code>DSH_EXPERIMENTAL_TYPESCRIPT_COMPILER=1</code> 时 CI 选 <code>typescript7</code>、其他机器选 <code>tsrs</code> → 否则 <code>typescript6</code>。</p>
+<p><strong>关键约束</strong>：编译器只能通过 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/scripts/typescript-compiler.ts"><code>scripts/typescript-compiler.ts</code></a> 这个入口启动，命令行写作 <code>tsc-compat</code>。裸 <code>tsc</code> 会被 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/scripts/verify-typescript-compiler.ts"><code>verify-typescript-compiler</code></a> 拒绝——因为裸 <code>tsc</code> 用哪个 TypeScript 主版本取决于是哪个包的脚本在跑它。</p>
+<h3 id="source-plane-vs-artifact-plane">source plane vs artifact plane</h3>
+<p>这是 DSH 的一条硬规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a>）：</p>
+<blockquote>
+<p><strong>Source plane vs artifact plane, never mixed.</strong> 静态门禁和测试通过 tsconfig <code>paths</code> 把 workspace import 解析到 <code>src</code>，并且在干净树上通过；消费构建产物 <code>lib/</code> 的门禁必须显式声明这个依赖。</p>
+</blockquote>
+<p>所以 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/tsconfig.base.json#L30">tsconfig.base.json 的 <code>paths</code></a> 全部指向 <code>./packages/*/*/src</code>，而不是 <code>lib/</code>。<strong>你按 F12 跳转永远跳到源码。</strong></p>
+<h3 id="buildartifacts-的-8-步顺序"><code>build:artifacts</code> 的 8 步顺序</h3>
+<p>来自 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/development.md#L93-L104"><code>docs/development.md:93-104</code></a>：</p>
+<pre><code class="language-sh">pnpm run build:native-system                              # 1. 原生 addon
+pnpm exec tsx scripts/generate-typert.ts                  # 2. Typert 类型图生成
+tsc -b &lt;tsconfig.host.json references&gt;                    # 3. Host 包编译 → lib/types
+tsdown --env.DSH_BUILD_FACE host                          # 4. Host 运行时打包
+pnpm --filter @deepseek-ai/dsh-desktop run bundle         # 5. Desktop 打包
+tsc -b &lt;tsconfig.client.json references&gt;                  # 6. Client 包编译
+tsdown --env.DSH_BUILD_FACE client                        # 7. Client 运行时打包
+pnpm run build:web                                        # 8. Web 前端
+</code></pre>
+<p>第 6 步必须等第 3-5 步完成，因为<strong>两侧都在重写共享的 <code>lib/types</code> 文件</strong>。</p>
+<h3 id="该跑哪条命令决策表">该跑哪条命令（决策表）</h3>
+<table>
+<thead>
+<tr>
+<th>你的情况</th>
+<th>命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>改包源码、需要可运行的产物</td>
+<td><code>pnpm run build:artifacts</code></td>
+</tr>
+<tr>
+<td>要对 tests / scripts / benchmarks 做类型检查</td>
+<td>先 <code>build:artifacts</code>，再 <code>build:check</code></td>
+</tr>
+<tr>
+<td>宣布 TypeScript 工作完成</td>
+<td><code>build:artifacts</code> 之后跑 <code>build:check</code>，或直接 <code>build</code></td>
+</tr>
+<tr>
+<td>完整验证（等同必需 CI 构建通道）</td>
+<td><code>pnpm run build</code></td>
+</tr>
+<tr>
+<td>只做类型检查，不要 Web/Desktop 产物</td>
+<td><code>pnpm run typecheck</code></td>
+</tr>
+<tr>
+<td>lint 或文档代码块检查</td>
+<td><code>pnpm run lint</code> / <code>pnpm run doc-typecheck</code></td>
+</tr>
+</tbody>
+</table>
+<p>注意 <code>build:check</code> 的语义很微妙（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/development.md#L106"><code>docs/development.md:106</code></a>）：<strong>project mode 检查的是已落盘的 package 声明，它既不会发现也不会重建缺失/过期的 <code>build:artifacts</code> 输出</strong>——缺少产物会直接表现为编译错误，而不是自动构建。</p>
+<hr />
+<h2 id="16-97-个-verify-把约定变成机器可检查的红线">1.6 97 个 <code>verify-*</code>：把约定变成机器可检查的红线</h2>
+<p><code>scripts/</code> 有 529 个文件，其中 <strong>97 个 <code>verify-*.ts</code>、29 个 <code>gen-*.ts</code></strong>。它们成对出现：</p>
+<pre><code>gen-config-catalog.ts   ──生成──▶  docs/config-catalog.md
+verify-config-catalog.ts ──检查──▶  重新生成一遍，和已提交的文件比对，不一致就失败
+</code></pre>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/package.json#L146-L241"><code>package.json</code></a> 里这种配对一眼望不到头。它们覆盖的检查类型包括：</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>生成物新鲜度</td>
+<td><code>verify-config-catalog</code>、<code>verify-tool-catalog</code>、<code>verify-module-graph</code>、<code>verify-persistence-catalog</code>、<code>verify-cordis-api</code></td>
+</tr>
+<tr>
+<td>类型等价</td>
+<td><code>verify-type-equiv</code> —— 子系统文档里粘贴的类型声明必须与源码逐字一致</td>
+</tr>
+<tr>
+<td>结构约束</td>
+<td><code>verify-package-paths</code>、<code>verify-cordis-root</code>、<code>verify-plugin-entry-exports</code>、<code>verify-application-entrypoints</code></td>
+</tr>
+<tr>
+<td>代码风格红线</td>
+<td><code>verify-no-unknown-casts</code>、<code>verify-no-nested-ternary</code>、<code>verify-empty-catch</code>、<code>verify-concrete-terms</code></td>
+</tr>
+<tr>
+<td>供应链/依赖</td>
+<td><code>verify-package-dependencies</code>、<code>verify-runtime-closure</code>、<code>verify-npm-install-layout</code>、<code>verify-dsh-package-licenses</code></td>
+</tr>
+<tr>
+<td>文档</td>
+<td><code>verify-md-wrap</code>（一段一行）、<code>verify-md-links</code>、<code>verify-doc-budgets</code>（字数上限）、<code>verify-export-jsdoc</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="门禁调度器">门禁调度器</h3>
+<p>所有这些通过 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/scripts/run-gates.ts"><code>scripts/run-gates.ts</code></a>（<strong>1,930 行</strong>）编排成一个依赖图。名字形如 <code>check:ci:static</code>、<code>check:ci:coverage</code>、<code>check:ci:artifacts</code>。它的并发受 <code>DSH_GATE_CONCURRENCY</code> 约束（默认 12；<code>doc-sync</code>/<code>hygiene</code>/<code>check:all</code> 最多 8），失败默认只跳过依赖它的步骤、让独立的错误一次性全部报出来（<code>DSH_GATE_FAIL_FAST=1</code> 才提前停）。</p>
+<p><strong>对你的意义</strong>：写自定义插件时，如果你复用 DSH 的包模板，会直接继承这套检查。第 18-19 章会具体讲哪些门禁管你的事。</p>
+<hr />
+<h2 id="17-测试体系速览">1.7 测试体系速览</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/package.json"><code>package.json</code></a> 里有多套 vitest 配置，各有明确分工：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>命令</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vitest.config.ts"><code>vitest.config.ts</code></a></td>
+<td><code>pnpm run test</code></td>
+<td>单元测试</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>pnpm run test:coverage</code></td>
+<td><strong>CI 覆盖率门禁</strong>：<code>packages/*/*/src</code> 每文件 100%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vitest.e2e.config.ts"><code>vitest.e2e.config.ts</code></a></td>
+<td><code>pnpm run test:e2e</code></td>
+<td>真实 API 测试，无 <code>DEEPSEEK_API_KEY</code> 自动跳过</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vitest.expected.config.ts"><code>vitest.expected.config.ts</code></a></td>
+<td><code>pnpm run test:expected</code></td>
+<td>owner 本地的进程期望</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vitest.snapshot.config.ts"><code>vitest.snapshot.config.ts</code></a></td>
+<td><code>pnpm run test:snapshot</code></td>
+<td><strong>无密钥的录制会话回放</strong>，走真实 profile</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vitest.web.config.ts"><code>vitest.web.config.ts</code></a></td>
+<td><code>pnpm run test:web</code></td>
+<td>Web 构建产物快照</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vitest.bench.config.ts"><code>vitest.bench.config.ts</code></a></td>
+<td><code>pnpm run test:bench</code></td>
+<td>性能门禁</td>
+</tr>
+</tbody>
+</table>
+<p>两个反直觉点：</p>
+<ul>
+<li><strong><code>test:coverage</code> 才是 CI 覆盖率门禁，不是 <code>test</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/testing.md"><code>docs/testing.md</code></a> 给出理由）。</li>
+<li><strong>快照测试是无密钥的</strong>：录制一次会话（需要 key），之后回放校验，CI 不需要 key。</li>
+</ul>
+<hr />
+<h2 id="18-运行形态profile-bundle-patch">1.8 运行形态：profile / bundle / patch</h2>
+<p>这是 DSH 最核心的组装概念，第 3 章会逐行拆 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/bin.ts"><code>apps/cli</code></a> 和 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot"><code>packages/boot</code></a>。这里先建立正确的心智模型。</p>
+<p><strong>运行中的 <code>dsh</code> 是一棵插件树，由启动时按序叠加的各层组合而成。</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L15"><code>docs/architecture.zh.md:15</code></a>）</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>定义</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>profile</strong></td>
+<td>存放在 Harness home 里的<strong>具名组装</strong>。它列出自己叠放的组合包，存放树外插件，并保存用户自己的 <code>cordis.patch.yml</code></td>
+<td><code>$DSH_HOME/profiles/&lt;name&gt;</code></td>
+</tr>
+<tr>
+<td><strong>bundle</strong></td>
+<td><strong>Cordis 配置项 + 挂载代码的分发格式</strong>，因此它插入的内容始终可被其上各层 patch</td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle"><code>packages/bundle/</code></a></td>
+</tr>
+<tr>
+<td><strong>patch</strong></td>
+<td>按 <code>id</code> 定位某个条目并替换其整个 config，或插入新条目</td>
+<td><code>cordis.patch.yml</code></td>
+</tr>
+</tbody>
+</table>
+<p>随发行版交付的 profile 模板是 <code>web</code>、<code>headless</code>、<code>sdk</code>、<code>sdk-minimal</code>、<code>acp</code>。对应的 bundle 就是 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle"><code>packages/bundle/</code></a> 下那 6 个目录：</p>
+<pre><code>packages/bundle/
+  base/          # web/headless/sdk/acp 共享的第一层：模型适配器、工具、持久化、
+                 # 沙箱与审批策略、设置、凭据、遥测
+  web-app/       # 增加浏览器应用
+  headless/      # 增加不带服务器的一次性运行器
+  sdk-app/       # 增加 SDK JSON-RPC 服务器
+  sdk-minimal/   # 例外：完整的显式 SDK 配置树，不应用 dsh-base
+  acp-app/       # 仅用于自动化的 ACP 服务器
+</code></pre>
+<p>bundle 通过自己 <code>package.json</code> 的 <code>dsh</code> 字段声明身份。实测 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/base/package.json"><code>packages/bundle/base/package.json</code></a>：</p>
+<pre><code class="language-json">{ &quot;dsh&quot;: { &quot;bundle&quot;: { &quot;patch&quot;: &quot;./cordis.patch.yml&quot; } } }
+</code></pre>
+<p><strong>分层顺序</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L25"><code>docs/architecture.zh.md:25</code></a>）：
+profile 中有序的组合包 → 它的 <code>cordis.patch.yml</code> → home patch → 最后的 <code>--patch</code> overlay。</p>
+<p>想看你机器上实际启动的配置树，有一条非常实用的命令：</p>
+<pre><code class="language-sh">dsh --profile web --dump-config
+</code></pre>
+<p><strong>它打印出的任何条目，都可以由你自己的 patch 替换。</strong> 这是定制化开发最重要的一把钥匙，第 3 章和第 19 章都会回到它。</p>
+<hr />
+<h2 id="19-本地跑起来">1.9 本地跑起来</h2>
+<h3 id="前置条件本机现状对照">前置条件（本机现状对照）</h3>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>要求</th>
+<th>本机</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node.js</td>
+<td><code>^24.22.3 \|\| &gt;=26.13.1</code></td>
+<td><strong>v20.10.0</strong></td>
+<td>❌ 必须升级</td>
+</tr>
+<tr>
+<td>pnpm</td>
+<td><code>11.28.5</code>（经 Corepack）</td>
+<td>未安装</td>
+<td>❌ 需 <code>corepack enable</code></td>
+</tr>
+<tr>
+<td>Git</td>
+<td>≥ 2.26</td>
+<td>2.50.1</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Node TS type stripping</td>
+<td>必须启用</td>
+<td>—</td>
+<td>不能设 <code>--no-experimental-strip-types</code></td>
+</tr>
+</tbody>
+</table>
+<p>引擎要求写在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/package.json#L8-L10"><code>package.json:8-10</code></a>。<strong>Node 20 连 <code>pnpm install</code> 都过不去</strong>，所以现在只能读代码、不能构建。</p>
+<h3 id="从源码运行">从源码运行</h3>
+<pre><code class="language-sh">pnpm install          # 严格符号链接 linker；依赖构建脚本必须显式加入 pnpm-workspace.yaml 的 allowBuilds 白名单
+pnpm run typecheck    # 新克隆后先跑一次；成功即 setup 完成
+pnpm run build
+pnpm dsh web          # 或 pnpm run dev:web（改客户端源码自动重建）
+</code></pre>
+<h3 id="两个容易踩的坑">两个容易踩的坑</h3>
+<p><strong>坑 1：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/pnpm-workspace.yaml#L32-L68"><code>pnpm-workspace.yaml</code></a> 的 <code>allowBuilds</code> 白名单。</strong> pnpm 10+ 默认拒绝任何带 install/build 脚本的依赖，未列出的脚本是<strong>硬安装错误</strong>。文件里逐条注明了为何放行（esbuild 需原生二进制、lefthook 装 git 钩子、node-pty 是 PTY 边界……）或为何拒绝（<code>msgpackr-extract</code> 只用便携 codec）。</p>
+<p><strong>坑 2：代理。</strong> 如果你在中国大陆，直连 GitHub 可能只有一两百 KB/s（实测约 130 KB/s），而走本地代理能快约 30 倍。<strong>装依赖前先给 git 配代理</strong>，把地址换成你自己的：</p>
+<pre><code class="language-sh">git config --global http.proxy socks5h://127.0.0.1:7897
+</code></pre>
+<h3 id="环境变量">环境变量</h3>
+<p>真实 DeepSeek 适配器和需要 key 的 demo 从环境或仓库根 <code>.env</code> 读取（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/development.md#L141-L150"><code>docs/development.md:141-150</code></a>）：</p>
+<pre><code class="language-sh">DEEPSEEK_API_KEY=sk-...
+DEEPSEEK_BASE_URL=https://...   # 可选，默认公共 API
+</code></pre>
+<p><code>DEEPSEEK_BASE_URL</code> 有个陷阱：<code>pnpm dsh</code> 从仓库根启动时按项目 <code>.env</code> 处理，<strong>可能读不到这个变量</strong>，需 export 或写进 <code>$DSH_HOME/.env</code>。</p>
+<hr />
+<h2 id="110-本章自检">1.10 本章自检</h2>
+<p>不看笔记回答，答不上来就回去补对应小节：</p>
+<ol>
+<li>为什么 DSH 说「不存在需要打补丁的特权内核」？这对你写扩展意味着什么？</li>
+<li><code>packages/shell/</code> 里同时有 seam 的三种角色，它们各是哪个包？</li>
+<li>为什么 <code>tsconfig.host.json</code> 和 <code>tsconfig.client.json</code> 不能合并成一个 program？合并后会报什么错？</li>
+<li><code>tsconfig.base.json</code> 为什么禁止加 <code>include</code>？加了会破坏什么？</li>
+<li><code>build:check</code> 能不能发现 <code>build:artifacts</code> 没跑过？为什么？</li>
+<li><code>verify-config-catalog</code> 和 <code>gen-config-catalog</code> 是什么关系？为什么需要这种配对？</li>
+<li>profile、bundle、patch 三者分别是什么？<code>dsh --profile web --dump-config</code> 有什么用？</li>
+<li>本机现在为什么跑不起来 DSH？要装什么？</li>
+</ol>
+<hr />
+<h2 id="下一章">下一章</h2>
+<p>第 2 章进入 Cordis —— DSH 称之为「框架」的那一层。你会看到 <code>ctx</code> 到底是什么、service 如何注册与撤销、waterfall 事件的 <code>next()</code> 语义为何是一条硬性纪律，以及 <code>vendor/cordis</code> 里那 13 个包分别负责什么。</p>
+<blockquote>
+<p>如果你不想等，可以现在就并行读官方入门：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md"><code>docs/cordis-primer.zh.md</code></a> 和 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-tutorial/index.md"><code>docs/cordis-tutorial/</code></a>（7 篇，从第一个插件到接入 harness）。</p>
+</blockquote>
+</article>
+<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#11-定位一个没有内核的-harness">1.1 定位：一个没有内核的 harness</a></li><li><a href="#12-实测规模与顶层地图">1.2 实测规模与顶层地图</a></li><li><a href="#13-packages-的-56-个组按能力族分组">1.3 packages/ 的 56 个组：按能力族分组</a></li><li><a href="#14-双-typescript-聚合为什么必须有-host-client-两套">1.4 双 TypeScript 聚合：为什么必须有 Host / Client 两套</a></li><li><a href="#15-三个编译器与构建流水线">1.5 三个编译器与构建流水线</a></li><li><a href="#16-97-个-verify-把约定变成机器可检查的红线">1.6 97 个 verify-*：把约定变成机器可检查的红线</a></li><li><a href="#17-测试体系速览">1.7 测试体系速览</a></li><li><a href="#18-运行形态profile-bundle-patch">1.8 运行形态：profile / bundle / patch</a></li><li><a href="#19-本地跑起来">1.9 本地跑起来</a></li><li><a href="#110-本章自检">1.10 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
+<div class="nav nav-next"><a href="02-cordis.html"><span>下一章 →</span>第 2 章 Cordis 插件范式：Context / Servi…</a></div>
+</main>
+<footer>
+  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
+     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
+     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
+</footer>
+</body>
+</html>

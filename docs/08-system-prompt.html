@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 8 章 System Prompt 组装与上下文注入</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
+<meta name="theme-color" content="#0969da">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="index.html">目录</a>
+  <span class="crumb">第 8 章 System Prompt 组装与上下文注入</span>
+</header>
+<main>
+<div class="nav nav-prev"><a href="07-tools.html"><span>← 上一章</span>第 7 章 Tool 系统：注册表、schema DSL 与执行流…</a></div>
+<article>
+<h1 id="第-8-章-system-prompt-组装与上下文注入">第 8 章 System Prompt 组装与上下文注入</h1>
+<blockquote>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src"><code>packages/core/system-prompt/src/</code></a>（1133 行，3 个文件）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/context"><code>packages/context/</code></a>（7 个上下文提供者）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts"><code>packages/core/agent-loop/src/runtime-context.ts</code></a>
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md"><code>packages/core/system-prompt/README.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/system-prompt.zh.md"><code>docs/subsystems/system-prompt.zh.md</code></a></p>
+</blockquote>
+<h2 id="本章目标">本章目标</h2>
+<p>第 6 章留了一条线索：「压缩后重建系统头」。本章讲清整套机制。读完你能回答：</p>
+<ol>
+<li><strong>sections 和 contexts 的根本区别</strong>是什么？为什么分成两类而不是一类？</li>
+<li><code>SECTION_ORDERS</code> 那张常量表为什么必须<strong>集中分配</strong>？各自随便写数字会怎样？</li>
+<li><code>complete: true</code> 的段是什么语义？它怎么"接管"整个系统提示词，又怎么退场？</li>
+<li><code>assemble()</code> 的完整步骤是什么？<code>refreshContext()</code> 又解决了什么时序问题？</li>
+<li><code>systemUpdates()</code> 什么时候返回<strong>增量追加</strong>，什么时候返回<strong>整体重建</strong>？</li>
+<li><code>needsRebuild</code> 是谁设的？为什么它必须<strong>跨重启存活</strong>？</li>
+<li><code>{{}}</code> 插值找不到变量时会怎样？为什么这个选择很重要？</li>
+<li><code>agent.inject()</code> 和 <code>systemPrompt.section()</code> 是两条完全不同的路——区别在哪？</li>
+</ol>
+<hr />
+<h2 id="81-两类贡献sections-与-contexts">8.1 两类贡献：sections 与 contexts</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L121"><code>README.md:121</code></a> 用一句话点出了最关键的设计：</p>
+<blockquote>
+<p>Sections and dynamic contexts are <strong>separate inputs</strong>: sections become <strong>prompt text</strong>, while contexts become <strong>sourced user-role snapshots in model history</strong> under the loop.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>section</strong></th>
+<th><strong>context</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>落到哪</td>
+<td>系统消息（<code>system/message</code>）</td>
+<td><strong>带来源的 user-role 快照</strong>（<code>user/message</code>）</td>
+</tr>
+<tr>
+<td>在请求里的位置</td>
+<td>系统提示词槽位</td>
+<td>对话消息流中间</td>
+</tr>
+<tr>
+<td>API</td>
+<td><code>ctx.systemPrompt.section()</code></td>
+<td><code>ctx.systemPrompt.context()</code></td>
+</tr>
+<tr>
+<td>典型内容</td>
+<td>人设、工具用法、策略</td>
+<td>工作目录、沙箱策略、审批策略、时间</td>
+</tr>
+<tr>
+<td>变化时</td>
+<td>追加/替换系统消息</td>
+<td>追加一条新的快照消息</td>
+</tr>
+</tbody>
+</table>
+<h3 id="为什么要分两类">为什么要分两类</h3>
+<p>关键在<strong>缓存</strong>。看 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L185"><code>README.md:185</code></a>（KV Cache effect）：</p>
+<blockquote>
+<p><strong>Ordinary updates preserve earlier messages.</strong> ... Compaction replaces the selected range with a summary; the next model attempt consolidates current instructions at the head.</p>
+</blockquote>
+<p>以及 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L238"><code>index.ts:238</code></a> 在 <code>CONTEXT_ORDERS</code> 旁边留的注释：</p>
+<pre><code class="language-ts">// Process-specific paths and endpoints stay out of the cached system prompt.
+HARNESS_SOURCE: 200,
+WEB_SURFACE: 210,
+PLUGIN_CLIS: 220,
+</code></pre>
+<p><strong>每个进程的路径和端点不进系统提示词，而是进运行时上下文。</strong> 因为系统提示词在请求最前面——它一变，<strong>整个前缀缓存全废</strong>。而放在对话流中间，前面已经缓存的部分仍然可用。</p>
+<p>所以这条分类规则可以总结成：</p>
+<blockquote>
+<p><strong>稳定的、所有人共享的 → 系统提示词；每个会话/进程/时刻不同的 → 运行时上下文。</strong></p>
+</blockquote>
+<hr />
+<h2 id="82-集中分配的-order-表">8.2 集中分配的 order 表</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L191-L228"><code>index.ts:191-228</code></a> 有一段很长的常量表：</p>
+<pre><code class="language-ts">const SECTION_ORDERS = {
+  HARNESS_IDENTITY: -1000,
+  DEPLOYMENT_PERSONA_PREFIX: 0,
+  PLAN_POLICY: 500,
+  TEAM_POLICY: 600,
+  PTC_ONLY: 800,
+  FILE_REFERENCE: 900,
+  TOOL_BASH: 1000,
+  TOOL_PWSH: 1010,
+  TOOL_READ: 1100,
+  TOOL_WRITE: 1200,
+  TOOL_EDIT: 1300,
+  TOOL_APPLY_PATCH: 1350,
+  TOOL_GLOB: 1400,
+  TOOL_GREP: 1500,
+  ...
+  TOOLS_SDK: 5000,
+  DELIVERABLE_FILE_REFERENCES: 9000,
+  STRUCTURED_OUTPUT: 9900,
+  // Local paths and endpoints follow reusable instructions.
+  HARNESS_SOURCE: 10000,
+  WEB_SURFACE: 10100,
+  DEPLOYMENT_PERSONA_SUFFIX: 10200,
+} as const
+</code></pre>
+<p>运行时上下文有自己的一张表（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L233-L242"><code>index.ts:233-242</code></a>）：</p>
+<pre><code class="language-ts">const CONTEXT_ORDERS = {
+  WORKING_DIRECTORY: 100,
+  SANDBOX_POLICY: 110,
+  APPROVAL_POLICY: 115,
+  SUBAGENT_DELEGATION: 120,
+  HARNESS_SOURCE: 200,
+  WEB_SURFACE: 210,
+  PLUGIN_CLIS: 220,
+} as const
+</code></pre>
+<h3 id="为什么必须集中分配">为什么必须集中分配</h3>
+<p>因为 <strong>order 决定模型看到的顺序，而顺序是产品决策</strong>。如果有两个插件各自选了 <code>100</code>，谁先谁后就不确定了——而"通用指令在前、具体路径在后"这类顺序是有理由的（表里那条注释就是在说明 <code>HARNESS_SOURCE: 10000</code> 为什么排在 5000 后面）。</p>
+<p>插件通过 <code>getSectionOrder(name)</code> / <code>getContextOrder(name)</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L573"><code>index.ts:573</code></a>、<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L582"><code>:582</code></a>）读取，而<strong>不自己写数字</strong>。新增位置要改这张表——一次集中评审。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L159"><code>README.md:159</code></a> 指向了一篇 Agent Note 说明这个"稀疏命名分配"的由来。</p>
+<p>排序规则在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L306-L308"><code>index.ts:306-308</code></a>：</p>
+<pre><code class="language-ts">function comparePromptSections(a: PromptSection, b: PromptSection): number {
+  return a.order - b.order || compareNames(a.name, b.name)
+}
+</code></pre>
+<p><strong>同 order 时按名字的码元序</strong>——所以结果是<strong>完全确定的</strong>，不依赖注册顺序。</p>
+<hr />
+<h2 id="83-promptsection-全字段">8.3 <code>PromptSection</code> 全字段</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L65-L100"><code>index.ts:65-100</code></a>：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><strong>逻辑来源标识</strong>，跨更新/插件重载/resume/fork 保持同一身份</td>
+</tr>
+<tr>
+<td><code>order</code></td>
+<td>排序</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>静态字符串，或 <code>(context) =&gt; string</code> 的提供者</td>
+</tr>
+<tr>
+<td><code>interpolate?</code></td>
+<td>默认 <code>true</code>；<code>false</code> 保留字面量（含 <code>{{...}}</code>）</td>
+</tr>
+<tr>
+<td><code>complete?</code></td>
+<td><strong>本段独占整个系统提示词</strong></td>
+</tr>
+<tr>
+<td><code>replacement?</code></td>
+<td>变更文本前的<strong>替换通告</strong></td>
+</tr>
+<tr>
+<td><code>retirement?</code></td>
+<td>所有可见注册都消失时的<strong>退役通告</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="complete-true-的完整语义"><code>complete: true</code> 的完整语义</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L82-L90"><code>index.ts:82-90</code></a>：</p>
+<blockquote>
+<p>Treat this contribution as <strong>the complete system prompt</strong>. Assembly <strong>still runs the cooperative waterfall</strong> so tools, contexts, and variables can be resolved, then <strong>restores this exact section as the sole prompt section</strong>. Admission appends prospective supersession notices on <strong>entry, changes, and exit</strong>; earlier messages retain their positions until compaction. <strong>More than one effective complete section makes assembly fail.</strong></p>
+</blockquote>
+<p>四条：</p>
+<ol>
+<li>它<strong>不阻止</strong> waterfall 跑（工具/变量/上下文仍要解析）——只是在最后<strong>恢复成唯一的一段</strong>。</li>
+<li><strong>进入、变更、退出</strong>都会产生取代通告。</li>
+<li>生效时 <code>sections</code> 被改写成 <code>[completeSection]</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L808-L811"><code>index.ts:808-811</code></a>）：</li>
+</ol>
+<p><code>ts
+   if (completeSection !== undefined) {
+     // A registered complete prompt cannot be altered or supplemented by middleware.
+     presentation.sections = [completeSection]
+   }</code></p>
+<ol start="4">
+<li><strong>多于一个就报错</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L777-L780"><code>index.ts:777-780</code></a>）——不会静默取一个。</li>
+</ol>
+<p>那个注释 <strong>"cannot be altered or supplemented by middleware"</strong> 很重要：<strong><code>complete</code> 是连 waterfall 都改不了的</strong>。这是给"兼容性部署要完全掌控系统提示词"准备的逃生舱（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L48"><code>README.md:48</code></a> 的 <code>includeHarnessIdentity: false</code> 是同一目的的配置项）。</p>
+<h3 id="replacement-与-retirement-的区别"><code>replacement</code> 与 <code>retirement</code> 的区别</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>何时发</th>
+<th>谁提供文本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>replacement</code></td>
+<td>文本<strong>变了</strong></td>
+<td>该 section 自己</td>
+</tr>
+<tr>
+<td><code>retirement</code></td>
+<td><strong>所有可见注册都消失</strong>，且该 Session 之前提交过这个名字</td>
+<td><strong>最后被销毁的那个定义</strong></td>
+</tr>
+</tbody>
+</table>
+<p><code>retirement</code> 的规则很细（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L93-L99"><code>index.ts:93-99</code></a>）：</p>
+<blockquote>
+<p>The <strong>last disposed definition</strong> captured by the Session supplies the notice; omission uses a notice naming the section. <strong>A remaining or newly registered definition is compared as ordinary source text.</strong></p>
+</blockquote>
+<p>实现见 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L720-L748"><code>index.ts:720-748</code></a>：遍历所有注册，只要有<strong>任何一个</strong>还活着就 <code>break</code>（不退役）；否则取 <code>disposedAt</code> <strong>最大</strong>的那个定义作为通告来源。</p>
+<p>还有一条防"僵尸指令"的检查（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L737-L740"><code>index.ts:737-740</code></a>）：</p>
+<pre><code class="language-ts">if (!admittedNames.has(name)) {
+  retained.delete(name)
+  continue
+}
+</code></pre>
+<p><strong>只有这个 Session 曾经提交过这个名字，才需要发退役通告</strong>——从来没出现过的名字直接忘掉。</p>
+<hr />
+<h2 id="84-assemble-的完整流程">8.4 <code>assemble()</code> 的完整流程</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L693-L832"><code>index.ts:693-832</code></a>。这是本章的核心。逐步拆：</p>
+<h3 id="①-先捕获再让出">① 先捕获，再让出</h3>
+<pre><code class="language-ts">// Committed names and provider values are captured before the waterfall can yield.
+const session = context.session
+const committed = session === undefined ? undefined : this.admission.stateOf(session)
+const retained = context.session === undefined
+  ? new Map&lt;string, SectionRegistration[]&gt;()
+  : this.sessionSources.get(context.session) ?? new Map&lt;string, SectionRegistration[]&gt;()
+if (context.session !== undefined) this.sessionSources.set(context.session, retained)
+</code></pre>
+<p>那条注释是<strong>并发正确性的关键</strong>：<code>assemble()</code> 后面会 <code>await</code> waterfall。如果在 await 之后才读已提交状态，期间别的写入就会让"比较的基准"和"捕获的内容"来自不同时刻。</p>
+<h3 id="②-遍历-scope-链外层的先访问后来的覆盖">② 遍历 scope 链：外层的先访问，后来的覆盖</h3>
+<pre><code class="language-ts">const scopeLayers = this.layers.chainLayers(scope)
+const visibleLayers = [this.layers.global, ...scopeLayers]
+const sectionByName = new Map&lt;string, PromptSection &amp; { retire?: true }&gt;()
+const visibleRegistrations = new Map&lt;string, SectionRegistration[]&gt;()
+for (const layer of visibleLayers) {
+  for (const [name, registrations] of layer.sections) {
+    const inherited = visibleRegistrations.get(name) ?? []
+    visibleRegistrations.set(name, inherited.concat(registrations))
+    for (const registration of registrations) sectionByName.set(name, registration.definition)
+  }
+}
+</code></pre>
+<p><strong>从全局开始，逐层向内，后来的覆盖先前的。</strong> 所以"最近的 scope 胜出；同一 scope 内最新注册胜出"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L28"><code>README.md:28</code></a>）是这段循环的直接结果。<strong>兄弟 scope 互不影响</strong>——因为它们的链不重合。</p>
+<h3 id="③-退役判定">③ 退役判定</h3>
+<p>见 §8.3。关键规则：<strong>任何一个还活着就不退役；全死光了才由最后销毁的定义发通告。</strong></p>
+<h3 id="④-变量求值">④ 变量求值</h3>
+<pre><code class="language-ts">const variables: Record&lt;string, string | undefined&gt; = {}
+for (const layer of visibleLayers) {
+  for (const [name, provider] of layer.variables.entries()) {
+    variables[name] = provider(context)
+  }
+}
+</code></pre>
+<p>同样是<strong>外层先、内层覆盖</strong>——这就是"带作用域的变量遮蔽同名全局变量"。</p>
+<h3 id="⑤-收集工具-schema">⑤ 收集工具 schema</h3>
+<pre><code class="language-ts">const providers = visibleLayers.flatMap(layer =&gt; [...layer.toolProviders.values()])
+const collected: ToolSchema[] = []
+const knownNames = new Set&lt;string&gt;()
+for (const provider of providers) {
+  const result = provider(context)
+  const schemas = result.schemas.map(({ name, description, parameters, deferLoading }): ToolSchema =&gt; ({
+    name, description,
+    parameters: structuredClone(parameters),
+    ...deferLoading === true ? { deferLoading } : {},
+  }))
+  collected.push(...schemas)
+  const acceptedKnownNames = result.knownNames ?? schemas.map(tool =&gt; tool.name)
+  for (const name of acceptedKnownNames) knownNames.add(name)
+}
+</code></pre>
+<p>注意两个刻意分开的集合：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>collected</code>（= <code>schemas</code>）</td>
+<td>本次组装<strong>实际可见</strong>的工具</td>
+</tr>
+<tr>
+<td><code>knownNames</code></td>
+<td><strong>restriction 之前的名字全集</strong></td>
+</tr>
+</tbody>
+</table>
+<p><code>parameters</code> 被 <code>structuredClone</code> 了一份——<strong>投影出窄视图时不做浅拷贝</strong>，防止调用方改到原定义。</p>
+<p>关于"系统提示词里为什么要包含工具 schema"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L121"><code>README.md:121</code></a>）：</p>
+<blockquote>
+<p>Tool schemas are part of the assembly <strong>by design</strong> — "what the model is told it can do" is <strong>one coherent thing</strong>, even though adapters transmit schemas as a separate wire field.</p>
+</blockquote>
+<p><strong>"你被告诉能做什么"是一个整体</strong>——虽然适配器最终把它放在 wire 的另一个字段里。</p>
+<h3 id="⑥-complete-唯一性检查-文本求值">⑥ complete 唯一性检查 + 文本求值</h3>
+<pre><code class="language-ts">const sectionDefinitions = [...sectionByName.values()].sort(comparePromptSections)
+const completeSections = sectionDefinitions.filter(section =&gt; section.complete === true)
+if (completeSections.length &gt; 1) {
+  throw new Error(`multiple complete prompt sections are active: ${...}`)
+}
+</code></pre>
+<h3 id="⑦-工具排序">⑦ 工具排序</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L284-L304"><code>index.ts:284-304</code></a>：</p>
+<pre><code class="language-ts">function orderTools(tools: ToolSchema[], toolOrder: string[] | undefined, knownNames: ReadonlySet&lt;string&gt;): ToolSchema[] {
+  const reserved = tools.find(tool =&gt; tool.name === TOOL_ORDER_REST)
+  if (reserved !== undefined) {
+    throw new Error(`tool provider returned reserved tool name &quot;${TOOL_ORDER_REST}&quot; ...`)
+  }
+  if (toolOrder === undefined) return tools.sort(compareToolNames)
+  const unknown = toolOrder.filter(name =&gt; name !== TOOL_ORDER_REST &amp;&amp; !knownNames.has(name))
+  if (unknown.length &gt; 0) {
+    throw new Error(`toolOrder lists unregistered tool${unknown.length &gt; 1 ? 's' : ''} ...; known tools: ${...}`)
+  }
+  ...
+}
+</code></pre>
+<p>三条校验：保留名不能被工具占用、<code>toolOrder</code> 里的名字必须<strong>已知</strong>（用 <code>knownNames</code>，所以被 restrict 掉的也算已知）、<strong>恰好一个</strong> rest 条目（在配置加载时检查）。</p>
+<h3 id="⑧-上下文过滤">⑧ 上下文过滤</h3>
+<pre><code class="language-ts">const runtimeContextSuppressed = visibleLayers.some(layer =&gt; !layer.runtimeContextSuppressors.isEmpty())
+...
+const contexts = [...contextByName.values()]
+  .filter(entry =&gt; !runtimeContextSuppressed || entry.required === true)
+  .sort((a, b) =&gt; a.order - b.order)
+  .map(entry =&gt; resolveContext(entry, context))
+</code></pre>
+<p><code>suppressRuntimeContext()</code> 只隐藏<strong>可选</strong>上下文；<code>required: true</code> 的留着。多个 suppressor 组合（<code>some</code> 而非 <code>every</code>），但<strong>只影响本 scope 链</strong>。</p>
+<h3 id="⑨-waterfall-与收尾">⑨ waterfall 与收尾</h3>
+<pre><code class="language-ts">const transformed = await this.ctx.waterfall(
+  scopeTarget(this, scope), 'system-prompt/assemble', assembly, context,
+  () =&gt; Promise.resolve(assembly),
+)
+</code></pre>
+<p>然后按顺序做三件收尾：</p>
+<ol>
+<li><strong>重新排序</strong>（waterfall 可能打乱了顺序）。</li>
+<li><strong>恢复 complete 独占</strong>。</li>
+<li><strong>重新过滤上下文</strong>（waterfall 可能加了新的）。</li>
+</ol>
+<p>最后是渲染阶段（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L820-L831"><code>index.ts:820-831</code></a>）：</p>
+<pre><code class="language-ts">const renderedSections = presentation.sections.map((section): RenderedSection =&gt; {
+  const text = section.interpolate === false ? section.text : interpolate(section, presentation.variables, 'section')
+  ...
+})
+assertDistinctSections(renderedSections)
+</code></pre>
+<p><strong>插值 → 修剪（<code>text.trim()</code>）→ 去重断言</strong>。注意顺序：<strong>先插值再修剪</strong>，因为插进来的变量值可能带空白。</p>
+<p><code>assertDistinctSections</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/admission.ts#L72-L79"><code>admission.ts:72-79</code></a>）保证名字非空且不重复——<strong>因为名字是日志里追踪来源的唯一依据</strong>。</p>
+<hr />
+<h2 id="85-systemupdates增量还是重建">8.5 <code>systemUpdates()</code>：增量还是重建</h2>
+<p><code>assemble()</code> 返回的 <code>PromptAssembly</code> 带一个闭包（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L181-L188"><code>index.ts:181-188</code></a>）：</p>
+<pre><code class="language-ts">export interface PromptAssembly extends PromptPresentation {
+  systemUpdates: (retry: boolean) =&gt; readonly SystemUpdate[]
+  tools: ToolSchema[]
+}
+</code></pre>
+<p><strong>注意它是一个函数而不是数组</strong> —— 因为它要在<strong>调用时</strong>（而不是组装时）比较已提交状态。这解释了 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L135"><code>README.md:135</code></a>：</p>
+<blockquote>
+<p><code>PromptAssembly.systemUpdates()</code> compares the captured sections with the <strong>Session's committed projection when called</strong> ...</p>
+</blockquote>
+<p>决策逻辑全在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/admission.ts#L87-L147"><code>admission.ts:87-147</code></a>：</p>
+<h3 id="分支一需要重建">分支一：需要重建</h3>
+<pre><code class="language-ts">if (state.needsRebuild) {
+  return { kind: 'rebuild', message: rebuildSystemPrompt(previous, eligibleSections, complete) }
+}
+</code></pre>
+<h3 id="分支二complete-状态变了">分支二：complete 状态变了</h3>
+<pre><code class="language-ts">if (complete !== state.complete) {
+  return { kind: 'append', messages: [replaceSystemPrompt(state, sections, eligibleSections)] }
+}
+</code></pre>
+<h3 id="分支三算差集">分支三：算差集</h3>
+<pre><code class="language-ts">const updates: RenderedSection[] = []
+for (const section of eligibleSections) {
+  const committed = previous.get(section.name)
+  if (section.kind === 'retired') { updates.push(section); continue }
+  if (committed === undefined) {
+    if (complete || section.text.length &gt; 0) updates.push(section)   // ← 新段
+    continue
+  }
+  if (committed.text !== section.text || committed.order !== section.order) updates.push(section)
+}
+if (updates.length === 0) return { kind: 'append', messages: [] }
+</code></pre>
+<p><strong>只推送真正变化的段</strong>：新段（空文本在非 complete 下不推）、文本变了、<strong>order 变了</strong>。</p>
+<p>然后决定要不要给每段加替换通告（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/admission.ts#L127-L141"><code>admission.ts:127-141</code></a>）：</p>
+<pre><code class="language-ts">const committed = previous.get(section.name)
+if (committed === undefined || committed.text === section.text) {
+  // New sections and order-only updates need no replacement notice.
+  appendSection(result, section)
+  continue
+}
+</code></pre>
+<p><strong>新段和"只改了 order"的段不发替换通告</strong>——因为内容没变，模型不需要知道"它挪位置了"。</p>
+<p>没有显式 <code>replacement</code> 时，通告文本按文本是否为空分两种：</p>
+<pre><code class="language-ts">notice = section.text.length === 0
+  ? `The earlier instructions from ${section.name} no longer apply.`
+  : `The following replaces the earlier instructions from ${section.name}.`
+</code></pre>
+<h3 id="首次提交必须占一个-head">首次提交必须占一个 head</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L840-L845"><code>index.ts:840-845</code></a>：</p>
+<pre><code class="language-ts">if (admission.kind === 'append') {
+  // The first commitment reserves a system head even without instructions.
+  const messages = admission.messages.length === 0 &amp;&amp; session.surface.nodes.length === 0
+    ? [createMessage({ role: 'system', content: [], source: { kind: 'system-prompt', sections: [] } })]
+    : admission.messages
+  return messages.map(message =&gt; ({ message, intent: { surfaceOp: 'append' } }))
+}
+</code></pre>
+<p><strong>即使一个段都没有，第一次组装也要写一条空系统消息。</strong> 这对应第 5 章那条："The first accepted assembly reserves node 0, <strong>even with empty content</strong>."——<strong>位置必须被占住</strong>，否则之后所有 <code>replace</code> 的范围引用都无从谈起。</p>
+<hr />
+<h2 id="86-压缩后的重建">8.6 压缩后的重建</h2>
+<p>这是第 6 章那句"压缩后重建系统头"的完整实现。</p>
+<h3 id="needsrebuild-从哪来"><code>needsRebuild</code> 从哪来</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/projection.ts"><code>projection.ts</code></a> 是一个 <strong>session projection</strong>（第 13 章会展开这个机制），从日志折叠出已提交的段状态。它的 <code>apply</code>：</p>
+<pre><code class="language-ts">function apply(state: SectionAdmissions, event: SessionEvent): SectionAdmissions {
+  const eventType: string = event.type
+  if (eventType === 'compaction/summary') {
+    return state.needsRebuild ? state : { ...state, needsRebuild: true }     // ← 压缩 → 需要重建
+  }
+  if (event.type !== 'system/message') return state
+
+  const message = event.data.message
+  const source = message.source
+  // Earlier releases, format migrations, and importers write whole prompts or placeholders without sections.
+  if (source.sections === undefined) return { sections: [], complete: false, needsRebuild: true }  // ← 也算
+  if (!source.reset &amp;&amp; source.sections.length === 0) return state
+  ...
+  return {
+    sections: [...sections.values()],
+    complete: source.complete === true,
+    // Only the reset that ends a rebuild is written while one is pending.
+    needsRebuild: source.reset ? false : state.needsRebuild,
+  }
+}
+</code></pre>
+<p><strong>两个触发点</strong>：<code>compaction/summary</code> 事件，或一条<strong>没有 <code>source.sections</code> 的系统消息</strong>（老版本、格式迁移、导入器写的整段提示词）。</p>
+<p><strong>清除条件</strong>：<code>source.reset</code>——也就是"重置型"的系统消息。而重建写出来的消息正是带 <code>reset: true</code> 的（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/admission.ts#L172-L176"><code>admission.ts:172-176</code></a>）。</p>
+<h3 id="重建的写法与顺序">重建的写法与顺序</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L848-L861"><code>index.ts:848-861</code></a>：</p>
+<pre><code class="language-ts">const [head, ...additions] = session.surface.systemNodes
+const updates: SystemUpdate[] = []
+for (const { seq, isEmpty } of additions) {
+  if (isEmpty) continue
+  const message = createMessage({ role: 'system', content: [], source: { kind: 'system-prompt', sections: [] } })
+  updates.push({ message, intent: { surfaceOp: { op: 'replace', startSeq: seq, endSeq: seq }, sourceEventSeqs: [seq] } })
+}
+// A head reset completes recovery; write it last so interrupted cleanup stays pending.
+updates.push({ message: admission.message, intent: head === undefined
+  ? { surfaceOp: 'append' }
+  : { surfaceOp: { op: 'replace', startSeq: head.seq, endSeq: head.seq }, sourceEventSeqs: [head.seq] } })
+return updates
+</code></pre>
+<p><strong>顺序极其重要</strong>：</p>
+<ol>
+<li>先把所有<strong>非空的后继</strong>系统消息<strong>逐个替换成空消息</strong>（清掉增量）。</li>
+<li><strong>最后</strong>替换 head。</li>
+</ol>
+<p>注释说明了理由：<strong>"write it last so interrupted cleanup stays pending"</strong>。如果中途被打断，<code>needsRebuild</code> 仍然是 <code>true</code>（因为清尾还没做），下次会重来——<strong>不会留下一个"头是新的、尾巴还是旧的"的错乱状态</strong>。</p>
+<p>这也解释了 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L139"><code>README.md:139</code></a>：</p>
+<blockquote>
+<p>This requirement <strong>survives discarded assemblies and restart</strong> until the loop commits the rebuilt head; <strong>idle inspection retains the previous instructions until then</strong>.</p>
+</blockquote>
+<h3 id="systemupdatesretry-的语义"><code>systemUpdates(retry)</code> 的语义</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L835-L838"><code>index.ts:835-838</code></a>：</p>
+<pre><code class="language-ts">private systemUpdates(session: Session, sections: readonly RenderedSection[], retry: boolean): SystemUpdate[] {
+  const state = this.admission.stateOf(session)
+  // System changes that another writer logs between attempts wait for the next assembly.
+  if (retry &amp;&amp; !state.needsRebuild) return []
+  ...
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>调用</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首次尝试（<code>retry: false</code>）</td>
+<td>算差集，追加普通增量</td>
+</tr>
+<tr>
+<td><strong>重试</strong>（<code>retry: true</code>）</td>
+<td><strong>默认返回空</strong>——除非 <code>needsRebuild</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>重试不重复提交系统增量</strong>（第 6 章讲过："Retries reuse committed history without ... repeating ... user admission"），但<strong>如果期间发生了压缩，就必须重建</strong>。这正好对应第 6 章 <code>step()</code> 里那句 <code>assembly.systemUpdates(!firstAttempt)</code>。</p>
+<hr />
+<h2 id="87-变量插值找不到就失败">8.7 变量插值：找不到就失败</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L400-L438"><code>index.ts:401-438</code></a>。四种失败模式：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有 <code>{{</code> 但<strong>后面有 <code>}}</code></strong> 却构不成合法组</td>
+<td><code>malformed prompt variable reference</code></td>
+</tr>
+<tr>
+<td>有 <code>{{</code> 但<strong>后面没有 <code>}}</code></strong></td>
+<td>当作<strong>字面散文</strong>，原样保留</td>
+</tr>
+<tr>
+<td>名字不匹配 <code>VARIABLE_NAME</code>（含 <code>{{}}</code> 空名）</td>
+<td><code>malformed prompt variable reference</code></td>
+</tr>
+<tr>
+<td>名字合法但<strong>未注册</strong></td>
+<td><code>unknown prompt variable ...; registered variables: ...</code></td>
+</tr>
+<tr>
+<td>已注册但值为 <code>undefined</code></td>
+<td><code>prompt variable ... has no value for this assembly</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="两个设计要点">两个设计要点</h3>
+<p><strong>第一，未解析引用直接失败，不留空。</strong> 这意味着"忘了注册变量"会在<strong>第一次组装</strong>就炸，而不是让模型收到一段 <code>{{cwd}}</code> 字面量。</p>
+<p><strong>第二，用 <code>Object.hasOwn</code> 而不是 <code>in</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L426"><code>index.ts:426</code></a>）：</p>
+<pre><code class="language-ts">// Do not resolve unregistered names through Object.prototype.
+if (!Object.hasOwn(variables, name)) {
+</code></pre>
+<p>否则 <code>{{constructor}}</code>、<code>{{toString}}</code> 之类会从原型链上取到东西——<strong>一类典型的原型污染读取</strong>。</p>
+<h3 id="一个真实踩过的坑cwd">一个真实踩过的坑：<code>{{cwd}}</code></h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L99"><code>README.md:99</code></a> 专门警告了一条：</p>
+<blockquote>
+<p>Custom persona templates <strong>must not depend on a built-in <code>{{cwd}}</code> variable</strong>: the loop <strong>does not register it</strong>, so unresolved references <strong>fail prompt assembly before any model request</strong>. Remove the <code>Your working directory is {{cwd}}.</code> clause from home, profile, or invocation <code>personaSuffix</code> settings and preset <code>suffix</code> fields... The <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/working-directory/README.md">working-directory service</a> supplies the required current-directory context.</p>
+</blockquote>
+<p><strong>工作目录是通过"运行时上下文"提供的，不是变量。</strong> 而"未解析即失败"这条规则让这个误用<strong>立刻可见</strong>——这正是那条规则的价值。</p>
+<h3 id="interpolate-false"><code>interpolate: false</code></h3>
+<p>用于整段保留字面花括号的场景（生成的工具文档、含 <code>{{}}</code> 的目录名）。注意限制（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L210"><code>README.md:210</code></a>）：</p>
+<blockquote>
+<p><strong>No inline escape syntax in interpolated text</strong> — use <code>interpolate: false</code> when a <strong>whole section</strong> must preserve literal braces.</p>
+</blockquote>
+<p><strong>没有行内转义</strong>，只有整段开关。</p>
+<hr />
+<h2 id="88-作用域与两个事件">8.8 作用域与两个事件</h2>
+<h3 id="两个事件的分发模式不同">两个事件的分发模式不同</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L41-L47"><code>index.ts:41-47</code></a>：</p>
+<table>
+<thead>
+<tr>
+<th>事件</th>
+<th>模式</th>
+<th>过滤</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>system-prompt/assemble</code></td>
+<td><strong>waterfall</strong></td>
+<td><strong>scope-filtered</strong></td>
+</tr>
+<tr>
+<td><code>system-prompt/change</code></td>
+<td><strong>emit</strong></td>
+<td><strong>unfiltered</strong></td>
+</tr>
+</tbody>
+</table>
+<p><code>change</code> 不过滤的理由（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L145"><code>README.md:145</code></a>）：</p>
+<blockquote>
+<p>Registry-change notifications (<code>system-prompt/change</code>) are <strong>unfiltered because global changes affect every scope</strong>.</p>
+</blockquote>
+<p><strong>全局注册变了，每个 scope 的组装结果都可能变</strong>——所以通知必须广播。而 <code>assemble</code> 只关心当前 scope 的监听器。</p>
+<h3 id="遮蔽规则">遮蔽规则</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L145"><code>README.md:145</code></a>：</p>
+<blockquote>
+<p>Assembly resolves section names <strong>from global to nearest scope, taking the latest live registration within each layer before evaluating text callbacks</strong>. Scoped contexts and variables <strong>shadow</strong> enclosing values; tool providers <strong>combine</strong>.</p>
+</blockquote>
+<p>三种输入三种合并策略：</p>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th>合并方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sections</td>
+<td><strong>遮蔽</strong>（最近胜出）</td>
+</tr>
+<tr>
+<td>contexts</td>
+<td><strong>遮蔽</strong></td>
+</tr>
+<tr>
+<td>variables</td>
+<td><strong>遮蔽</strong></td>
+</tr>
+<tr>
+<td><strong>tool providers</strong></td>
+<td><strong>合并</strong>（全部叠加）</td>
+</tr>
+</tbody>
+</table>
+<p>工具是"合并"而不是"遮蔽"——因为工具是<strong>加法式</strong>的能力（多装一个插件就多几个工具），而提示词段是<strong>占位式</strong>的（同一个位置只能有一段）。</p>
+<hr />
+<h2 id="89-运行时上下文与-agentinject">8.9 运行时上下文与 <code>agent.inject()</code></h2>
+<h3 id="两条完全不同的路">两条完全不同的路</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>systemPrompt.section()</code></th>
+<th><code>agent.inject()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>落到哪</td>
+<td>系统消息</td>
+<td><strong>user-role 消息</strong></td>
+</tr>
+<tr>
+<td>谁组装</td>
+<td><code>ctx.systemPrompt</code></td>
+<td><strong>AgentLoop 的 <code>RuntimeContextProjection</code></strong></td>
+</tr>
+<tr>
+<td>何时生效</td>
+<td>下次组装</td>
+<td>下次<strong>步骤边界</strong>认领</td>
+</tr>
+<tr>
+<td>唤醒驱动器</td>
+<td>——</td>
+<td><strong>不会</strong></td>
+</tr>
+</tbody>
+</table>
+<p>第 6 章讲过 <code>inject</code> 的一条宽松语义（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L263-L270"><code>runtime-types.ts:263-270</code></a>）：</p>
+<blockquote>
+<p>It may <strong>miss a request whose pre-step already claimed its batch</strong>.</p>
+</blockquote>
+<p>所以"注入"是<strong>尽力而为</strong>的，不是保证送达。</p>
+<h3 id="runtimecontextprojection-的三个机制"><code>RuntimeContextProjection</code> 的三个机制</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts"><code>runtime-context.ts</code></a>（93 行）。</p>
+<p><strong>① 从日志恢复</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts#L46-L55"><code>runtime-context.ts:46-55</code></a>）：</p>
+<pre><code class="language-ts">const surface = new Set(session.surface.nodes)
+for (const event of eventsNewestFirst(session)) {
+  if (event.type !== 'user/message' || !isOwned(event.data)) continue
+  this.retained ??= null
+  if (surface.has(event.seq)) {
+    this.retained = { seq: event.seq, sections: sectionsOf(event.data) }
+    break
+  }
+}
+</code></pre>
+<p><strong>从最新往回扫，找最后一个还在 surface 上的 runtime-context 消息。</strong> 注意 <code>this.retained ??= null</code> —— 它记录了"曾经存在过"和"现在没有"的区别（<code>undefined</code> vs <code>null</code>）。</p>
+<p><strong>② 被替换时失效</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts#L57-L66"><code>runtime-context.ts:57-66</code></a>）：</p>
+<pre><code class="language-ts">ctx.on('session/event', (subject, event) =&gt; {
+  if (subject !== session) return
+  if (event.type === 'user/message' &amp;&amp; isOwned(event.data)) {
+    this.retained = { seq: event.seq, sections: sectionsOf(event.data) }
+  } else if (this.retained
+    &amp;&amp; isReplacementSurfaceEvent(event)
+    &amp;&amp; event.sourceEventSeqs?.includes(this.retained.seq) === true) {
+    this.retained = null
+  }
+})
+</code></pre>
+<p><strong>如果某个替换操作把当前快照遮蔽了，就标记为"无"</strong> —— 因为压缩可能把旧的运行时上下文摘要掉了。</p>
+<p><strong>③ 只在真的不同才产出</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts#L76-L92"><code>runtime-context.ts:76-92</code></a>）：</p>
+<pre><code class="language-ts">project(sections: readonly ContextSnapshotSection[]): UserMessage | undefined {
+  const previous = this.retained?.sections
+  if (this.retained === undefined &amp;&amp; sections.length === 0) return
+  if (previous !== undefined &amp;&amp; deepEqualJson(previous, sections)) return
+  const intro = this.retained === undefined
+    ? 'The following information describes your current session:'
+    : 'The following information describes your current session. It replaces earlier versions of this context, including any retained in conversation summaries.'
+  const body = sections.map(section =&gt; section.text).join('\n\n')
+    .replace(/&lt;\/system-reminder\s*&gt;/gi, tag =&gt; `&lt;\\${tag.slice(1)}`)
+  const snapshot = sections.length === 0
+    ? CLEARED
+    : `&lt;system-reminder&gt;\n${intro}\n\n${body}\n&lt;/system-reminder&gt;`
+  return createUserMessage({
+    content: [{ type: 'text', text: snapshot }],
+    source: { kind: SOURCE, form: 'snapshot', sections },
+  })
+}
+</code></pre>
+<p>四个细节：</p>
+<ol>
+<li><strong><code>deepEqualJson(previous, sections)</code> 做深比较</strong>——所以比较的是"有序名字 + 文本"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L128"><code>agent-loop/README.md:128</code></a>：<strong>"independently of reminder wording"</strong>）。措辞变了但内容没变，<strong>不发新快照</strong>。</li>
+<li><strong>首次和后续的措辞不同</strong>：首次说"这是你当前会话的信息"，后续多一句 <strong>"It replaces earlier versions of this context, including any retained in conversation summaries."</strong>——因为后续快照要覆盖可能已被压缩进摘要的旧值。</li>
+<li><strong><code>sections.length === 0</code> 时发一条 <code>CLEARED</code></strong>——显式撤销，而不是沉默。</li>
+<li><strong><code>&lt;/system-reminder&gt;</code> 被转义</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts#L84"><code>runtime-context.ts:84</code></a>）：</li>
+</ol>
+<p><code>ts
+   .replace(/&lt;\/system-reminder\s*&gt;/gi, tag =&gt; `&lt;\\${tag.slice(1)}`)</code></p>
+<p>对应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L128"><code>agent-loop/README.md:128</code></a> 的一句重要澄清：</p>
+<blockquote>
+<p>Closing <code>system-reminder</code> tags ... are escaped in message text while recorded sections retain their original text; <strong>this framing is a formatting convention, not a security boundary</strong>.</p>
+</blockquote>
+<p><strong>重要：这是格式约定，不是安全边界。</strong> 不要指望用标签转义来防提示注入。</p>
+<ol start="5">
+<li><strong><code>source.form === 'snapshot'</code></strong> —— 这正是第 4 章那个 <code>ContextFormed</code> 判别联合的落地：选了 <code>snapshot</code> 就必须带 <code>sections</code>。</li>
+</ol>
+<hr />
+<h2 id="810-扩展点与定制指引">8.10 扩展点与定制指引</h2>
+<table>
+<thead>
+<tr>
+<th>你想做的事</th>
+<th>用哪个</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加一段系统提示词</td>
+<td><code>ctx.systemPrompt.section()</code></td>
+<td><strong>order 用 <code>getSectionOrder(name)</code></strong>，不要写裸数字</td>
+</tr>
+<tr>
+<td>只对某个 agent 生效</td>
+<td>在 <code>agent.ctx</code> 上注册</td>
+<td>最近的 scope 胜出</td>
+</tr>
+<tr>
+<td>完全接管系统提示词</td>
+<td><code>complete: true</code></td>
+<td>只能有一个；waterfall 改不了它</td>
+</tr>
+<tr>
+<td>段落变更时通知模型</td>
+<td><code>replacement</code></td>
+<td>内容没变（只改 order）时不会发</td>
+</tr>
+<tr>
+<td>插件卸载时收尾</td>
+<td><code>retirement</code></td>
+<td>只在"该 Session 提交过且全部注册消失"时发</td>
+</tr>
+<tr>
+<td>加一个提示词变量</td>
+<td><code>ctx.systemPrompt.variable(name, fn)</code></td>
+<td>返回 <code>undefined</code> 会让组装<strong>失败</strong></td>
+</tr>
+<tr>
+<td>让某段保留字面花括号</td>
+<td><code>interpolate: false</code></td>
+<td>只能整段，没有行内转义</td>
+</tr>
+<tr>
+<td>注入每次变化的会话信息</td>
+<td><code>ctx.systemPrompt.context()</code></td>
+<td>进 user-role 快照，保住系统提示词缓存</td>
+</tr>
+<tr>
+<td>暂时隐藏可选运行时上下文</td>
+<td><code>ctx.systemPrompt.suppressRuntimeContext()</code></td>
+<td><code>required: true</code> 的不受影响</td>
+</tr>
+<tr>
+<td>提供工具 schema</td>
+<td>通常不用手动做</td>
+<td><code>ToolRuntime</code> 自动注册</td>
+</tr>
+<tr>
+<td>给某个 agent 注入一次性上下文</td>
+<td><code>agent.inject(message)</code></td>
+<td>尽力而为，可能错过已认领的步骤</td>
+</tr>
+</tbody>
+</table>
+<h3 id="三条已知限制">三条已知限制</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L208-L211"><code>README.md:208-211</code></a>：</p>
+<ul>
+<li><strong>部署文案只能来自配置/组合</strong>：这个插件注册部署人设默认值，组合插件通过 <code>section()</code> 覆盖段名。<strong>没有终端用户编辑提示词的 API。</strong></li>
+<li><strong>来源的生命周期是进程本地的</strong>：重启会丢掉"已销毁但还没提交退役通告"的来源，所以重启后恢复的历史里<strong>可能残留</strong>某来源的旧指令。</li>
+<li><strong><code>toolOrder</code> 配错在第一次组装（首轮）才暴露，不是启动时</strong>——只有形状违规在配置加载时抛。</li>
+</ul>
+<hr />
+<h2 id="811-本章自检">8.11 本章自检</h2>
+<ol>
+<li>section 和 context 分别落到请求的哪个位置？为什么这个区分对缓存重要？</li>
+<li><code>SECTION_ORDERS</code> 为什么要集中分配？插件该怎么拿 order？</li>
+<li><code>complete: true</code> 有哪四条语义？waterfall 能改它吗？</li>
+<li><code>replacement</code> 和 <code>retirement</code> 分别何时发？退役通告由谁提供文本？</li>
+<li><code>assemble()</code> 第一步为什么要"先捕获再让出"？</li>
+<li>为什么系统提示词里要包含工具 schema，而不是单独传？</li>
+<li><code>systemUpdates()</code> 为什么是函数而不是数组？</li>
+<li>"新段和只改 order 的段不发替换通告"——为什么不发？</li>
+<li>第一次组装即使没有任何段也要写一条空系统消息，为什么？</li>
+<li><code>needsRebuild</code> 由哪两个来源设置？由什么清除？</li>
+<li>重建时为什么必须先清空后继、最后替换 head？顺序反了会怎样？</li>
+<li><code>systemUpdates(true)</code>（重试）什么时候仍然会返回内容？</li>
+<li><code>{{cwd}}</code> 为什么会导致组装失败？这个"失败"是好事还是坏事？</li>
+<li>为什么变量查找用 <code>Object.hasOwn</code> 而不是 <code>in</code>？</li>
+<li><code>RuntimeContextProjection</code> 怎么判断"内容真的变了"？为什么措辞变化不算？</li>
+<li><code>&lt;/system-reminder&gt;</code> 转义是安全措施吗？</li>
+<li>tool providers 是"合并"而 sections 是"遮蔽"——为什么策略不同？</li>
+</ol>
+<hr />
+<h2 id="下一章">下一章</h2>
+<p>第 9 章进入<strong>能力 seam 与执行世界</strong>：<code>fs</code> / <code>shell</code> / <code>subprocess</code> / <code>sandbox</code> / <code>approval</code>。你会看到 DSH 最重要的一条替换性主张——"把文件系统与进程提供方指向远程沙箱，Bash、PTY 和 LSP 就一起搬过去了，不需要提供方专用 fork"——是怎么靠 seam 做到的，以及 <code>resolve(request) → spec</code>、<code>ConfinedArgv</code>、fail-closed 沙箱策略的具体实现。</p>
+</article>
+<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#81-两类贡献sections-与-contexts">8.1 两类贡献：sections 与 contexts</a></li><li><a href="#82-集中分配的-order-表">8.2 集中分配的 order 表</a></li><li><a href="#83-promptsection-全字段">8.3 PromptSection 全字段</a></li><li><a href="#84-assemble-的完整流程">8.4 assemble() 的完整流程</a></li><li><a href="#85-systemupdates增量还是重建">8.5 systemUpdates()：增量还是重建</a></li><li><a href="#86-压缩后的重建">8.6 压缩后的重建</a></li><li><a href="#87-变量插值找不到就失败">8.7 变量插值：找不到就失败</a></li><li><a href="#88-作用域与两个事件">8.8 作用域与两个事件</a></li><li><a href="#89-运行时上下文与-agentinject">8.9 运行时上下文与 agent.inject()</a></li><li><a href="#810-扩展点与定制指引">8.10 扩展点与定制指引</a></li><li><a href="#811-本章自检">8.11 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
+<div class="nav nav-next"><a href="09-execution-world.html"><span>下一章 →</span>第 9 章 执行世界与沙箱：fs / shell / subpro…</a></div>
+</main>
+<footer>
+  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
+     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
+     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
+</footer>
+</body>
+</html>

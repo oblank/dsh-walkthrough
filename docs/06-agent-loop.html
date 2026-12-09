@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
+<meta name="theme-color" content="#0969da">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="index.html">目录</a>
+  <span class="crumb">第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期</span>
+</header>
+<main>
+<div class="nav nav-prev"><a href="05-session.html"><span>← 上一章</span>第 5 章 Session：仅追加事件日志与模型历史投影</a></div>
+<article>
+<h1 id="第-6-章-agent-与-agentloop轮次与步骤生命周期">第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期</h1>
+<blockquote>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src"><code>packages/core/agent/src/</code></a>（1889 行，接口 + 注册表 + 事件）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src"><code>packages/core/agent-loop/src/</code></a>（2146 行，唯一的默认驱动器）
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md"><code>packages/core/agent/README.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md"><code>packages/core/agent-loop/README.md</code></a> · 时序图 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/agent-lifecycle.zh.md"><code>docs/agent-lifecycle.zh.md</code></a></p>
+</blockquote>
+<h2 id="本章目标">本章目标</h2>
+<p>第 5 章讲了日志，第 4 章讲了模型调用。本章讲<strong>把它们串起来的那台机器</strong>。读完你能回答：</p>
+<ol>
+<li>为什么 <code>Agent</code> 接口在 <code>dsh-agent</code>，而唯一的实现在 <code>dsh-agent-loop</code>？这样拆换来了什么？</li>
+<li><code>session/event</code>（持久）和 <code>agent/*</code>（实时）的分工边界在哪？</li>
+<li><code>agent/*</code> 一共几个事件？各自是什么分发模式？为什么这么选？</li>
+<li>一个 <code>followup()</code> 从进队列到 <code>turn/end</code>，中间<strong>精确</strong>经过哪些步骤？</li>
+<li>「取消在某个阶段什么都不提交」具体指哪两个 <code>await</code> 之间？</li>
+<li>步骤里的 <code>while (true)</code> 是什么？重试为什么<strong>不重复</strong> assembly 和用户准入？</li>
+<li><code>max-tokens</code> 为什么会「粘住」整个轮次的结果？</li>
+<li>工具调用结束后，什么决定这一轮是"继续"还是"结束"？</li>
+</ol>
+<hr />
+<h2 id="61-两个包的分工接口与实现分离">6.1 两个包的分工：接口与实现分离</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L98"><code>packages/core/agent/README.md:98</code></a>：</p>
+<blockquote>
+<p>The package is built on one separation: <strong>the public <code>Agent</code> surface and registry live here, while construction and driving live in the loop package behind a registered factory.</strong> Consumers therefore depend on <code>dsh-agent</code> and <strong>never</strong> on <code>dsh-agent-loop</code>, keeping the driver swappable.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>包</th>
+<th>内容</th>
+<th>依赖它的人</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent"><code>dsh-agent</code></a></td>
+<td><code>Agent</code> 接口、<code>Inbox</code> 接口、<code>Model</code> 接口、<code>AgentRegistry</code>、<strong>全部 <code>agent/*</code> 事件声明</strong></td>
+<td>所有插件</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop"><code>dsh-agent-loop</code></a></td>
+<td><code>ReactLoopAgent</code>（唯一默认实现），注册为 <code>ctx.agents</code> 上的 <code>AgentFactory</code></td>
+<td>只有 profile 组装层</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L89"><code>agent-loop/README.md:89</code></a> 补充了一句关键设计约束：</p>
+<blockquote>
+<p><strong>package internals are never part of the public surface.</strong> 每个可观察的效果都通过 session 事件和 <code>agent/*</code> 事件分类法发生。</p>
+</blockquote>
+<p><strong>这就是"可替换的 loop"的真实含义</strong>：你写一个自己的 driver，实现 <code>Agent</code> 接口、注册成 factory，<code>dsh-agent-loop</code> 完全可以不装。UI、工具、hook 全都只依赖 <code>dsh-agent</code>，不需要改一行。</p>
+<h3 id="agent-接口全貌"><code>Agent</code> 接口全貌</h3>
+<p>接口被拆成两处拼合：</p>
+<ul>
+<li><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/types.ts#L16-L19"><code>types.ts:16-19</code></a> 只有 <code>id</code></li>
+<li><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L190-L273"><code>runtime-types.ts:190-273</code></a> 通过 declaration merging 补上运行时能力</li>
+</ul>
+<p>合并后是：</p>
+<table>
+<thead>
+<tr>
+<th>成员</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>会话身份（<code>SessionId</code>）</td>
+</tr>
+<tr>
+<td><code>session</code></td>
+<td>它驱动的会话；<strong>日志是持久真源</strong></td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td>路由兜底与输出控制（<code>provider</code>/<code>model</code>/<code>reasoningEffort</code>/<code>maxTokens</code>）</td>
+</tr>
+<tr>
+<td><code>model: Model</code></td>
+<td>未来步骤的模型选择（<code>current()</code> / <code>select()</code>）</td>
+</tr>
+<tr>
+<td><code>inbox: Inbox</code></td>
+<td>待处理工作（两条队列 + splice 操作）</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>'idle' \| 'running'</code></td>
+</tr>
+<tr>
+<td><code>ctx</code></td>
+<td><strong>agent 作用域上下文</strong></td>
+</tr>
+<tr>
+<td><code>cancel(cause, options?)</code></td>
+<td>中止当前活动</td>
+</tr>
+<tr>
+<td><code>whenIdle()</code></td>
+<td>等到整体静默</td>
+</tr>
+<tr>
+<td><code>runMaintenance(task)</code></td>
+<td>从真正空闲态跑一个非轮次维护任务</td>
+</tr>
+<tr>
+<td><code>send(message, target, wakeup)</code></td>
+<td>按目标把消息送进收件箱边界</td>
+</tr>
+<tr>
+<td><code>followup(message)</code></td>
+<td>排一个<strong>独立轮次</strong>并唤醒</td>
+</tr>
+<tr>
+<td><code>steer(message)</code></td>
+<td>就近步骤的中途引导</td>
+</tr>
+<tr>
+<td><code>inject(message)</code></td>
+<td>队列模型可见上下文，<strong>不唤醒</strong></td>
+</tr>
+</tbody>
+</table>
+<p>四个投递方法的差别非常值得记住：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>目标队列</th>
+<th>唤醒？</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>followup</code></td>
+<td><code>next-turn</code></td>
+<td>✅</td>
+<td><strong>独占一个轮次</strong></td>
+</tr>
+<tr>
+<td><code>steer</code></td>
+<td><code>next-step</code></td>
+<td>✅</td>
+<td>就近的步骤边界消费</td>
+</tr>
+<tr>
+<td><code>inject</code></td>
+<td><code>next-step</code></td>
+<td>❌</td>
+<td>空闲时不唤醒，等下次唤醒才处理</td>
+</tr>
+<tr>
+<td><code>send</code></td>
+<td>自定</td>
+<td>自定</td>
+<td>底层通用形式</td>
+</tr>
+</tbody>
+</table>
+<p><code>inject</code> 的 JSDoc 特别提醒（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L263-L270"><code>runtime-types.ts:263-270</code></a>）：</p>
+<blockquote>
+<p>It <strong>may miss a request whose pre-step already claimed its batch</strong>. Cancellation or disposal may discard pending context.</p>
+</blockquote>
+<p><strong>注入不是保证送达的</strong>——如果某个步骤的 pre-step 已经领取了批次，这次注入就赶不上了。这是一个有意接受的宽松语义。</p>
+<hr />
+<h2 id="62-持久-vs-实时两套事件的边界">6.2 持久 vs 实时：两套事件的边界</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/agent-lifecycle.zh.md#L8"><code>docs/agent-lifecycle.zh.md:8</code></a>：</p>
+<blockquote>
+<p>持久的回放事实保存在 <code>session/event</code> 中，实时控制与状态则保存在 <code>agent/*</code> 中。</p>
+</blockquote>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/agent-lifecycle.zh.md#L92"><code>agent-lifecycle.zh.md:92</code></a> 把消费者规则说死了：</p>
+<blockquote>
+<p>需要<strong>可回放 transcript</strong> 数据的 SDK 用户应当消费 <code>session/event</code>；<strong><code>agent/*</code> 是用于队列与状态、提示词拦截、请求构造、steering、继续执行和错误处理的实时协调接口</strong>。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>session/event</code></th>
+<th><code>agent/*</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>持久？</td>
+<td>✅ 写进日志</td>
+<td>❌ 进程本地</td>
+</tr>
+<tr>
+<td>可回放？</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>用途</td>
+<td>transcript、重放、持久化</td>
+<td>拦截、观察、控制</td>
+</tr>
+<tr>
+<td>断线重连后</td>
+<td>从日志重建</td>
+<td>已丢失，需要重新协商</td>
+</tr>
+</tbody>
+</table>
+<p><strong>规则很简单</strong>：想"事后还能查到"用 <code>session/event</code>；想"当场插一手"用 <code>agent/*</code>。</p>
+<hr />
+<h2 id="63-agent-的-12-个事件">6.3 <code>agent/*</code> 的 12 个事件</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L275-L431"><code>runtime-types.ts:275-431</code></a>。按分发模式分组：</p>
+<h3 id="serial按序-await有返回值"><code>serial</code>（按序 await，有返回值）</h3>
+<table>
+<thead>
+<tr>
+<th>事件</th>
+<th>何时</th>
+<th>关键契约</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent/created</code></td>
+<td>agent 进入注册表后</td>
+<td><strong>listeners 按序 await；throw 会让创建失败并跳过后续监听器</strong>；AgentLoop 在此期间<strong>扣住排队输入</strong></td>
+</tr>
+<tr>
+<td><code>agent/turn-stopping</code></td>
+<td>轮次即将关闭</td>
+<td>见下</td>
+</tr>
+</tbody>
+</table>
+<p><code>agent/created</code> 的 JSDoc 有一条很实用的警告（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L283-L284"><code>runtime-types.ts:283-284</code></a>）：</p>
+<blockquote>
+<p>listeners must <strong>not</strong> await <code>agent.whenIdle()</code> or their own owner's disposal.</p>
+</blockquote>
+<p>——在创建回调里等自己静默，会死锁。</p>
+<p><code>agent/turn-stopping</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L401-L418"><code>runtime-types.ts:401-418</code></a>）的设计很值得看：</p>
+<blockquote>
+<p>The turn is about to close: the model owes no response (no live tool calls, no fresh steering). Awaited before the boundary commits — a listener that objects <strong>steers (<code>agent.steer(...)</code>) and the machine re-reads its inbox</strong>: fresh steering runs another step, none closes the turn. <strong>Data decides, so listener order cannot change the outcome.</strong></p>
+</blockquote>
+<p><strong>"Data decides, so listener order cannot change the outcome"</strong> —— 这句话是这段设计的全部理由。监听器不是通过返回值否决，而是通过<strong>往收件箱里放数据</strong>表达异议；机器重新读收件箱，结果由数据决定。</p>
+<p>注意它是 <code>serial</code> 而<strong>不是 waterfall</strong>：没有 <code>next()</code>，没有短路。多个监听器都会被 await。</p>
+<h3 id="waterfall环绕中间件必须-next"><code>waterfall</code>（环绕中间件，必须 <code>next()</code>）</h3>
+<table>
+<thead>
+<tr>
+<th>事件</th>
+<th>何时</th>
+<th>能做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent/pre-step</code></td>
+<td>步骤被提议后</td>
+<td><strong>reject 或替换进入步骤的消息</strong>；<code>next()</code> 保留当前消息</td>
+</tr>
+<tr>
+<td><code>agent/request</code></td>
+<td><code>step/start</code> 之后</td>
+<td>替换冻结的调用配置（<strong>已废弃</strong>）</td>
+</tr>
+<tr>
+<td><code>agent/request-error</code></td>
+<td>模型请求失败后</td>
+<td>返回 <code>{ kind: 'retry' }</code>（<strong>不调 <code>next()</code></strong>）或委托</td>
+</tr>
+</tbody>
+</table>
+<p><code>agent/pre-step</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L339-L351"><code>runtime-types.ts:339-351</code></a>）的返回值就是第 5 章那个判别联合：</p>
+<pre><code class="language-ts">export type PreStepDecision =
+  | { kind: 'reject' }
+  | { kind: 'enter'; messages: UserMessage[]; startsRequestSeries?: true }
+</code></pre>
+<p><code>agent/request</code> 已经<strong>废弃</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L363-L366"><code>runtime-types.ts:363-366</code></a>）：</p>
+<blockquote>
+<p>@deprecated Retained for existing listeners; <strong>do not add new listeners.</strong> Use <code>agent.model.select()</code> before step preparation for model and reasoning choices, and <code>AgentOptions.maxTokens</code> for the output cap.</p>
+</blockquote>
+<p>它有一条硬约束：<strong>替换 config 时不能改 provider / model / reasoning effort</strong>——那三样在步骤准备时就已经捕获并记入日志了。</p>
+<p><code>agent/request-error</code> 是<strong>重试的唯一官方入口</strong>——第 4 章说过 <code>dsh-llm</code> 自己从不重试。</p>
+<h3 id="emit同步观察不-await"><code>emit</code>（同步观察，不 await）</h3>
+<p><code>agent/disposed</code>、<code>agent/status</code>、<code>agent/inbox/inserted</code>、<code>agent/inbox/claimed</code>、<code>agent/inbox/discarded</code>、<code>agent/assistant-stream</code>、<code>agent/error</code>。</p>
+<p>其中两个值得单独说：</p>
+<p><strong><code>agent/assistant-stream</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L391-L400"><code>runtime-types.ts:391-400</code></a>）：</p>
+<blockquote>
+<p>Chunk frames are <strong>transient</strong>; the loop appends one final v2 <code>assistant/message</code> or <code>assistant/attempt</code> with the same stream <strong>before</strong> a committed end frame.</p>
+</blockquote>
+<p>即：<strong>实时 chunk 是瞬态数据，唯一持久的结算在日志里。</strong> 帧有三种（<code>start</code> / <code>chunk</code> / <code>end</code>），<code>end</code> 的 <code>outcome</code> 有两种（<code>committed</code> 带事件类型和 seq，或 <code>abandoned</code>）。</p>
+<p><strong><code>agent/inbox/claimed</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L319-L329"><code>runtime-types.ts:319-329</code></a>）：</p>
+<blockquote>
+<p>If the proposed step is rejected, the claimed message ends here: it is <strong>neither discarded nor re-emitted</strong> as a <code>user/message</code>, and the turn closes without a step.</p>
+</blockquote>
+<p><strong>被拒绝的步骤，消息就停在那里</strong>——不进历史，也不回到队列。这是"拒绝"的完整语义。</p>
+<h3 id="全部事件都标注了-scope-filtered-dispatch">全部事件都标注了 Scope-filtered dispatch</h3>
+<p>12 个事件每一个都有这一行：</p>
+<blockquote>
+<p>Scope-filtered dispatch (<code>@deepseek-ai/dsh-scope</code>): agent-scoped listeners receive only that agent.</p>
+</blockquote>
+<p>这就是第 2 章 Cordis filter 机制的直接应用：<strong>agent 作用域的监听器只收到"自己这个 agent"的事件</strong>。而 <code>this: Scoped&lt;Agent&gt;</code> 的类型签名让这件事在编译期就可见。</p>
+<hr />
+<h2 id="64-驱动状态机">6.4 驱动状态机</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L52-L60"><code>agent.ts:52-60</code></a>：</p>
+<pre><code class="language-ts">type Phase =
+  | { kind: 'idle'; lastTurn: number }
+  | { kind: 'maintenance'; abort: AbortController; lastTurn: number; wakeRequested: boolean }
+  | { kind: 'running'; abort: AbortController; turn: number; step: number; wakeRequested: boolean }
+</code></pre>
+<p>三个相位。<strong><code>status</code> 只有两个公开值</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L154-L156"><code>agent.ts:154-156</code></a>）：</p>
+<pre><code class="language-ts">get status(): AgentStatus {
+  return this.phase.kind === 'idle' || this.phase.kind === 'maintenance' ? 'idle' : 'running'
+}
+</code></pre>
+<p><strong><code>maintenance</code> 对外仍然显示 <code>idle</code></strong> —— 因为维护任务不是轮次工作，UI 不应该显示"忙碌"。</p>
+<p>主循环极短（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L271-L284"><code>agent.ts:271-284</code></a>）：</p>
+<pre><code class="language-ts">private async kick(): Promise&lt;void&gt; {
+  try {
+    while (await this.turn()) {}
+  } catch (_error) {
+    // Reported failures and cancellation are contained at the driver boundary.
+  } finally {
+    if (this.phase.kind === 'running') {
+      const { turn, wakeRequested } = this.phase
+      this.setPhase({ kind: 'idle', lastTurn: turn })
+      if (wakeRequested &amp;&amp; this.inbox.hasPending) this.wakeDriver()
+    }
+  }
+}
+</code></pre>
+<p><code>turn()</code> 返回 <code>true</code> 表示"还有待处理输入，再跑一轮"。所有失败和取消都在这个边界被容纳——<strong>一个失败的人轮次不应该杀死驱动器</strong>。</p>
+<hr />
+<h2 id="65-turn一个轮次的完整生命周期">6.5 <code>turn()</code>：一个轮次的完整生命周期</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L315-L421"><code>agent.ts:315-421</code></a>。逐步拆：</p>
+<h3 id="①-开轮次">① 开轮次</h3>
+<pre><code class="language-ts">const turn = phase.turn + 1
+try {
+  this.session.append('turn/start', { turn })
+} catch (error: unknown) {
+  this.throwError(error)
+}
+phase.turn = turn
+let turnEnds: TurnEndReason | null = null
+let target: InboxTarget = 'next-turn'
+</code></pre>
+<p>注意 <code>target</code> 初值是 <code>'next-turn'</code>，<strong>循环里随后变成 <code>'next-step'</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L383"><code>agent.ts:383</code></a>）。这对应第 5 章说的：</p>
+<ul>
+<li>轮次开始时：领取<strong>待处理的下一步输入 + 一条排队提示</strong></li>
+<li>轮次中间的步骤：<strong>只领取下一步输入</strong></li>
+</ul>
+<h3 id="②-提议一个步骤">② 提议一个步骤</h3>
+<pre><code class="language-ts">while (true) {
+  signal.throwIfAborted()
+  const step = phase.step + 1
+  const decision = await this.preStep(target, { turn, step })
+  if (decision.kind === 'reject') {
+    turnEnds = { kind: 'blocked' }
+    return false
+  }
+  if (turnEnds &amp;&amp; decision.messages.length === 0) break
+  if (phase.step === 0 &amp;&amp; decision.messages.length === 0) {
+    turnEnds = { kind: 'completed' }
+    return false
+  }
+  ...
+</code></pre>
+<p>三种"不花模型调用"的退出路径：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent/pre-step</code> 返回 reject</td>
+<td><code>blocked</code>，轮次无步骤</td>
+</tr>
+<tr>
+<td>首条消息被移除 / enter 被改写成空</td>
+<td><code>completed</code>，轮次无步骤</td>
+</tr>
+<tr>
+<td>已经有结论且收件箱空</td>
+<td>直接 break</td>
+</tr>
+</tbody>
+</table>
+<p>第二和第三种的区别在于：<strong>首轮为空时"打开了轮次边界但不花模型调用"</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L341-L342"><code>agent.ts:341-342</code></a> 的注释）。</p>
+<h3 id="③-开步骤-工具结果恢复监听">③ 开步骤 + 工具结果恢复监听</h3>
+<pre><code class="language-ts">this.session.append('step/start', { turn, step })
+phase.step = step
+const toolRecovery = new ToolCallRecovery()
+const stopRecovery = this.ctx.on('session/event', (session, event) =&gt; {
+  if (session === this.session) toolRecovery.observe(event)
+})
+</code></pre>
+<p><strong>每开一个步骤就挂一个 <code>session/event</code> 监听器</strong>，喂给 <code>ToolCallRecovery</code>。这是第 5 章 <code>ToolCallRecovery</code> 的运行时用法——它只保留"未回答的工具请求"，不保留事件历史。</p>
+<h3 id="④-执行步骤">④ 执行步骤</h3>
+<pre><code class="language-ts">try {
+  const stepEnd = await this.step(decision)
+  if (turnEnds === null || turnEnds.kind !== 'max-tokens') turnEnds = stepEnd
+} catch (error: unknown) {
+  try {
+    for (const event of toolRecovery.results()) {
+      this.session.append('tool/result', event.data, { surfaceOp: 'append', ... })
+    }
+  } catch (recoveryError: unknown) {
+    throw new AggregateError([error, recoveryError], 'Step failed and its pending tool results could not be recorded', { cause: error })
+  }
+  throw error
+} finally {
+  stopRecovery()
+  this.session.append('step/end', { turn, step })
+}
+</code></pre>
+<p>两个关键点：</p>
+<p><strong><code>max-tokens</code> 是粘性的</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L355-L356"><code>agent.ts:355-356</code></a>）：</p>
+<pre><code class="language-ts">// max-tokens is sticky: once any step hits the ceiling, later steps
+// that complete normally must not downgrade the turn outcome.
+</code></pre>
+<p><strong>为什么</strong>：如果第 3 步因为输出上限被截断，第 4 步正常完成，轮次结果<strong>不应该</strong>变成 <code>completed</code>——因为那次截断造成的损失还在。这是一个"降级不允许覆盖升级"的设计。</p>
+<p><strong>失败步骤必须补齐未回答的工具结果</strong>：<code>toolRecovery.results()</code> 会为未回答的工具调用生成错误结果（<code>TOOL_OUTCOME_UNKNOWN</code> / <code>TOOL_NOT_STARTED</code>，见第 5 章），然后才允许失败传播。理由（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L144"><code>agent-loop/README.md:144</code></a>）：</p>
+<blockquote>
+<p>These results let <strong>later requests use paired tool history</strong> without automatically retrying uncertain operations.</p>
+</blockquote>
+<p><strong>每个 <code>tool/call</code> 都必须有配对的 <code>tool/result</code></strong>，否则下一次请求的历史是畸形的——哪怕这一轮已经失败了。</p>
+<h3 id="⑤-轮次停止检查">⑤ 轮次停止检查</h3>
+<pre><code class="language-ts">if (turnEnds &amp;&amp; this.inbox.nextStep.length === 0) {
+  await this.dispatch.serial('agent/turn-stopping', { turn, signal })
+  signal.throwIfAborted()
+}
+if (turnEnds &amp;&amp; this.inbox.nextStep.length === 0) break
+target = 'next-step'
+</code></pre>
+<p><strong><code>agent/turn-stopping</code> 只在前一步骤已有结论、且 next-step 收件箱为空时才跑</strong>；跑完后<strong>重新检查一次收件箱</strong>——因为它可能刚刚塞了新数据（这正是它表达异议的方式）。</p>
+<h3 id="⑥-失败与取消">⑥ 失败与取消</h3>
+<pre><code class="language-ts">} catch (error: unknown) {
+  const cause = abortedCancelCause(signal)
+  turnEnds = cause === undefined
+    ? {
+      kind: 'error',
+      error: error instanceof LlmError
+        ? error.failure
+        : { message: errorChain(error), code: 'UNKNOWN' },
+    }
+    : { kind: 'aborted', reason: cause }
+  try {
+    this.inbox.returnClaims()
+  } catch (returnError: unknown) {
+    this.throwError(returnError)
+  }
+  if (cause !== undefined) throw error
+  this.throwError(error)
+} finally {
+  try {
+    this.session.append('turn/end', { turn, reason: turnEnds! })
+  } catch (error: unknown) {
+    this.throwError(error)
+  }
+}
+</code></pre>
+<p>三个要点：</p>
+<ol>
+<li><strong><code>abortedCancelCause</code> 只复制 <code>turn/end</code> 要记的字段</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L85-L108"><code>agent.ts:85-108</code></a>）。注释解释了原因：</li>
+</ol>
+<blockquote>
+<p>The live reason stays the caller's object, and <strong>Node's fetch assigns a <code>stack</code> onto it</strong> that <code>Session.append</code> would either log or reject as data JSON cannot hold.</p>
+</blockquote>
+<p>——<code>AbortSignal.reason</code> 会被 Node 的 fetch <strong>挂上一个 <code>stack</code> 属性</strong>（一个 Error 对象），而这是不可序列化的。所以记日志时必须<strong>拷贝成干净的纯数据</strong>。<strong>这是一个非常隐蔽的坑</strong>。</p>
+<ol start="2">
+<li>
+<p><strong>失败也要结构化</strong>：<code>LlmError</code> 保留它的 facts，其它任何错误被 <code>errorChain()</code> 拍平成文本并归到 <code>UNKNOWN</code> 码。</p>
+</li>
+<li>
+<p><strong>失败时先把认领的消息还回队列</strong>（<code>returnClaims()</code>），再记 <code>turn/end</code>。对应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L140"><code>agent-loop/README.md:140</code></a>：</p>
+</li>
+</ol>
+<blockquote>
+<p>If a turn ends before <code>step/start</code> because of a failure or a Stop that keeps the queue, the inbox <strong>returns the entire claimed batch to the head of next-turn in claim order before the loop records <code>turn/end</code></strong>; the inbox decides from its own <code>clear()</code> and <code>claim()</code> calls, and the loop keeps no return state.</p>
+</blockquote>
+<p><strong>"the loop keeps no return state"</strong> —— 这个决策由收件箱自己根据 <code>clear()</code> / <code>claim()</code> 的历史做出，loop 不维护额外状态。这是"单一真源"的一个漂亮应用。</p>
+<h3 id="⑦-下一轮">⑦ 下一轮</h3>
+<pre><code class="language-ts">if (!this.inbox.hasPending) return false
+phase.abort = new AbortController()     // ← 新的取消信号
+phase.wakeRequested = false
+phase.step = 0
+return true
+</code></pre>
+<p><strong>每个轮次换一个新的 <code>AbortController</code></strong>。注释点出原因：</p>
+<blockquote>
+<p>A fresh controller makes a latch set on the old one stale: the live driver claims the queue itself.</p>
+</blockquote>
+<hr />
+<h2 id="66-step重试循环与取消什么都不提交">6.6 <code>step()</code>：重试循环与"取消什么都不提交"</h2>
+<p>这是全章最需要精确理解的一段。<code>step()</code> 是一个 <code>while (true)</code>——<strong>它就是步骤内的重试循环</strong>。</p>
+<h3 id="关键时序">关键时序</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L431-L461"><code>agent.ts:431-461</code></a>：</p>
+<pre><code class="language-ts">while (true) {
+  const { config, preparedCall } = await this.prepareRequest(turn, step, decision.selection, signal)
+  const currentContext = this.loopCtx.systemPrompt.refreshContext(assembly, {...})
+  const sections = renderContextSections(currentContext)
+  const context = this.runtimeContext.project(sections)
+  signal.throwIfAborted()
+  const startsRequestSeries = firstAttempt &amp;&amp; decision.startsRequestSeries === true
+  let contextAdmitted = false
+  // A retry writes only the rebuild that an intervening compaction requires.
+  for (const { message, intent } of assembly.systemUpdates(!firstAttempt)) {
+    this.session.append('system/message', { turn, step, message }, intent)
+  }
+  if (firstAttempt) {
+    for (const message of decision.messages) { ... this.session.append('user/message', message, { surfaceOp: 'append' }) }
+  }
+  ...
+  const request = this.buildRequest(config, preparedCall, assembly.tools, { turn, step }, startsRequestSeries, signal)
+</code></pre>
+<p><strong><code>prepareRequest</code> 内部包含 <code>agent/request</code> waterfall 和 <code>prepareCall()</code>——两个都是异步的。</strong> 而 <code>system/message</code> 和 <code>user/message</code> 的提交在它们<strong>之后</strong>、且是<strong>同步的</strong>。</p>
+<p>于是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L102"><code>agent/README.md:102</code></a> 那句话有了精确含义：</p>
+<blockquote>
+<p>after assembly and <code>step/start</code>, the deprecated <code>agent/request</code> hook adjusts controls..., and <code>prepareCall()</code> binds the adapter <strong>before</strong> the loop commits the system prompt and user batch. <strong>Cancellation during either async phase commits neither.</strong></p>
+</blockquote>
+<p><strong>「两个异步阶段中的任何一个被取消，系统提示词和用户消息都不会提交」</strong> —— 这是"取消不留半成品"的实现方式：把不可回滚的写操作放在所有可能失败的异步操作之后，并保持同步。</p>
+<h3 id="重试保留什么不重复什么">重试保留什么、不重复什么</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L124"><code>agent-loop/README.md:124</code></a>：</p>
+<blockquote>
+<p><strong>Retries reuse committed history without capturing tools again or repeating assembly, <code>agent/pre-step</code>, or user admission.</strong> After a logged compaction summary, the next attempt, including a retry, appends the rebuild that <code>systemUpdates()</code> returns from the same captured sections.</p>
+</blockquote>
+<p>即重试时：</p>
+<table>
+<thead>
+<tr>
+<th>重复吗</th>
+<th>项目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>❌</td>
+<td>工具捕获（<code>ToolStep.capture</code>）</td>
+</tr>
+<tr>
+<td>❌</td>
+<td>系统提示词组装</td>
+</tr>
+<tr>
+<td>❌</td>
+<td><code>agent/pre-step</code> waterfall</td>
+</tr>
+<tr>
+<td>❌</td>
+<td>用户消息准入</td>
+</tr>
+<tr>
+<td>✅</td>
+<td><code>prepareRequest</code>（重新绑定适配器）</td>
+</tr>
+<tr>
+<td>✅</td>
+<td><code>systemUpdates(!firstAttempt)</code>（只写压缩必需的<strong>重建</strong>）</td>
+</tr>
+</tbody>
+</table>
+<p><code>assembly.systemUpdates(!firstAttempt)</code> 的参数叫 <code>rebuild</code>——重试时只写"中间发生了压缩所以必须重建"的那部分。这就是为什么第一次尝试和重试传的布尔值不同。</p>
+<h3 id="流式执行与三种结算">流式执行与三种结算</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L470-L522"><code>agent.ts:470-522</code></a>。<code>live</code> 是 <code>AssistantStreamAttempt</code>，它同时做两件事：<strong>发实时帧</strong>和<strong>累积紧凑流</strong>。</p>
+<p>捕获异常时的分支：</p>
+<pre><code class="language-ts">} catch (error: unknown) {
+  if (!started) throw error          // ← 还没开始发帧，直接抛，不结算
+  try {
+    if (signal.aborted) {
+      const content = live.interruptedBlocks()
+      if (content.length &gt; 0) {
+        live.settle('assistant/message', () =&gt; this.session.append('assistant/message', {
+          turn, step, message: createAssistantMessage({ content, source: {...} }),
+          interrupted: true,
+          ...live.usage === undefined ? {} : { usage: live.usage },
+          stream: live.stream,
+        }, { surfaceOp: 'append' }).seq)
+      } else {
+        live.settle('assistant/attempt', () =&gt; this.session.append('assistant/attempt', { turn, step, stream: live.stream }).seq)
+      }
+    } else {
+      live.settle('assistant/attempt', () =&gt; this.session.append('assistant/attempt', { turn, step, stream: live.stream }).seq)
+    }
+  } catch (settlementError: unknown) {
+    throw new AggregateError([error, settlementError], 'Assistant stream failed and its durable settlement was rejected', { cause: error })
+  }
+  throw error
+}
+</code></pre>
+<p>这正是第 5 章 §5.8 那张表的实现：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>写什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>没开始过</strong>（<code>!started</code>）</td>
+<td>什么都不写——没有流可记</td>
+</tr>
+<tr>
+<td>取消 <strong>且有</strong>可见前缀</td>
+<td><code>assistant/message</code> + <code>interrupted: true</code>（第 4 章的 <code>interruptedBlocks()</code>）</td>
+</tr>
+<tr>
+<td>取消但<strong>没有</strong>可见内容</td>
+<td><code>assistant/attempt</code></td>
+</tr>
+<tr>
+<td>非取消的错误</td>
+<td><code>assistant/attempt</code></td>
+</tr>
+</tbody>
+</table>
+<p>注意 <code>live.settle(...)</code> 接收的是一个<strong>闭包</strong>——它保证"发 committed end 帧"发生在<strong>日志 append 之后</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L462-L469"><code>agent.ts:462-469</code></a> 构造时传入的 publish 回调，配合 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L180-L186"><code>runtime-types.ts:180-186</code></a> 的 <code>outcome.committed.seq</code>）。</p>
+<h3 id="一个容易被忽略的时序事实实时帧不跑在持久化前面">一个容易被忽略的时序事实：实时帧不跑在持久化前面</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L124"><code>agent-loop/README.md:124</code></a> 里有一句很容易读漏的话：</p>
+<blockquote>
+<p>Each model attempt emits one process-local <code>start</code>, emits every <code>chunk</code> <strong>only after the matching durable assistant-frame settlement</strong>, and emits exactly one terminal <code>end</code>; final assembly or message-append failure settles it as <strong><code>aborted</code></strong>, while <strong><code>committed</code> follows the durable <code>assistant/message</code></strong>.</p>
+</blockquote>
+<p><strong>实时 <code>chunk</code> 帧是在对应的持久结算</strong>之后<strong>才发出的。</strong> 也就是说 UI 看到的流，永远不会领先于日志里已经落下的内容。</p>
+<p>同一段还给了 <code>interrupted: true</code> 的一个更实用的理由：</p>
+<blockquote>
+<p>a cancelled stream appends an <code>interrupted: true</code> anchor with the delivered prefix <strong>so the next request contains what the user saw</strong>.</p>
+</blockquote>
+<p>即：中断时必须把已经<strong>展示给用户</strong>的文本前缀写进历史——否则用户看到了、模型却不知道，下一轮请求就会出现"用户和模型对同一段对话的记忆不一致"。</p>
+<h3 id="终止帧与重试入口">终止帧与重试入口</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L523-L546"><code>agent.ts:523-546</code></a>：</p>
+<pre><code class="language-ts">const finish = live.finish
+if (finish.kind === 'error' || finish.kind === 'aborted') {
+  live.settle('assistant/attempt', () =&gt; this.session.append('assistant/attempt', { turn, step, stream: live.stream }).seq)
+  const action = await this.dispatch.waterfall(
+    'agent/request-error', { turn, step, provider: request.provider, failure: finish.failure, retryPolicy: preparedCall?.retryPolicy, signal },
+    () =&gt; Promise.resolve&lt;RequestErrorAction&gt;(undefined),
+  )
+  signal.throwIfAborted()
+  if (action?.kind !== 'retry') {
+    throw LlmError.fromFailure(finish.failure)
+  }
+  continue        // ← 回到 while(true) 顶部，重试
+}
+</code></pre>
+<p><strong>先记 <code>assistant/attempt</code>，再问 <code>agent/request-error</code>。</strong> 顺序很重要：无论重试与否，这次失败的尝试都留下了持久记录。</p>
+<p><code>continue</code> 回到循环顶部 → 重新 <code>prepareRequest</code> → 重新走准入路径（但 <code>firstAttempt</code> 已是 false）。</p>
+<h3 id="成功路径与工具执行">成功路径与工具执行</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L548-L590"><code>agent.ts:548-590</code></a>：</p>
+<pre><code class="language-ts">const message = createAssistantMessage({ content: live.blocks(), source: {...} })
+live.settle('assistant/message', () =&gt; this.session.append('assistant/message', {
+  turn, step, message,
+  ...live.usage === undefined ? {} : { usage: live.usage },
+  stream: live.stream,
+}, { surfaceOp: 'append' }).seq)
+if (finish.kind === 'max-tokens') return { kind: 'max-tokens' }
+
+const toolCalls = message.content.filter(block =&gt; block.type === 'tool-call')
+if (toolCalls.length === 0) return { kind: 'completed' }
+const maxParallelToolCalls = this.loopCtx.agentLoop.config.maxParallelToolCalls.get()
+try {
+  const result = await this.loopCtx.tools.execute({
+    calls: toolCalls, signal, agent: this, log: { turn, step },
+    maxParallelToolCalls, toolStep: decision.toolStep,
+  })
+  for (const context of result.additionalContexts) {
+    this.inbox.splice('next-step', this.inbox.nextStep.length, 0, [context])
+  }
+  return result.concluded ? { kind: 'completed' } : null
+} catch (error: unknown) {
+  if (!(error instanceof ToolBatchExecutionError)) throw error
+  for (const context of error.partial.additionalContexts) {
+    this.inbox.splice('next-step', this.inbox.nextStep.length, 0, [context])
+  }
+  throw error.cause
+}
+</code></pre>
+<p>三个返回值决定<strong>这一轮接下来怎么走</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>返回值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ kind: 'max-tokens' }</code></td>
+<td>到输出上限了</td>
+</tr>
+<tr>
+<td><code>{ kind: 'completed' }</code></td>
+<td>无工具调用，或工具说 <code>concluded</code></td>
+</tr>
+<tr>
+<td><strong><code>null</code></strong></td>
+<td><strong>模型欠着后续工作 → 再跑一个步骤</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>"轮次何时结束"的两个决定点</strong>：</p>
+<ol>
+<li><strong><code>agent/turn-stopping</code>（serial）</strong>——第 5 章/本节 §6.5 讲的"通过往收件箱塞数据表达异议"。</li>
+<li><strong>工具结果的 <code>concludesTurn</code></strong>——<code>result.concluded</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L406-L411"><code>runtime-types.ts:406-411</code></a>）：</li>
+</ol>
+<blockquote>
+<p>The inverse control (stop a tool loop early) is <strong>data too</strong>: a tool result carrying <code>concludesTurn</code> ends the turn at its step.</p>
+</blockquote>
+<p><strong>两者都是数据驱动的，不是顺序驱动的。</strong> 这是这个 loop 的一个重要性质：<strong>相同的数据必然得到相同的结果，无论插件以什么顺序注册</strong>。</p>
+<p>注意 <code>ToolBatchExecutionError</code> 的处理：即使批量工具执行失败了，<strong>已经产生的 <code>additionalContexts</code> 仍然会被排进收件箱</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L582-L584"><code>agent.ts:582-584</code></a>），然后才抛出真正的原因。部分成功的信息不丢。</p>
+<hr />
+<h2 id="67-取消三个层次">6.7 取消：三个层次</h2>
+<h3 id="cancelcause-options"><code>cancel(cause, options)</code></h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L205-L213"><code>runtime-types.ts:205-213</code></a>：</p>
+<blockquote>
+<p>Clear queued and steering work — <strong>unless <code>keepInbox</code></strong> — and abort the active turn or between-turn task. <strong>The first cause wins for that activity.</strong> With no active activity, cancellation is a no-op and <strong>does not arm later work</strong>.</p>
+</blockquote>
+<p>四条语义：</p>
+<ol>
+<li>默认<strong>清空队列</strong>（steering 和 pending）。</li>
+<li><code>keepInbox: true</code> 保留待处理工作——<strong>活动轮次照样中止，但未开始的工作活到后续轮次</strong>，且<strong>不记取消性的收件箱 splice</strong>。</li>
+<li><strong>首个原因获胜</strong>——同一活动上的后续取消不覆盖原因。</li>
+<li><strong>空闲时取消是 no-op，且不会"预支"给未来的工作</strong>。</li>
+</ol>
+<p>第 4 条很重要：取消不是"下一个轮次也不要跑"的意思。</p>
+<h3 id="取消时的未派发工具调用">取消时的未派发工具调用</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L134"><code>agent-loop/README.md:134</code></a>：</p>
+<blockquote>
+<p><strong>Undispatched model tool calls after cancellation receive synthetic <code>tool/call</code> plus <code>ABORTED_BEFORE_DISPATCH</code> result pairs.</strong></p>
+</blockquote>
+<p>因为第 5 章的规则要求"每个 <code>tool/call</code> 必须有配对结果"，所以被取消但<strong>从未派发</strong>的调用也要补一对合成记录。</p>
+<h3 id="失败步骤的未回答调用">失败步骤的未回答调用</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L144"><code>agent-loop/README.md:144</code></a>：</p>
+<blockquote>
+<p>A recorded <code>tool/call</code> without a committed result receives <code>TOOL_OUTCOME_UNKNOWN</code>; a request <strong>without a call record</strong> receives <code>TOOL_NOT_STARTED</code>.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>补的结果码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有 <code>tool/call</code> 记录但没有结果</td>
+<td><code>TOOL_OUTCOME_UNKNOWN</code></td>
+</tr>
+<tr>
+<td>连 <code>tool/call</code> 记录都没有</td>
+<td><code>TOOL_NOT_STARTED</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>区分这两种情况的理由是安全</strong>：前者表示"可能已经执行了"，后者表示"确定没开始"。<strong>不确定的操作不应该被自动重试。</strong></p>
+<hr />
+<h2 id="68-inbox用日志持久化队列">6.8 Inbox：用日志持久化队列</h2>
+<p>收件箱不是内存结构，而是<strong>从日志折叠出来的投影</strong>。两个事件（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/types.ts#L103-L122"><code>types.ts:103-122</code></a>）：</p>
+<pre><code class="language-ts">'agent/inbox/spliced': {
+  target: InboxTarget          // 'next-turn' | 'next-step'
+  start: number
+  removedCount?: number
+  inserted: UserMessage[]
+  outcome?: 'canceled'
+}
+'model/selection': ModelSelection
+</code></pre>
+<p><strong>每一次队列变更都被记成一条 splice</strong>，所以队列在重启后可重建。</p>
+<h3 id="实时通知是刻意最小的">实时通知是刻意"最小"的</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L108"><code>agent/README.md:108</code></a>：</p>
+<blockquote>
+<p>Live notifications are <strong>deliberately per-message and minimal</strong>: <code>agent/inbox/inserted { message }</code>, <code>agent/inbox/claimed { message, turn }</code>, and <code>agent/inbox/discarded { message }</code>.</p>
+</blockquote>
+<p><strong>三个事件，每次一条消息</strong>，不广播整个队列状态。UI 通过这三个事件增量更新，冷启动时读投影。</p>
+<h3 id="读投影而不是读事件">读投影而不是读事件</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L138"><code>agent-loop/README.md:138</code></a>：</p>
+<blockquote>
+<p>The <code>inbox</code> projection derives queues and claims from the <strong>same splices</strong>. The Host checkpoint stores the queues and claims for unopened steps. Those claims come from the current turn or <strong>from the most recent closed turn if it ended as interrupted</strong>.</p>
+</blockquote>
+<p><strong>崩溃恢复的关键</strong>：如果最后一个轮次以 <code>interrupted</code> 结束，那么它的认领（claims）会被恢复——因为那些消息"已经离开队列但从未被处理"。</p>
+<h3 id="返回认领的规则">返回认领的规则</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L140"><code>agent-loop/README.md:140</code></a> 还有一条：</p>
+<blockquote>
+<p>When a Session resumes after an interrupted turn, the inbox restores claims for an unopened step <strong>before <code>agent/created</code></strong>; a fork <strong>keeps its parent's queue but never restores a claim the parent's turn left unopened</strong>.</p>
+</blockquote>
+<p><strong>fork 复制队列但丢弃未开启步骤的认领</strong>——因为子会话不应该继承父会话"半途被中断的这一步"。</p>
+<hr />
+<h2 id="69-两个横切机制">6.9 两个横切机制</h2>
+<h3 id="initiator-scope不用传参就能定位-agent">initiator scope：不用传参就能定位 agent</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L98"><code>agent/README.md:98</code></a>：</p>
+<blockquote>
+<p>The second idea is the <strong>initiator scope</strong>: an <code>AsyncLocalStorage</code> chain that carries the exact live <code>Agent</code> through the asynchronous driver work it starts, so <strong>helpers below a driver can attribute their work without forwarding the agent through every call</strong>.</p>
+</blockquote>
+<p>每个 driver 的完整生命周期都跑在 <code>ctx.agents.withInitiator(agent, ...)</code> 里。<code>withoutInitiator()</code> 用于隐藏它（比如共享定时器）。</p>
+<p>但有一条硬边界（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L134"><code>agent/README.md:134</code></a>）：</p>
+<blockquote>
+<p>The boundary is <strong>process-local attribution only</strong> — ambient presence is <strong>neither liveness proof nor authorization</strong>, and <strong>explicit identity stays authoritative</strong> at worker, process, persistence, and wire boundaries.</p>
+</blockquote>
+<p><strong>它是"归因"，不是"授权"。</strong> 跨进程/持久化/wire 边界时必须用显式身份。</p>
+<h3 id="agenthandle-是一个-capability">AgentHandle 是一个 capability</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L138"><code>agent/README.md:138</code></a>：</p>
+<blockquote>
+<p>The <code>AgentHandle</code> disposer is a <strong>capability</strong>: among consumers, <strong>only its holder can tear the agent down</strong>. The registered factory provider is a structural co-owner... <code>ctx.agents.get(id)</code> still returns a <strong>bare <code>Agent</code></strong> — the handle is exposed only to the consumer that created it.</p>
+</blockquote>
+<p><strong>拿到 <code>ctx.agents.get(id)</code> 只能读到 agent，不能销毁它。</strong> 只有创建者拿到的 handle 才能销毁。这是一个用类型/API 形状表达的权限模型，比运行时检查更难绕过。</p>
+<hr />
+<h2 id="610-扩展点与定制指引">6.10 扩展点与定制指引</h2>
+<table>
+<thead>
+<tr>
+<th>你想做的事</th>
+<th>用哪个</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>拒绝或改写进入步骤的消息</td>
+<td><code>agent/pre-step</code>（waterfall）</td>
+<td>必须调 <code>next()</code>；<code>{ ...decision, messages }</code> 保留 <code>startsRequestSeries</code></td>
+</tr>
+<tr>
+<td>换模型 / 推理强度</td>
+<td><strong><code>agent.model.select()</code></strong>（步骤准备前）</td>
+<td>不要用已废弃的 <code>agent/request</code></td>
+</tr>
+<tr>
+<td>换输出上限</td>
+<td><code>AgentOptions.maxTokens</code></td>
+<td>同上</td>
+</tr>
+<tr>
+<td>实现重试</td>
+<td><code>agent/request-error</code>（waterfall）</td>
+<td>返回 <code>{ kind: 'retry' }</code> 且<strong>不调 <code>next()</code></strong></td>
+</tr>
+<tr>
+<td>在轮次即将结束时塞新工作</td>
+<td><code>agent/turn-stopping</code>（serial）里 <code>agent.steer(...)</code></td>
+<td>不要试图用返回值否决</td>
+</tr>
+<tr>
+<td>提前结束工具循环</td>
+<td>让工具结果带 <code>concludesTurn</code></td>
+<td><strong>数据驱动，不是顺序驱动</strong></td>
+</tr>
+<tr>
+<td>观察实时流</td>
+<td><code>agent/assistant-stream</code></td>
+<td>瞬态数据；持久结算在日志里</td>
+</tr>
+<tr>
+<td>拿可回放的 transcript</td>
+<td><strong><code>session/event</code></strong></td>
+<td>不要用 <code>agent/*</code></td>
+</tr>
+<tr>
+<td>给某个 agent 加专属注册</td>
+<td><code>agent.ctx</code></td>
+<td>作用域绑定生命周期</td>
+</tr>
+<tr>
+<td>替换整个 loop</td>
+<td>实现 <code>Agent</code>、注册新 <code>AgentFactory</code></td>
+<td>消费者只依赖 <code>dsh-agent</code>，无需改动</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="611-本章自检">6.11 本章自检</h2>
+<ol>
+<li>为什么消费者依赖 <code>dsh-agent</code> 而不是 <code>dsh-agent-loop</code>？这样做的收益是什么？</li>
+<li><code>followup</code> / <code>steer</code> / <code>inject</code> / <code>send</code> 四者的差别？哪个不唤醒驱动器？</li>
+<li>什么时候该用 <code>session/event</code>，什么时候该用 <code>agent/*</code>？</li>
+<li><code>agent/created</code> 是 <code>serial</code> 还是 <code>emit</code>？为什么不能在它的监听器里 <code>await agent.whenIdle()</code>？</li>
+<li><code>agent/turn-stopping</code> 为什么不设计成 waterfall？它如何表达"不同意轮次结束"？</li>
+<li>「取消在两个异步阶段中的任何一个都不提交」——这两个阶段是什么？提交为什么必须放在它们之后？</li>
+<li>重试会重复哪些步骤、不重复哪些步骤？为什么用户准入不能重复？</li>
+<li><code>max-tokens</code> 为什么是"粘性"的？不粘会怎样？</li>
+<li><code>step()</code> 返回 <code>null</code> 意味着什么？谁决定这一轮是否继续？</li>
+<li>工具批量执行失败时，<code>additionalContexts</code> 会被丢弃吗？</li>
+<li><code>TOOL_OUTCOME_UNKNOWN</code> 和 <code>TOOL_NOT_STARTED</code> 的区别？为什么这个区分对安全重要？</li>
+<li>为什么 <code>turn/end</code> 记录取消原因时要<strong>拷贝</strong>而不是直接用 <code>AbortSignal.reason</code>？</li>
+<li><code>returnClaims()</code> 为什么由收件箱自己决定，而不是 loop 维护状态？</li>
+<li>空闲时调用 <code>cancel()</code> 会怎样？这符合直觉吗？</li>
+<li><code>AgentHandle</code> 的"capability"设计挡住了什么？</li>
+</ol>
+<hr />
+<h2 id="下一章">下一章</h2>
+<p>第 7 章讲<strong>工具系统</strong>——模型能做的所有事情都从这里出去。你会看到 <code>ToolDefinition</code> 的完整字段、schema DSL 怎么写、<strong>作用域注册表</strong>（shadowing / restriction / 按 agent 定制工具集）、<code>tools/*</code> 执行流水线的三个 waterfall 关卡，以及工具结果如何携带 UI 呈现信息。</p>
+</article>
+<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#61-两个包的分工接口与实现分离">6.1 两个包的分工：接口与实现分离</a></li><li><a href="#62-持久-vs-实时两套事件的边界">6.2 持久 vs 实时：两套事件的边界</a></li><li><a href="#63-agent-的-12-个事件">6.3 agent/* 的 12 个事件</a></li><li><a href="#64-驱动状态机">6.4 驱动状态机</a></li><li><a href="#65-turn一个轮次的完整生命周期">6.5 turn()：一个轮次的完整生命周期</a></li><li><a href="#66-step重试循环与取消什么都不提交">6.6 step()：重试循环与&quot;取消什么都不提交&quot;</a></li><li><a href="#67-取消三个层次">6.7 取消：三个层次</a></li><li><a href="#68-inbox用日志持久化队列">6.8 Inbox：用日志持久化队列</a></li><li><a href="#69-两个横切机制">6.9 两个横切机制</a></li><li><a href="#610-扩展点与定制指引">6.10 扩展点与定制指引</a></li><li><a href="#611-本章自检">6.11 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
+<div class="nav nav-next"><a href="07-tools.html"><span>下一章 →</span>第 7 章 Tool 系统：注册表、schema DSL 与执行流…</a></div>
+</main>
+<footer>
+  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
+     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
+     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
+</footer>
+</body>
+</html>

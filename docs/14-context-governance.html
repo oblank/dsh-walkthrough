@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 14 章 上下文治理：compaction / token-meter / spill / session-title</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
+<meta name="theme-color" content="#0969da">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="index.html">目录</a>
+  <span class="crumb">第 14 章 上下文治理：compaction / token-meter / spill / session-title</span>
+</header>
+<main>
+<div class="nav nav-prev"><a href="13-persistence.html"><span>← 上一章</span>第 13 章 持久化与投影：persistence / sessi…</a></div>
+<article>
+<h1 id="第-14-章-上下文治理compaction-token-meter-spill-session-title">第 14 章 上下文治理：compaction / token-meter / spill / session-title</h1>
+<blockquote>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction"><code>packages/compaction</code></a>（5 个包）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/token-meter"><code>packages/llm/token-meter</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/spill"><code>packages/spill</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-title"><code>packages/session/session-title</code></a>
+官方参考：各包 README · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/compaction.zh.md"><code>compaction.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/token-meter.zh.md"><code>token-meter.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/spill.zh.md"><code>spill.zh.md</code></a></p>
+</blockquote>
+<h2 id="本章目标">本章目标</h2>
+<p>第 5 章讲了日志、第 8 章讲了系统提示词。但<strong>上下文窗口是有限的资源</strong>——本章讲 DSH 怎么管理它。读完你能回答：</p>
+<ol>
+<li><code>compaction</code> 的三个抽象操作是什么？为什么"日志里的 <code>compaction/start</code>/<code>end</code> 括号<strong>就是锁</strong>"？</li>
+<li>为什么压缩的摘要骑在一条 <strong><code>user/message</code> 替换</strong>上，而不是自己造一个事件类型？</li>
+<li>压缩边界为什么必须"工具配对平衡"？为什么安全边界靠<strong>内容</strong>判断而不是步骤标记？</li>
+<li><code>compaction/start</code> 到 <code>compaction/end</code> 之间崩溃会怎样？为什么这比"假称成功"好？</li>
+<li><code>compaction-basic</code> 的阈值公式是什么？<code>headroomTokens</code> 为什么是 65536？</li>
+<li><code>token-meter</code> 为什么叫"<strong>重放测量</strong>"？它凭什么便宜、确定、且不需要模型调用？</li>
+<li>什么时候可以复用 provider 报的 usage？条件为什么那么严？</li>
+<li><code>spill</code> 的"两端各得一半预算"是怎么切的？失败时为什么保留原始内容？</li>
+</ol>
+<hr />
+<h2 id="141-四个机制各管什么">14.1 四个机制各管什么</h2>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>管什么</th>
+<th>触发</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction"><code>compaction</code></a></td>
+<td><strong>把旧历史换成摘要</strong></td>
+<td>压力阈值 / 上下文溢出 / 手动</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/token-meter"><code>token-meter</code></a></td>
+<td><strong>测量压力</strong></td>
+<td>每次组装（纯折叠，无副作用）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/spill"><code>spill</code></a></td>
+<td><strong>超长工具输出溢出到文件</strong></td>
+<td>单次工具结果超预算</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-title"><code>session-title</code></a></td>
+<td>会话标题（<strong>永不进模型输入</strong>）</td>
+<td>首条人类消息 / 异步生成 / 手动重命名</td>
+</tr>
+</tbody>
+</table>
+<p>四者构成一个完整的"上下文经济"：</p>
+<pre><code>token-meter 测量压力  →  compaction 决定压缩
+       ↓                        ↓
+   单条超长结果 → spill 溢出到文件（不占窗口）
+       ↓
+   标题另存（不进模型）
+</code></pre>
+<hr />
+<h2 id="142-compaction一个-seam-加四个配套包">14.2 <code>compaction</code>：一个 seam 加四个配套包</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/README.md#L29-L33"><code>packages/compaction/README.md:29-33</code></a>：</p>
+<table>
+<thead>
+<tr>
+<th>包</th>
+<th>角色</th>
+<th><code>ctx</code> 键</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction"><code>compaction</code></a></td>
+<td>共享的压缩契约</td>
+<td><code>ctx.compaction</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction-basic"><code>compaction-basic</code></a></td>
+<td>随压力自动压缩旧历史</td>
+<td>注册 <code>ctx.compaction</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction-tool-result-pruner"><code>compaction-tool-result-pruner</code></a></td>
+<td><strong>修剪超长工具输出</strong>，让需要压缩的历史更少</td>
+<td><code>ctx.toolResultPruner</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction-image-offload"><code>compaction-image-offload</code></a></td>
+<td>图片超出预算时替换为占位符</td>
+<td>监听 <code>agent/request-error</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/command-compact"><code>command-compact</code></a></td>
+<td><code>/compact</code> 命令</td>
+<td>注册到 <code>ctx.commands</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意第 3 行</strong>：pruner 是对压缩的<strong>替代</strong>（更便宜的前置手段）——能修剪掉的东西就不用摘要。这体现了优先级的取舍：<strong>摘要要花一次模型调用，修剪不要。</strong></p>
+<h3 id="三个抽象操作">三个抽象操作</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/src/index.ts"><code>compaction/src/index.ts</code></a>：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>行</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>compactIfNeeded(agent, trigger, signal)</code></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/src/index.ts#L136">136</a></td>
+<td>自动：<code>pressure</code> 或 <code>context-overflow</code></td>
+</tr>
+<tr>
+<td><code>compactNow(agent, signal, sourceCommandId?)</code></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/src/index.ts#L162">162</a></td>
+<td>手动，<strong>低于阈值也压缩</strong></td>
+</tr>
+<tr>
+<td><code>compactRegion(start, end, agent, signal)</code></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/src/index.ts#L188">188</a></td>
+<td>压缩<strong>显式指定的平衡区间</strong></td>
+</tr>
+</tbody>
+</table>
+<p><code>compactRegion</code> 的参数约束（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/src/index.ts#L168-L179"><code>index.ts:168-179</code></a>）：</p>
+<blockquote>
+<p><code>start</code> and <code>end</code> name an inclusive span <strong>by surface position, not numeric seq order</strong>; <strong>replacements can make visible seqs non-monotonic</strong>. Both edges must be <strong>balanced</strong> so assistant tool calls remain paired with their results.</p>
+</blockquote>
+<p><strong>"按 surface 位置，不是 seq 数值顺序"</strong> —— 因为第 5 章的 <code>replace</code> 操作会让可见的 seq 变成<strong>非单调</strong>的。所以按"第几个节点"定位，而不是按"seq 多大"。这是一个很容易搞错的细节。</p>
+<h3 id="四条设计承诺">四条设计承诺</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/README.md#L69-L74"><code>compaction/README.md:69-74</code></a>：</p>
+<table>
+<thead>
+<tr>
+<th>承诺</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>抽象契约 + 具体后端</strong></td>
+<td>接口只说"压缩做什么"；策略、保留、摘要归 provider</td>
+</tr>
+<tr>
+<td><strong>Session 与 LLM 词汇是契约的一部分</strong></td>
+<td>操作作用于 <code>Session</code>，摘要用 <code>ContentBlock</code>——<strong>刻意偏离"只依赖 Cordis"的通用指引</strong></td>
+</tr>
+<tr>
+<td><strong>日志记录里的括号就是锁</strong></td>
+<td><code>compaction/start</code> 在摘要让出前追加，<code>compaction/end</code> 释放</td>
+</tr>
+<tr>
+<td><strong>surface 恰好被改一次</strong></td>
+<td>摘要在括号内骑在一条 <code>user/message</code> 替换上；<strong>所有 <code>compaction/*</code> 事件都是 log-only</strong></td>
+</tr>
+</tbody>
+</table>
+<p>第 2 条值得单独说：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/README.md#L72"><code>README.md:72</code></a> 承认这是"a <strong>deliberate deviation</strong> recorded in the historical compaction capability-seam Agent Note"。也就是说——<strong>DSH 有"Service Definition 只依赖 Cordis"的通用偏好，但这里有意违反了它，并把理由记在决策记录里。</strong> 这是一个很好的示范：规则允许有例外，但例外必须留档。</p>
+<h3 id="日志里的括号就是锁">"日志里的括号就是锁"</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/README.md#L73"><code>README.md:73</code></a>：</p>
+<blockquote>
+<p><strong>The log-recorded bracket is the lock.</strong> <code>compaction/start</code> is appended <strong>before summarization yields</strong> and <code>compaction/end</code> releases; <strong>every failure makes exactly one close attempt</strong>, and <strong>a failed close leaves the unmatched start as the intentional <code>busy</code> signal</strong>.</p>
+</blockquote>
+<p>为什么这是个好设计：</p>
+<ul>
+<li><strong>锁在日志里</strong>，所以跨进程、跨重启都有效（不像内存锁）。</li>
+<li><strong><code>compaction/start</code> 在任何异步操作之前追加</strong> —— 所以"让出"之后就不可能有两个并发压缩了。</li>
+<li><strong>失败的 close 留下一个未匹配的 start</strong>，它<strong>就是</strong> <code>busy</code> 信号——不需要额外的状态。</li>
+</ul>
+<p>崩溃时的行为（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/README.md#L97"><code>README.md:97</code></a>）：</p>
+<blockquote>
+<p>The replacement sits <strong>inside</strong> the lock bracket, so <strong>a crash between <code>compaction/start</code> and <code>compaction/end</code> leaves a detectable orphaned lock rather than a <code>compaction/end</code> that falsely claims success</strong>.</p>
+</blockquote>
+<p><strong>崩溃留下一个可检测的孤儿锁，而不是一个谎称成功的结束标记。</strong> 这正是第 5 章"仅追加"约束在并发控制上的应用：<strong>你不能撤回一个错误的 <code>end</code>，但可以检测一个缺失的 <code>end</code>。</strong></p>
+<h3 id="怎么判断哪个-start-还是活的">怎么判断哪个 <code>start</code> 还是活的</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/README.md#L111"><code>compaction/README.md:111</code></a>：</p>
+<blockquote>
+<p>Tail inspection finds <strong>the latest unmatched <code>compaction/start</code> and the newest <code>session/end-seed</code></strong>; <strong>an unmatched start after that boundary is live and reports <code>busy</code>, while an older one is stale evidence from a prior process lifecycle</strong>. A live bracket cannot cross a <code>turn/start</code> or <code>turn/end</code>.</p>
+</blockquote>
+<p><strong>靠 <code>session/end-seed</code> 划界</strong>——这正是第 5 章那个标记的用途："separates inherited or restored history from later lifecycle-owned work"。</p>
+<p>而且有一条很细的说明（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/README.md#L111"><code>README.md:111</code></a>）：</p>
+<blockquote>
+<p>The markers are <strong>lock time points, not an exclusive container</strong>: an idle <code>inject()</code> may append unrelated context <strong>between</strong> a manual start and end, so the manual path <strong>revalidates its selected span rather than demanding whole-surface equality</strong>.</p>
+</blockquote>
+<p><strong>括号是"时间点"，不是"排他容器"。</strong> 中间可能有无关的上下文被注入（比如空闲时的 <code>inject()</code>），所以手动路径<strong>重新校验它选中的区间</strong>，而不是要求整个 surface 不变。这是一个"锁的粒度恰好够用"的例子——粗到能互斥，细到不误伤。</p>
+<h3 id="surface-恰好被改一次">surface 恰好被改一次</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/README.md#L74"><code>README.md:74</code></a>：</p>
+<blockquote>
+<p><strong>The surface is mutated exactly once.</strong> The summary rides on a <code>user/message</code> replacement inside the bracket; <strong>all <code>compaction/*</code> events stay log-only</strong>.</p>
+</blockquote>
+<p><strong>摘要不是一种新的事件类型</strong>，而是一条带 <code>surfaceOp: { op: 'replace' }</code> 的 <code>user/message</code>。好处：</p>
+<ul>
+<li>消费方（UI、导出、SDK）不需要理解"压缩"这个概念就能正确渲染历史。</li>
+<li>第 5 章那套 surface 机制直接复用，不需要为压缩加特例。</li>
+</ul>
+<p>而 <code>compaction/*</code> 事件<strong>全是 log-only</strong>——它们记录"发生了什么"，但<strong>不参与模型历史</strong>。</p>
+<hr />
+<h2 id="143-tool-pairing安全边界靠内容判断">14.3 <code>tool-pairing</code>：安全边界靠内容判断</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/src/tool-pairing.ts"><code>compaction/src/tool-pairing.ts</code></a> 的模块注释开门见山：</p>
+<blockquote>
+<p>Tool-pairing balance over a session surface. <strong>Compaction changes surface positions, so safe cuts are derived from tool-call/result content in current surface order rather than step markers.</strong></p>
+</blockquote>
+<p><strong>为什么不能用步骤标记？</strong> 因为压缩会改变 surface 位置——一个 <code>step/start</code> 的"位置"可能已经不在原来的地方了。而 <strong><code>tool/call</code> 与 <code>tool/result</code> 的配对关系是内容性质的</strong>，不受位置变化影响。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/src/tool-pairing.ts#L99-L108"><code>tool-pairing.ts:99-108</code></a> 的增量：</p>
+<pre><code class="language-ts">function eventDelta(event: SessionEvent): number {
+  switch (event.type) {
+    case 'assistant/message':
+      return event.data.message.content.filter(block =&gt; block.type === 'tool-call').length
+    case 'tool/result':
+      return -1
+    default:
+      return 0
+  }
+}
+</code></pre>
+<p><strong>一个助手消息可能发起 N 个工具调用（+N），每个结果 -1。</strong> 累计值不为零的地方就是"不平衡的切点"。</p>
+<p>缓存结构（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/src/tool-pairing.ts#L9-L23"><code>tool-pairing.ts:9-23</code></a>）：</p>
+<pre><code class="language-ts">interface BalanceCache {
+  /** Surface rewrite generation this state describes. */
+  generation: number
+  /**
+   * Balance of every surface cut in current order: a surface of N sequences has
+   * N + 1 cuts, entry `i` being the cut before sequence `i` and the final entry
+   * the cut after the surface tail.
+   */
+  cutBalanced: readonly boolean[]
+  indexBySeq: Map&lt;SessionSeq, number&gt;
+  inProgressToolCalls: number
+}
+</code></pre>
+<p><strong>N 个事件有 N+1 个切点</strong>（包括首尾两侧），这是区间边界计数的标准做法。</p>
+<p>而缓存<strong>绑定到 surface 的重写代际</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/README.md#L91"><code>README.md:91</code></a>）：</p>
+<blockquote>
+<p>Each helper validates that the event sequence is in the current surface and <strong>answers from balances cached per cut in surface order, so repeated checks read no events</strong>; <strong>a replace generation rebuilds the cache</strong>, and <strong>missing seqs or an orphan <code>tool/result</code> reject as corrupt surface state</strong>.</p>
+</blockquote>
+<p>两个错误都指向同一件事（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction/src/tool-pairing.ts#L55-L60"><code>tool-pairing.ts:55-60</code></a>）：</p>
+<pre><code>tool-pairing balance: surface seq &lt;n&gt; has no matching session event (corrupt surface)
+tool-pairing balance: tool/result at surface seq &lt;n&gt; has no matching tool-call (corrupt surface)
+</code></pre>
+<p><strong>孤儿 <code>tool/result</code>（没有对应 call）被当成 surface 损坏</strong>——因为第 5 章要求每个 <code>tool/call</code> 都有配对结果，反过来一个结果没有配对调用意味着日志不合法。</p>
+<hr />
+<h2 id="144-compaction-basic阈值公式">14.4 <code>compaction-basic</code>：阈值公式</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction-basic/README.md#L64"><code>compaction-basic/README.md:64</code></a>：</p>
+<blockquote>
+<p>With context window <code>W</code>, effective request output cap <code>O</code>, and headroom <code>B</code>, the default trigger is <strong><code>floor(min(W × 0.8, W − O − B))</code></strong>, where <code>B = 65,536</code> tokens. <strong>Retention keeps the newest 16% of <code>W − O</code> verbatim.</strong></p>
+</blockquote>
+<p><strong>两个量的关系</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>公式</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>触发阈值</strong></td>
+<td><code>floor(min(W × 0.8, W − O − headroomTokens))</code></td>
+<td>超过就开始压缩</td>
+</tr>
+<tr>
+<td><strong>保留量</strong></td>
+<td><code>retainRatio</code>（默认 0.16）× <code>(W − O)</code></td>
+<td>保留多少最近历史<strong>逐字不动</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么是 <code>min</code> 而不是其中一个？</strong> 因为两个约束都要满足：</p>
+<ul>
+<li><code>W × 0.8</code> —— "不要用到窗口的 80% 以上"（比例约束）</li>
+<li><code>W − O − B</code> —— "必须给输出和余量留够空间"（绝对约束）</li>
+</ul>
+<p>取较小者，<strong>等于同时满足两个条件</strong>。</p>
+<p><code>headroomTokens</code> 默认 <strong>65536</strong>，理由在注释里（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction-basic/README.md#L68"><code>README.md:68</code></a>）："Additional pressure headroom <strong>beyond the routed output reservation</strong>"。也就是说，<code>O</code> 已经为输出留了空间，<code>B</code> 是在那之上<strong>再留一层</strong>——为了应对估算误差和 provider 侧的开销。</p>
+<p>一条实用警告（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction-basic/README.md#L90"><code>README.md:90</code></a>）：</p>
+<blockquote>
+<p>The default 65,536-token headroom <strong>does not fit a window of that size or smaller</strong>; set <code>modelPolicies[].headroomTokens</code> for that route.</p>
+</blockquote>
+<p><strong>小窗口模型必须显式配 <code>headroomTokens</code></strong>——否则 <code>W − O − B</code> 会变成负数。</p>
+<h3 id="模型切换在-pre-step-测量失败不丢输入">模型切换：在 pre-step 测量，失败不丢输入</h3>
+<p>这是本节我认为最精巧的一段（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction-basic/README.md#L88"><code>README.md:88</code></a>）：</p>
+<blockquote>
+<p>When a step's selected provider/model differs from the latest durable route, automatic compaction measures the existing history <strong>against the destination model's capacity, output reservation, and pressure policy at <code>agent/pre-step</code></strong>, <strong>before the claimed input is committed to the step</strong>, so <strong>a failure returns that input to the queue instead of losing it</strong>.</p>
+</blockquote>
+<p><strong>时机选在 <code>agent/pre-step</code></strong> —— 这是第 6 章那个 waterfall，信息量在于：</p>
+<ul>
+<li>此时<strong>已经领取了消息，但还没提交</strong>（第 6 章 §6.6 那条"取消什么都不提交"的同一个窗口）。</li>
+<li>所以"目标模型装不下这段历史"时，<strong>输入会被还回队列</strong>，不会消失。</li>
+</ul>
+<p>而摘要由哪个模型写，规则很讲究：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>用哪个模型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>会话已有助手消息之后</td>
+<td><strong>产生最新助手消息的那个模型</strong></td>
+</tr>
+<tr>
+<td>第一条助手消息之前</td>
+<td>最新请求头 → <code>AgentOptions</code> 对</td>
+</tr>
+<tr>
+<td>显式配置了摘要目标</td>
+<td>显式配置优先</td>
+</tr>
+</tbody>
+</table>
+<p>而且注释解释了为什么（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/compaction-basic/README.md#L88"><code>README.md:88</code></a>）：</p>
+<blockquote>
+<p><strong>a newly selected model is not used until it has answered</strong></p>
+</blockquote>
+<p><strong>新选的模型在它答过一次之前不参与摘要</strong> —— 因为你对它的行为还没有任何证据。这个保守取向和"未解析变量即失败"、"歧义即报错"是一致的。</p>
+<p>失败时的行为也很明确：报 <code>MODEL_SWITCH_COMPACTION_FAILED</code>，<strong>保留原来的请求头</strong>，而"已完成的修剪或压缩<strong>即使后续尝试失败也留在会话里</strong>"。</p>
+<hr />
+<h2 id="145-配套pruner-与-image-offload">14.5 配套：pruner 与 image-offload</h2>
+<h3 id="tool-result-pruner">tool-result-pruner</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/README.md#L31"><code>packages/compaction/README.md:31</code></a>："Trims oversized tool outputs so less history needs condensing"。</p>
+<p><strong>顺序很重要</strong>：先在<strong>低层</strong>把单条超长结果裁掉（不需要模型调用），再在<strong>高层</strong>压缩整段（需要模型调用）。能省一次模型调用就省。</p>
+<h3 id="image-offload">image-offload</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/compaction/README.md#L32"><code>packages/compaction/README.md:32</code></a>："Replaces over-budget request images with placeholders when an image-capable route rejects a request"。</p>
+<p>它监听的是 <strong><code>agent/request-error</code></strong>（第 6 章那个"重试的唯一官方入口"）。这正好对应第 4 章讲的那个错误码：</p>
+<blockquote>
+<p><code>IMAGE_OFFLOAD_REQUIRED</code> ... naming the additional oldest occurrences (<code>requiredImageOffload()</code>)</p>
+</blockquote>
+<p><strong>第 4 章负责检测并报出"还差几张图要卸载"，本包负责记录卸载决策并重试。</strong> 这是一个跨章闭环。</p>
+<hr />
+<h2 id="146-token-meter重放测量">14.6 <code>token-meter</code>：重放测量</h2>
+<h3 id="为什么叫重放">为什么叫"重放"</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/token-meter/README.md#L32"><code>token-meter/README.md:32</code></a>：</p>
+<blockquote>
+<p>Choose it when several plugins should agree on one replay-based measurement — compaction planning, occupancy UIs, and pressure checks <strong>all read the same fold</strong>. The measurements <strong>replay the durable session log</strong>, so they are <strong>deterministic, cost no model calls, and reflect exactly what is logged</strong>.</p>
+</blockquote>
+<p><strong>三个性质</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>性质</th>
+<th>价值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>确定性</strong></td>
+<td>同一份日志 → 同一个数，不依赖时机</td>
+</tr>
+<tr>
+<td><strong>零模型调用</strong></td>
+<td>测量本身不花钱</td>
+</tr>
+<tr>
+<td><strong>精确反映日志</strong></td>
+<td>数的来源就是即将发出的请求</td>
+</tr>
+</tbody>
+</table>
+<p>这就是"重放"的含义：<strong>不是问 provider"你会花多少 token"，而是自己按日志重算一遍。</strong></p>
+<h3 id="两个操作">两个操作</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/token-meter/README.md#L36"><code>README.md:36</code></a>：</p>
+<blockquote>
+<p><code>ctx.tokenMeter</code> exposes <strong>two operations</strong>. <code>measure(session, requestHeader?)</code> returns a detached, deeply immutable snapshot at one consumed-log revision: <strong><code>totalTokens</code> is request-and-response pressure</strong>, and <strong><code>surfaceTokens</code> is the surface-only route-priced total</strong> equal to the sum of <code>nodes[].tokens</code>. ... <code>estimateMessage(message)</code> prices one message with the fixed heuristic. <strong>Every call clones the positional surface nodes, so measurement is O(surface).</strong></p>
+</blockquote>
+<p>注意 <code>measure()</code> 有一个<strong>可选的 <code>requestHeader</code> 覆盖</strong>：</p>
+<blockquote>
+<p>An optional <code>requestHeader</code> override selects <strong>the priced route and pressure fields</strong>; <strong>the node set still describes the current session</strong>.</p>
+</blockquote>
+<p><strong>可以"用 B 模型的价格给 A 会话的历史定价"</strong> —— 这正是 §14.4 模型切换场景需要的：<strong>换模型前先算一下目标模型装不装得下。</strong></p>
+<h3 id="锚点什么时候能复用-provider-的-usage">锚点：什么时候能复用 provider 的 usage</h3>
+<p>这是测量层最讲究的一段（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/token-meter/README.md#L43-L45"><code>README.md:43-45</code></a>）：</p>
+<blockquote>
+<p>Provider usage is reused <strong>only when the latest successful call's canonical request envelope matches the measured envelope AND its total is no lower than that call's full route-priced anchor</strong>; otherwise the complete current envelope and surface are estimated.</p>
+<p>Surface changes stay <strong>signed relative to a matching anchor</strong> repriced under the same route, <strong>including negative deltas after shrinking replacements</strong>.</p>
+</blockquote>
+<p><strong>两个条件缺一不可</strong>：</p>
+<ol>
+<li><strong>envelope 完全匹配</strong>（provider/model/参数/tools……都一样）</li>
+<li><strong>provider 报的总数不低于全量路由定价的锚点</strong></li>
+</ol>
+<p>第 2 条为什么需要？因为如果 provider 的数字<strong>比</strong>你算的完整成本还低，说明它没算全（比如没算某些开销）——那就不能用它当基准，否则会低估。</p>
+<p>而"<strong>Signed deltas</strong>"（带符号的增量）说明了缓存策略（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/token-meter/README.md#L45"><code>README.md:45</code></a>）：</p>
+<blockquote>
+<p>With unchanged durable output, <strong>the completed call has zero surface delta: its prompt is already included in provider usage</strong>. Later surface changes remain signed deltas against that anchor.</p>
+</blockquote>
+<p><strong>成功的模型调用之后，surface 增量是零</strong>——因为那次调用的 prompt 已经包含在 provider 的 usage 里了。之后的每次 surface 变化只记一个<strong>增量</strong>。这就是为什么整套测量能是 O(增量) 而不是每次全量重算。</p>
+<p>而"<strong>包括收缩替换后的负增量</strong>"——压缩会让历史变小，所以增量可以是负的。</p>
+<h3 id="三处诚实的近似">三处诚实的"近似"</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/token-meter/README.md#L68"><code>README.md:68</code></a>：</p>
+<blockquote>
+<p><strong>Occupancy is a reference figure, not a billing record: nothing in the harness makes decisions from it, and compaction reads <code>measure()</code> instead.</strong> A UI computes occupancy by dividing measured pressure by the separately resolved capacity for the selected model. The <code>contextBreakdown</code> figures are <strong>estimates that will not sum to <code>projectedTokens</code></strong>, whose provider anchor <strong>carries exactly the heuristic error — CJK text and JSON schemas underprice badly at four characters per token</strong>.</p>
+</blockquote>
+<p>三条：</p>
+<ol>
+<li><strong>占用率是参考值，不是账单记录</strong>；harness 里<strong>没有任何东西</strong>用它做决策——压缩读的是 <code>measure()</code>。</li>
+<li><strong><code>contextBreakdown</code> 的三个数加起来不等于 <code>projectedTokens</code></strong> —— 前者是启发式估算的构成，后者带 provider 锚点。</li>
+<li><strong>四字符每 token 的启发式对中文和 JSON schema 严重低估</strong> —— 明确点名了误差最大的两类内容。</li>
+</ol>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/token-meter/src/estimate.ts"><code>estimate.ts</code></a> 的启发式就是"四字符每 token 加块与角色开销"。<strong>DSH 没有假装它是精确的</strong>，而是反复说明它的适用边界，并在需要精确计数时指向 provider tokenizer。</p>
+<h3 id="四个投影单元">四个投影单元</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/token-meter/README.md#L49"><code>README.md:49</code></a>：三个客户端视图 + 一个 host-only。</p>
+<table>
+<thead>
+<tr>
+<th>键</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tokenUsage</code></td>
+<td>完整日志的 <code>uncachedInputTokens</code> / <code>outputTokens</code> / <code>cacheReadTokens</code> / <code>cacheWriteTokens</code></td>
+</tr>
+<tr>
+<td><code>contextPressure</code></td>
+<td>最新 provider 报的 prompt 大小、下一个请求的投影、<code>contextWindow</code></td>
+</tr>
+<tr>
+<td><code>contextBreakdown</code></td>
+<td>启发式的 <code>systemTokens</code> / <code>toolsTokens</code> / <code>messageTokens</code></td>
+</tr>
+<tr>
+<td><code>tokenMeasurement</code>（host-only）</td>
+<td>头部引用、打开的步骤、最新成功调用的 usage 与输出价格</td>
+</tr>
+</tbody>
+</table>
+<p>最后那个的状态设计很有意思（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/token-meter/README.md#L49"><code>README.md:49</code></a>）：</p>
+<blockquote>
+<p>It contains <strong>no message arrays, tool schemas, attachment data, or price caches</strong>.</p>
+</blockquote>
+<p><strong>只有定长的事实，没有可重建的位置价格。</strong> 对应的设计原则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/token-meter/README.md#L82"><code>README.md:82</code></a>）：</p>
+<blockquote>
+<p>The service <strong>separates fixed-size recovery facts from rebuildable positional prices</strong>.</p>
+</blockquote>
+<p><strong>该持久化的只有"小的、不可推导的"事实；可重建的价格缓存不持久化。</strong> 这和第八章 effect 的"重启丢来源"是同一类取舍：把持久化状态压到最小。</p>
+<p>还有一处容错（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/token-meter/README.md#L49"><code>README.md:49</code></a>）：</p>
+<blockquote>
+<p><strong>Invalid measurement history records only its first failed position</strong>; unrelated projection updates and checkpoints continue. <code>measure()</code> reports the original error at that event, <strong>before committing prices or advancing its cursor</strong>.</p>
+</blockquote>
+<p><strong>坏记录只记第一个失败位置，其它投影照常工作</strong>；而 <code>measure()</code> 在<strong>提交价格或推进游标之前</strong>报错——所以不会留下"半推进"的状态。</p>
+<hr />
+<h2 id="147-spill超长输出溢出到文件">14.7 <code>spill</code>：超长输出溢出到文件</h2>
+<h3 id="配置">配置</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/spill/spill-policy/README.md#L43"><code>spill-policy/README.md:43</code></a>：<code>maxInlineTokens</code>（省略 = 禁用保留）。</p>
+<h3 id="怎么切">怎么切</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/spill/spill-policy/README.md#L49-L57"><code>README.md:49-57</code></a>：</p>
+<blockquote>
+<p>Oversized results <strong>keep their original order</strong>. <strong>Each end receives half the budget remaining after omission notices</strong>; <strong>text may be split, while each image is retained or omitted whole</strong>. <strong>Images inside the omitted interval are omitted too.</strong></p>
+</blockquote>
+<p>三条：</p>
+<ol>
+<li><strong>保序</strong> —— 保留的头尾仍按原顺序。</li>
+<li><strong>两端各得一半</strong>（减去通知本身的预算）—— 头和尾通常都是最有信息量的（开头是命令/摘要，结尾是结果/错误）。</li>
+<li><strong>文本可切分，图片整存整弃</strong> —— 因为切一半的图片没有意义。</li>
+</ol>
+<p>模型看到的通知：</p>
+<pre><code class="language-text">&lt;retained head/tail preview&gt;
+
+(Omitted N bytes. Full formatted result stored at: /…/session-…/…-web_fetch.txt. Use read with offset/limit, or grep this path to search within it.)
+</code></pre>
+<p><strong>通知本身就是使用指引</strong> —— 告诉模型路径、以及用 <code>read</code>/<code>grep</code> 读回来的方法。而那个溢出文件里"保留全部可接受文本，并在每个图片位置留下附件路径"，这样模型可以 <code>read</code> 再 <code>read_image</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/spill/spill-policy/README.md#L57"><code>README.md:57</code></a>）。</p>
+<h3 id="失败时保留原样">失败时保留原样</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/spill/spill-policy/README.md#L63-L65"><code>README.md:63-65</code></a>：</p>
+<blockquote>
+<p>A missing owner or spill backend, failed storage, missing route image pricing, or unavailable execution-world image path <strong>logs a warning and keeps the original content</strong>. <strong>The policy never substitutes an unreadable path for an image.</strong></p>
+</blockquote>
+<p><strong>所有失败路径都退化为"不溢出"</strong> —— 因为溢出是<strong>优化</strong>，不是正确性要求。而最后一句是一条硬规则：<strong>绝不拿一个读不到的路径替换掉图片</strong>。</p>
+<h3 id="边界情况">边界情况</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/spill/spill-policy/README.md#L57"><code>README.md:57</code></a>：</p>
+<blockquote>
+<p>A notice-only result is allowed when no preview fits; <strong>if the notice itself exceeds the cap, the original content stays visible</strong>.</p>
+</blockquote>
+<p><strong>如果连通知都超预算，就放弃溢出。</strong> 这是一个"预算不足时不硬塞"的收敛条件——否则会陷入"为了压缩而生成的文本比原文还大"的荒谬情况。</p>
+<hr />
+<h2 id="148-session-title不进模型输入的持久状态">14.8 <code>session-title</code>：不进模型输入的持久状态</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-title/README.md#L12"><code>session-title/README.md:12</code></a>：</p>
+<blockquote>
+<p>Use <code>dsh-session-title</code> to give each session a client-visible title from <strong>the first eligible human message</strong>, <strong>an optional asynchronous generator</strong>, or <strong>an explicit user rename</strong>. Accepted titles <strong>persist through replay, resume, and paging but never enter model input</strong>. Automatic generation <strong>never delays the main agent response</strong>, and <strong>newer title requests supersede older work</strong>.</p>
+</blockquote>
+<p>三个来源，<strong>最新者胜</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>何时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>内置兜底</td>
+<td>首条合格人类消息的开头几个词（受长度上限约束）</td>
+</tr>
+<tr>
+<td>注册的 provider</td>
+<td>异步生成</td>
+</tr>
+<tr>
+<td>显式 <code>rename()</code></td>
+<td>用户手动</td>
+</tr>
+</tbody>
+</table>
+<p>三条设计点：</p>
+<ol>
+<li><strong>永不进模型输入</strong> —— 所以它不影响 token、不影响缓存、不影响模型行为。</li>
+<li><strong>异步生成不阻塞主响应</strong> —— 标题是 UI 需求，不该让模型等待。</li>
+<li><strong>只有 <code>user/message</code> 的文本块合格</strong>，空或非文本提示词会<strong>等后续合格输入</strong>。</li>
+</ol>
+<p>还有一条"钉住"语义（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-title/README.md#L32"><code>README.md:32</code></a>）：</p>
+<blockquote>
+<p>A user-sourced latest title <strong>pins</strong> the session — later user messages schedule no automatic revision, and <strong>an explicit <code>refresh()</code> remains the deliberate unpin</strong>.</p>
+</blockquote>
+<p><strong>用户手动改了标题就"钉住"</strong>，后续消息不会自动改它；想恢复自动生成必须显式 <code>refresh()</code>。这避免了"用户精心起的名字被下一条消息覆盖"。</p>
+<hr />
+<h2 id="149-扩展点与定制指引">14.9 扩展点与定制指引</h2>
+<table>
+<thead>
+<tr>
+<th>你想做的事</th>
+<th>怎么做</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>换摘要后端（模板 / 远程服务）</td>
+<td>继承 <code>CompactionEngine</code>，实现三个操作</td>
+<td>必须在摘要让出<strong>之前</strong>追加 <code>compaction/start</code></td>
+</tr>
+<tr>
+<td>压缩显式区间</td>
+<td><code>compactRegion(start, end, ...)</code></td>
+<td>边界<strong>按 surface 位置</strong>；必须工具配对平衡</td>
+</tr>
+<tr>
+<td>让压缩更早/更晚触发</td>
+<td><code>thresholdRatio</code> / <code>headroomTokens</code></td>
+<td>小窗口模型必须显式配 <code>headroomTokens</code></td>
+</tr>
+<tr>
+<td>给单个模型单独设策略</td>
+<td><code>modelPolicies[]</code></td>
+<td>重复的 per-model 覆盖会在加载时报错</td>
+</tr>
+<tr>
+<td>先裁长输出再压缩</td>
+<td>挂 <code>compaction-tool-result-pruner</code></td>
+<td>修剪不需要模型调用，优先于摘要</td>
+</tr>
+<tr>
+<td>图片超预算时自动卸载</td>
+<td>挂 <code>compaction-image-offload</code></td>
+<td>它监听 <code>agent/request-error</code></td>
+</tr>
+<tr>
+<td>让 UI 显示占用率</td>
+<td>读 <code>contextPressure</code> 投影</td>
+<td><strong>占用率不是账单记录</strong>；不要用它做决策</td>
+</tr>
+<tr>
+<td>需要精确 token 数</td>
+<td>用 provider 自己的 tokenizer</td>
+<td>内置启发式对中文和 JSON schema 严重低估</td>
+</tr>
+<tr>
+<td>给超长工具结果溢出</td>
+<td>挂 spill backend + <code>spill-policy</code></td>
+<td>任何失败都保留原始内容</td>
+</tr>
+<tr>
+<td>让标题不进模型</td>
+<td>挂 <code>session-title</code></td>
+<td>天然不进；用户 rename 会钉住</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1410-本章自检">14.10 本章自检</h2>
+<ol>
+<li><code>CompactionEngine</code> 的三个抽象操作分别服务什么场景？</li>
+<li>为什么说"日志里的 <code>compaction/start</code>/<code>end</code> 括号就是锁"？它比内存锁好在哪？</li>
+<li>压缩崩在括号中间会怎样？为什么这比"谎称成功的 end"好？</li>
+<li>怎么区分"活的 start"和"上一个生命周期遗留的 start"？</li>
+<li>为什么摘要骑在 <code>user/message</code> 替换上，而不是新造一个事件类型？</li>
+<li>压缩边界为什么按 surface 位置而不是 seq 数值定位？</li>
+<li><code>tool-pairing</code> 为什么用内容算平衡而不是步骤标记？</li>
+<li>"N 个事件有 N+1 个切点"是什么意思？</li>
+<li><code>compaction-basic</code> 的阈值公式为什么用 <code>min</code> 而不是两个条件之一？</li>
+<li>模型切换时为什么在 <code>agent/pre-step</code> 测量？好处是什么？</li>
+<li>为什么"新选的模型在它答过一次之前不参与摘要"？</li>
+<li><code>token-meter</code> 的"重放"是什么意思？三个性质分别有什么价值？</li>
+<li>复用 provider usage 的两个条件是什么？为什么需要第二个？</li>
+<li>为什么"成功调用之后 surface 增量是零"？</li>
+<li>占用率为什么"不是账单记录"？</li>
+<li>spill 为什么"两端各得一半"？图片为什么整存整弃？</li>
+<li>spill 的失败为什么一律保留原始内容？"never substitutes an unreadable path for an image" 在防什么？</li>
+<li>什么情况下 spill 会放弃溢出？</li>
+<li>会话标题为什么可以随便生成而不影响模型？</li>
+</ol>
+<hr />
+<h2 id="下一章">下一章</h2>
+<p>第 15 章讲<strong>目标与计划</strong>：<code>goal</code> / <code>todo</code> / <code>plan</code> / <code>schedule</code> / <code>deliverables</code>。你会看到"同会话目标"作为<strong>状态</strong>（不是调度器）怎么跨轮次续行、<code>todo_write</code> 的整表语义、plan 模式的审查弧线、定时任务怎么落成普通对话投递，以及 <code>present</code> 交付的文件怎么被 Host 服务。</p>
+</article>
+<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#141-四个机制各管什么">14.1 四个机制各管什么</a></li><li><a href="#142-compaction一个-seam-加四个配套包">14.2 compaction：一个 seam 加四个配套包</a></li><li><a href="#143-tool-pairing安全边界靠内容判断">14.3 tool-pairing：安全边界靠内容判断</a></li><li><a href="#144-compaction-basic阈值公式">14.4 compaction-basic：阈值公式</a></li><li><a href="#145-配套pruner-与-image-offload">14.5 配套：pruner 与 image-offload</a></li><li><a href="#146-token-meter重放测量">14.6 token-meter：重放测量</a></li><li><a href="#147-spill超长输出溢出到文件">14.7 spill：超长输出溢出到文件</a></li><li><a href="#148-session-title不进模型输入的持久状态">14.8 session-title：不进模型输入的持久状态</a></li><li><a href="#149-扩展点与定制指引">14.9 扩展点与定制指引</a></li><li><a href="#1410-本章自检">14.10 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
+<div class="nav nav-next"><a href="15-goal-plan.html"><span>下一章 →</span>第 15 章 目标与计划：goal / todo / plan /…</a></div>
+</main>
+<footer>
+  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
+     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
+     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
+</footer>
+</body>
+</html>

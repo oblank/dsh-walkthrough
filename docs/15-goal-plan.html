@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>第 15 章 目标与计划：goal / todo / plan / schedule / deliverables</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
+<meta name="theme-color" content="#0969da">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="index.html">目录</a>
+  <span class="crumb">第 15 章 目标与计划：goal / todo / plan / schedule / deliverables</span>
+</header>
+<main>
+<div class="nav nav-prev"><a href="14-context-governance.html"><span>← 上一章</span>第 14 章 上下文治理：compaction / token-m…</a></div>
+<article>
+<h1 id="第-15-章-目标与计划goal-todo-plan-schedule-deliverables">第 15 章 目标与计划：goal / todo / plan / schedule / deliverables</h1>
+<blockquote>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal"><code>packages/goal</code></a>（4 个包）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/todo"><code>packages/todo</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/plan"><code>packages/plan</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule"><code>packages/schedule</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/deliverables"><code>packages/deliverables</code></a>（3 个包）
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/goal.zh.md"><code>docs/subsystems/goal.zh.md</code></a>（313 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/plan.zh.md"><code>plan.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/schedule.zh.md"><code>schedule.zh.md</code></a> · 各包 README</p>
+</blockquote>
+<h2 id="本章目标">本章目标</h2>
+<p>前 14 章讲的是一个 agent 怎么<strong>做事</strong>。本章讲它怎么<strong>记住要做什么</strong>。读完你能回答：</p>
+<ol>
+<li>为什么说 goal 是<strong>状态</strong>而不是调度器？<code>activation</code> 为什么<strong>不持久</strong>？</li>
+<li>"Goal Round" 和普通轮次有什么区别？谁消耗 round 配额？</li>
+<li><code>goal-round-driver</code> 的"先预留、后准入"是什么意思？被拒的预留为什么不消耗轮号？</li>
+<li>为什么<strong>任何 session-start 边界之后 goal 都是 disarmed</strong>？这挡住了什么？</li>
+<li>取消为什么"<strong>永不自动重启</strong>"？不同取消原因的处理为什么不同？</li>
+<li><code>todo_write</code> 为什么每次都要发<strong>整张表</strong>？为什么不做增量？</li>
+<li><code>todo</code> 的提醒为什么<strong>不能读面向客户端的投影</strong>？</li>
+<li>plan 模式为什么是"<strong>软层</strong>"——它靠文本约束而不是限制能力？这个取舍的代价是什么？</li>
+<li><code>exit_plan_mode</code> 为什么要<strong>渐进披露</strong>？</li>
+<li>schedule 的"<strong>提交是分开的，崩溃可能重复投递</strong>"是什么意思？为什么不修？</li>
+<li><code>present</code> 为什么不复制文件内容？</li>
+</ol>
+<hr />
+<h2 id="151-五个机制的定位">15.1 五个机制的定位</h2>
+<table>
+<thead>
+<tr>
+<th>机制</th>
+<th>谁看</th>
+<th>生命周期</th>
+<th>持久位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal"><code>goal</code></a></td>
+<td>模型 + 人类</td>
+<td><strong>跨重启、跨 fork</strong></td>
+<td>会话日志（<code>goal/change</code>）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/todo"><code>todo</code></a></td>
+<td>模型 + UI</td>
+<td>单个会话</td>
+<td>会话日志（<code>todo/write</code>）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/plan"><code>plan</code></a></td>
+<td>模型 + 人类</td>
+<td>跨重启</td>
+<td>会话日志（<code>plan/mode</code>）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule"><code>schedule</code></a></td>
+<td>人类 + 模型</td>
+<td><strong>Host 级</strong></td>
+<td><strong>Host 存储域</strong>（不是会话日志）</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/deliverables"><code>deliverables</code></a></td>
+<td>人类</td>
+<td>单个轮次</td>
+<td>会话日志（两个事件）</td>
+</tr>
+</tbody>
+</table>
+<p>注意 <strong>schedule 是唯一存在 Host 存储域而不是会话日志里的</strong>——因为它的任务是跨会话的（可以投递到别的会话，甚至可以创建一个新会话）。</p>
+<hr />
+<h2 id="152-goal状态不是调度器">15.2 <code>goal</code>：状态，不是调度器</h2>
+<h3 id="一句话说清边界">一句话说清边界</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/README.md#L10-L12"><code>goal/README.md:10-12</code></a>：</p>
+<blockquote>
+<p>The goal group lets one agent session pursue a <strong>durable completion objective</strong> across restarts, resumes, and forks. ... <strong>Each session has only one current goal, and that goal records completion state rather than scheduling work; automatic continuation must therefore be enabled separately.</strong></p>
+</blockquote>
+<p>以及 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/goal/README.md#L28"><code>goal/README.md:28</code></a>：</p>
+<blockquote>
+<p>The package is a service: the model tools, the <code>/goal</code> command, and the continuation driver are <strong>separate packages that consume the same goal state</strong>, so <strong>mounting only this package stores and serves the goal without starting any work.</strong></p>
+</blockquote>
+<p><strong>这是本章最重要的一条分界：<code>ctx.goals</code> 只存状态。</strong> 自动续行是另一个包（<code>goal-round-driver</code>）。第 1 章那份术语表也把这层说死了：</p>
+<blockquote>
+<p>目标是一种<strong>状态，不是调度器</strong>，也不是一段独立对话；会话日志仍是其真源。</p>
+</blockquote>
+<h3 id="四个持久阶段-一个不持久的标志">四个持久阶段 + 一个不持久的标志</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/goal/README.md#L56"><code>goal/README.md:56-56</code></a>：</p>
+<blockquote>
+<p>A goal moves through <strong>four durable phases</strong> — <code>active</code>, <code>paused</code>, <code>blocked</code>, <code>complete</code> — plus a <strong>process-local flag</strong> that says whether automatic continuation is <strong>armed</strong>.</p>
+</blockquote>
+<p>七个动词：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create</code></td>
+<td>开一个 active 目标（含目标与轮次上限）</td>
+</tr>
+<tr>
+<td><code>edit</code></td>
+<td>改目标/上限，<strong>不改阶段</strong></td>
+</tr>
+<tr>
+<td><code>pause</code></td>
+<td>停自动续行，保留状态</td>
+</tr>
+<tr>
+<td><code>resume</code></td>
+<td>重启续行；也用于在 resume/fork 之后<strong>重新 arm</strong> 一个 active 目标</td>
+</tr>
+<tr>
+<td><code>complete</code></td>
+<td>标记达成并停续行</td>
+</tr>
+<tr>
+<td><code>block</code></td>
+<td>记一个稳定的阻塞码与说明</td>
+</tr>
+<tr>
+<td><code>clear</code></td>
+<td>移除当前目标；<strong>历史留在日志里</strong></td>
+</tr>
+</tbody>
+</table>
+<p>前四个（pause / complete / block / clear）都<strong>解除续行</strong>。</p>
+<h3 id="block-为什么要带策略拥有的码"><code>block</code> 为什么要带"策略拥有的码"</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/goal/README.md#L68"><code>goal/README.md:68</code></a>：</p>
+<blockquote>
+<p><strong>Blocking is the one phase that keeps a policy-owned lower-kebab-case code and a free-form explanation</strong>, so <strong>provider limits, exhausted budgets, execution errors, and requests for human input share a single durable phase instead of multiplying lifecycle states.</strong></p>
+</blockquote>
+<p><strong>只用 <code>blocked</code> 一个阶段，而不是为每种原因各造一个阶段</strong>——比如"额度耗尽""需要人回答""执行出错"共用 <code>blocked</code> + 一个码。这是一个克制的设计：<strong>阶段数量不随原因数量增长。</strong></p>
+<p>而 <code>resume</code> 会<strong>清掉之前的阻塞原因</strong>：</p>
+<blockquote>
+<p>Resume accepts a stopped goal, or an active but disarmed one, <strong>only while the round cap has remaining capacity</strong>, and it <strong>clears any former blocker reason</strong>.</p>
+</blockquote>
+<h3 id="什么活下来什么不活">什么活下来、什么不活</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/goal/README.md#L72"><code>goal/README.md:72</code></a>：</p>
+<blockquote>
+<p>Every accepted change is recorded durably in the session log — <strong>the only store of goal state</strong> — so goal state <strong>never depends on transient message delivery</strong>. After session resume or fork, the goal, its phase, its revisions, and its admitted-round count are all still there. <strong>Automatic continuation is the exception</strong>: an active goal is <strong>disarmed after any session-start edge</strong>, so <strong>the agent does not continue on its own until someone explicitly resumes it.</strong></p>
+</blockquote>
+<p>两半：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>持久</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目标、阶段、修订号、已准入轮数</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong><code>activation</code>（armed / disarmed）</strong></td>
+<td>❌ <strong>进程本地</strong></td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/goal/README.md#L82"><code>goal/README.md:82</code></a> 的代码块里明确标了：</p>
+<pre><code class="language-text">view.activation    // 'armed' | 'disarmed' — not persisted
+</code></pre>
+<p><strong>这是刻意的安全设计。</strong> 第 1 章的术语表把这层意义写全了：</p>
+<blockquote>
+<p>激活态为 <code>armed</code> 或 <code>disarmed</code>；它<strong>有意不参与持久回放</strong>，因此在<strong>恢复或 fork 后，只有随后通过 <code>/goal</code> 或模型工具执行一次经人类授权的恢复变更</strong>，自动工作才能开始。</p>
+</blockquote>
+<p><strong>理由</strong>：一个自动续行的目标如果持久化了 arming 状态，那么"桌面端崩溃重启 → 自动继续烧 token"就成了默认行为。而<strong>要求一次显式 resume</strong>，等于要求一个人类（或明确授权的一步）重新确认。</p>
+<h3 id="陈旧修订号必须报错">陈旧修订号必须报错</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/goal/README.md#L76"><code>goal/README.md:76</code></a>：</p>
+<blockquote>
+<p>Mutations must carry the exact <code>{ id, revision }</code> from that view, so <strong>a consumer holding older state receives a clear stale-revision error instead of silently overwriting newer state</strong>.</p>
+</blockquote>
+<p><strong>又是乐观并发</strong>（第 9 章 <code>FS_STALE_VERSION</code>、第 10 章 <code>TEAM_TASK_STALE_REVISION</code>、第 13 章 revision 是同一族）。<strong>"不能静默覆盖更新状态"在 DSH 里是反复出现的原则。</strong></p>
+<h3 id="投影与合规点">投影与合规点</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/goal/README.md#L52"><code>goal/README.md:52</code></a>：</p>
+<blockquote>
+<p><code>GoalService</code> <strong>requires</strong> <code>ctx.sessionProjections</code> and registers the <code>goal</code> projection unit at startup; a composition that omits the projection registry <strong>cannot activate</strong> <code>ctx.goals</code>.</p>
+</blockquote>
+<p>投影单元的 host 状态保留"最新有效目标、<strong>每个曾用过的 goal id</strong>、<strong>第一个严格重放失败</strong>"。第 2、3 项很值得注意：</p>
+<ul>
+<li><strong>保留所有曾用过的 goal id</strong> —— 这样"一个被 clear 的旧帽子不能在之后被复用"，也保证了 <code>goal</code> 引用在重放时稳定。</li>
+<li><strong>保留第一个重放失败</strong> —— 坏数据只记第一个位置，后续照常（第 14 章 token-meter 用了同一个模式）。</li>
+</ul>
+<hr />
+<h2 id="153-goal-round-driver自动续行怎么不出竞态">15.3 <code>goal-round-driver</code>：自动续行怎么不出竞态</h2>
+<h3 id="一次-round-做什么">一次 round 做什么</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/goal-round-driver/README.md#L49"><code>goal-round-driver/README.md:49</code></a>：</p>
+<blockquote>
+<p>With an <strong>exact live agent idle</strong>, an <strong>active armed goal</strong>, and <strong>remaining capacity</strong>, the driver queues <strong>one goal-round prompt</strong>. It names the JSON-quoted objective, round number, and cap, and tells the model to <strong>use current workspace, tool results, and durable state as authority</strong>. An accepted round <strong>starts a distinct request series</strong>, so Chat renders its <strong>self-contained request header</strong> before the goal message. The round enters history as a <strong>goal-sourced user message</strong>; <strong>only an entered goal message consumes the cap</strong>, while human messages and stale reservations do not.</p>
+</blockquote>
+<p>四个条件缺一不可：<strong>确切的活跃 agent</strong> + <strong>idle</strong> + <strong>active 且 armed 的目标</strong> + <strong>还有配额</strong>。</p>
+<p>而"<strong>只有真正进入历史的 goal 消息才消耗配额</strong>"是个重要细节——<strong>预留不算</strong>。</p>
+<h3 id="三个机制">三个机制</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/goal-round-driver/README.md#L71-L74"><code>goal-round-driver/README.md:71-74</code></a>：</p>
+<p><strong>① 先预留，后准入</strong></p>
+<blockquote>
+<p>At idle the driver <strong>reserves</strong> <code>roundsStarted + 1</code> for the current <code>{ goalId, revision }</code>, queues one <code>&lt;goal_round&gt;</code> prompt with a goal message source, and <strong>only an entered <code>user/message</code> increments <code>roundsStarted</code></strong>. <strong>A reservation rejected as stale does not consume the round number.</strong></p>
+</blockquote>
+<p><strong>② 竞态栅栏</strong></p>
+<blockquote>
+<p>The <code>agent/pre-step</code> listener <strong>verifies the complete claimed record against the current goal both before and after downstream listeners</strong>, so a <strong>stale, cancelled, or competing prompt is rejected before its step enters</strong>. <strong>Human work that arrives before a reservation makes automatic work yield until the agent is idle again.</strong></p>
+</blockquote>
+<p><strong>"前后各校验一次"</strong> —— 这对应第 6 章那个窗口：<code>agent/pre-step</code> 是 waterfall，下游监听器可能改动消息甚至改写 <code>enter</code> 决策。<strong>校验点的选择直接决定了竞态能不能漏过去。</strong></p>
+<p>而第二条是<strong>礼让</strong>：人类的活儿先到，自动工作就让路。</p>
+<p><strong>③ 耐久性检查点</strong></p>
+<blockquote>
+<p><code>goal/changed</code> creates <strong>a durability obligation</strong>: before queuing work the driver <strong>awaits <code>ctx.sessions.flush()</code> and rechecks the goal revision and competing input after the await</strong>. <strong>A flush failure arriving through <code>agent/error</code> disarms continuation before another round can start.</strong></p>
+</blockquote>
+<p><strong>await 之后还要复查</strong> —— 因为"等落盘"期间可能有人改了目标或塞了输入。</p>
+<p><strong>④ fail-closed 拆除</strong></p>
+<blockquote>
+<p>Teardown <strong>closes admission, disarms every live goal, cancels active work with the <code>parent</code> cause</strong>, and awaits the driver plus agent quiescence <strong>while its event fence remains installed</strong>.</p>
+</blockquote>
+<p><strong>先关准入、再解除所有目标的 arm、再取消活动工作、再等静默——而事件栅栏一直装着。</strong> 顺序是"从外到内"的：任何新工作都进不来，然后才拆内部的。</p>
+<h3 id="什么时候停">什么时候停</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/goal-round-driver/README.md#L53"><code>goal-round-driver/README.md:53</code></a> 是一段信息量很大的规则集合：</p>
+<blockquote>
+<p>A round starts only at <strong>whole-agent idle</strong> and, when the subagent service is loaded, <strong>only after the agent's progressing descendants settle</strong>; <strong>completion, pause, and blocking suppress continuation</strong>; a <strong>host-initiated pause also aborts the turn already running</strong>, while a <strong>model-initiated pause inside its own turn finishes normally</strong>. An edit only invalidates an in-flight round through the <strong>revision fence</strong>. The driver also stops on its own when a turn ends on <strong>max tokens</strong>, a <strong>durability write fails</strong>, the agent is <strong>cancelled</strong>, the <strong>plugin unloads</strong>, or the <strong>round cap is exhausted</strong> — at the cap it records a blocker with the stable code <code>round-limit</code>.</p>
+</blockquote>
+<p>拆成几组：</p>
+<table>
+<thead>
+<tr>
+<th>条件</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agent 不空闲 / 有子 agent 在跑</td>
+<td>不开新一轮</td>
+</tr>
+<tr>
+<td>complete / pause / block</td>
+<td>抑制续行</td>
+</tr>
+<tr>
+<td><strong>host 发起的 pause</strong></td>
+<td><strong>连正在跑的轮次也中止</strong></td>
+</tr>
+<tr>
+<td><strong>模型自己在轮次内发起的 pause</strong></td>
+<td><strong>让轮次正常跑完</strong></td>
+</tr>
+<tr>
+<td>一轮因 <strong>max-tokens</strong> 结束</td>
+<td>停（对应第 6 章那个"粘性"结果）</td>
+</tr>
+<tr>
+<td>耐久写入失败</td>
+<td>停</td>
+</tr>
+<tr>
+<td>插件卸载</td>
+<td>停</td>
+</tr>
+<tr>
+<td>轮次用尽</td>
+<td>停，并记 <code>round-limit</code> 阻塞码</td>
+</tr>
+</tbody>
+</table>
+<p><strong>"host 发起的 pause 会中止当前轮次，模型自己发起的 pause 会让当前轮次跑完"</strong> —— 这个不对称很有道理：人类想立刻停，模型只是表示"这一轮做完就别继续了"。</p>
+<h3 id="取消的三种命运">取消的三种命运</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/goal-round-driver/README.md#L53"><code>goal-round-driver/README.md:53</code></a> 继续：</p>
+<blockquote>
+<p><strong>Cancellation never auto-restarts a round</strong>: a goal whose round was under way is <strong>paused at the next idle point</strong>, and a <strong>cancellation unrelated to a goal attempt only disarms continuation</strong>. <strong>Agent disposal, such as a graceful process shutdown or a reload of the plugin that owns the Agent, aborts the round with the <code>disposed</code> cause and only disarms continuation, so the goal stays active</strong>, as on plugin unload; <strong>user, parent, and hook cancellations still pause it.</strong></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>取消原因</th>
+<th>目标结局</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用户 / 父级 / hook 取消</td>
+<td><strong>暂停</strong>（paused）</td>
+</tr>
+<tr>
+<td><strong>agent 被销毁</strong>（优雅关闭、插件重载）</td>
+<td><strong>只解除 arm，目标保持 active</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么"销毁"不暂停目标？</strong> 因为销毁是<strong>环境事件</strong>（进程关了、插件重载了），不是"有人决定放弃这件事"。<strong>如果把环境事件也当成用户意图，那么每次重启都会把一个目标暂停掉。</strong></p>
+<p>还有一条很细的收尾：</p>
+<blockquote>
+<p>A round prompt still queued when the agent reaches idle is <strong>removed from the inbox</strong>, so <strong>later human input does not wait behind it</strong>; when the cancelled turn belonged to other work, <strong>continuation is disarmed rather than paused</strong>.</p>
+</blockquote>
+<p><strong>队列里还没跑的 goal 提示会被撤掉</strong> —— 否则人类的输入要排在一个已经无意义的提示后面。</p>
+<h3 id="恢复fork卸载之后">恢复、fork、卸载之后</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/goal-round-driver/README.md#L57"><code>goal-round-driver/README.md:57</code></a>：</p>
+<blockquote>
+<p>Mounting the driver over an existing agent <strong>never arms a goal</strong>, and after session resume or fork <strong>an active goal stays disarmed until an explicit human-authorized resume</strong> — <strong>the driver never revives work on its own</strong>. <strong>Unloading the plugin cancels any in-flight round and ensures no later round starts.</strong></p>
+</blockquote>
+<p><strong>"driver 从不自己复活工作。"</strong> 这句话是整段的核心。和第 18-19 章会讲的 <code>cancel</code> / <code>dispose</code> 语义一起，构成了一条一致的原则：<strong>自动化的边界必须由一次显式动作打开。</strong></p>
+<hr />
+<h2 id="154-todo整表替换">15.4 <code>todo</code>：整表替换</h2>
+<h3 id="为什么是整表">为什么是整表</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/todo/tool-todo/README.md#L32"><code>tool-todo/README.md:32</code></a>：</p>
+<blockquote>
+<p>Choose it when <strong>one agent session should own the task list and whole-list updates are fine</strong> — the common shape for planning tools. <strong>Avoid it when several agents must share one list or when you need per-item edits</strong>: the list belongs to one agent and <strong>every update replaces the whole list</strong>.</p>
+</blockquote>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/todo/tool-todo/README.md#L61"><code>README.md:61</code></a>：</p>
+<blockquote>
+<p>The agent sends the <strong>ENTIRE list on every update</strong>; the new list replaces the previous one, so <strong>there are no partial updates or per-item edits</strong>. Each item is <strong>a short task description plus a status</strong> of <code>pending</code>, <code>in_progress</code>, or <code>completed</code>. A successful update returns the new counts — <strong><code>Updated todo list: &lt;pending&gt; pending, &lt;inProgress&gt; in progress, &lt;completed&gt; completed.</code></strong></p>
+</blockquote>
+<p><strong>整表替换换来的是"没有并发合并问题"</strong>：新状态完全由这一次调用决定。代价是"必须重发全部"，但对于一个规划工具（通常 3-15 项）这个代价可忽略。</p>
+<p>而且<strong>记录会持久化整个新状态</strong>——这正好满足第 13 章投影那条硬规则（"状态事件必须携带完整新状态，绝不能是裸增量"）：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/todo/tool-todo/README.md#L73"><code>README.md:73</code></a>：</p>
+<blockquote>
+<p>The session log is <strong>the scheduling authority</strong>. When reminders are enabled, the plugin registers a <strong>host-only <code>todoReminder</code> unit</strong> on <code>ctx.sessionProjections</code> that folds <code>todo/write</code>, its own <code>todo-reminder</code> snapshot messages, and <code>assistant/message</code> records <strong>without adding a wire view</strong>. A reopened Session, a compacted conversation, and a checkpoint-restored Session therefore preserve both the current writer-authored list and reminder cadence <strong>without a second authoritative Todo copy or a new session event</strong>.</p>
+</blockquote>
+<p><strong>不新增事件类型、不搞第二份权威副本</strong> —— 提醒的节奏完全从日志折叠出来。</p>
+<h3 id="allowparallelinprogress-必须显式配置"><code>allowParallelInProgress</code> 必须显式配置</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/todo/tool-todo/README.md#L36"><code>README.md:36</code></a>：</p>
+<blockquote>
+<p><code>allowParallelInProgress</code> is <strong>required with no default</strong>: <strong>a composition that omits it fails at load, and a non-boolean value is rejected.</strong></p>
+</blockquote>
+<p><strong>没有默认值，漏了就在加载时失败。</strong> 为什么这么严？因为它<strong>同时决定模型描述里的措辞</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/todo/tool-todo/README.md#L52"><code>README.md:52</code></a>：<code>also selects the active-status clause of the model description</code>）——也就是说它影响<strong>模型看到的东西</strong>。<strong>影响模型可见内容的配置不能有隐式默认值</strong>，否则同类部署之间的模型行为会不一样而没人知道。</p>
+<h3 id="提醒的三个触发条件">提醒的三个触发条件</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/todo/tool-todo/README.md#L69"><code>README.md:69</code></a>：</p>
+<blockquote>
+<p>a reminder becomes due <strong>only when</strong> the latest <code>todo/write</code> contains <strong>at least one <code>pending</code> or <code>in_progress</code> item</strong>, <strong>at least <code>reminder.intervalSteps</code> later <code>assistant/message</code> records exist</strong>, and <strong>the current agent's tool view still exposes <code>todo_write</code></strong>.</p>
+</blockquote>
+<p><strong>三个条件</strong>：还有未完成项、已经过够多步、而且这个 agent 现在<strong>确实还能调</strong> <code>todo_write</code>。第三条很实际——如果工具被 restrict 掉了，提醒它去更新清单是没意义的。</p>
+<p>重置规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/todo/tool-todo/README.md#L71"><code>README.md:71</code></a>）：</p>
+<blockquote>
+<p>Every <code>todo/write</code> resets the count. A replacement containing <strong>only <code>completed</code> items, or an empty replacement</strong>, also <strong>disarms reminders until a later unfinished list is written</strong>. A delivered reminder resets the count again.</p>
+</blockquote>
+<p><strong>全是完成项或空表都会解除提醒</strong> —— 因为没什么要提醒的。</p>
+<h3 id="提醒为什么不读客户端投影">提醒为什么不读客户端投影</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/todo/tool-todo/README.md#L73"><code>README.md:73</code></a>：</p>
+<blockquote>
+<p>The client-facing <code>todos</code> projection <strong>clears at the next <code>turn/start</code></strong>, and <strong>reminders deliberately do not read it because an unfinished writer-authored list can still need reconciliation in a later turn</strong>.</p>
+</blockquote>
+<p><strong>客户端投影在新轮次开始时清空</strong>（UI 上"这一轮的清单"翻页了），但<strong>写入者那份未完成的清单仍然需要被对账</strong>。所以两者是不同的数据，提醒必须读日志折叠出来的那一份。</p>
+<hr />
+<h2 id="155-plan软层约束">15.5 <code>plan</code>：软层约束</h2>
+<h3 id="它是产品包不是-seam">它是产品包，不是 seam</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/plan/plan-mode/README.md#L81"><code>plan-mode/README.md:81</code></a>：</p>
+<blockquote>
+<p>Plan mode is <strong>a product package, not a capability seam</strong>: there is <strong>no swappable backend</strong>, so the state, guidance, command, and exit tool live in one place.</p>
+</blockquote>
+<p><strong>不是每个东西都该做成 seam。</strong> 换不了的东西做成 seam 只会增加间接层。</p>
+<h3 id="它不限制能力">它不限制能力</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/plan/plan-mode/README.md#L32"><code>README.md:32</code></a>：</p>
+<blockquote>
+<p><strong>It does not restrict the agent: every tool stays callable</strong>, so <strong>use sandbox mode and approval prompts when you need enforced limits.</strong></p>
+</blockquote>
+<p>以及设计哲学那段（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/plan/plan-mode/README.md#L81"><code>README.md:81</code></a>）：</p>
+<blockquote>
+<p><strong>Guidance is a soft layer</strong> — the package registers <strong>one prompt section and one tool</strong>, and <strong>restrains through text rather than filtering capabilities</strong>.</p>
+</blockquote>
+<p><strong>这是本章最需要想清楚的一个取舍。</strong></p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>效果</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>用 <code>tools.restrict</code> 禁掉写操作</td>
+<td><strong>强制</strong></td>
+<td>探索阶段也没法写临时文件了</td>
+</tr>
+<tr>
+<td>只加一段提示词</td>
+<td><strong>软</strong>，可能不遵守</td>
+<td>需要"审查"这一步兜底</td>
+</tr>
+</tbody>
+</table>
+<p>DSH 选了后者，并把兜底放在<strong>审查弧线</strong>上：agent 走完规划后必须调 <code>exit_plan_mode</code> 把它交出来给人审批。<strong>约束不靠能力限制，靠流程上的一个必经节点。</strong></p>
+<p>这也解释了它为什么强调"需要强制限制就用沙箱和审批"——<strong>plan 模式解决的是"流程顺序"，不是"权限"。</strong></p>
+<h3 id="状态是一个-log-only-整值事件">状态是一个 log-only 整值事件</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/plan/plan-mode/README.md#L85"><code>README.md:85</code></a>：</p>
+<blockquote>
+<p>The package persists <strong>one log-only whole-value event, <code>plan/mode</code></strong>, and <strong>the last logged value is the state</strong>. A mode change <strong>appends immediately when no turn is open</strong>; <strong>during an open turn it stays pending until the next accepted in-turn pre-step</strong> — the only append point while an agent runs — and <strong>an append failure cannot block the turn</strong>.</p>
+</blockquote>
+<p>三个点：</p>
+<ol>
+<li><strong>整值事件</strong>（符合第 13 章那条投影规则）。</li>
+<li><strong>追加时机受轮次状态约束</strong>：没有打开的轮次就立刻追加；有打开的轮次就<strong>等到下一个被接受的 in-turn pre-step</strong>——因为那是"agent 运行期间唯一的追加点"（第 6 章讲过）。</li>
+<li><strong>追加失败不能阻塞轮次</strong> —— 状态记录失败不该让模型的工作停下来。</li>
+</ol>
+<p>而 <code>pending</code> 是<strong>纯重放量</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/plan/plan-mode/README.md#L99"><code>README.md:99</code></a>）：</p>
+<blockquote>
+<p>derives <code>{ active, pending }</code> for <code>view</code>, where <code>pending</code> is true <strong>only while an unsettled or successful selection differs from the logged state</strong> — <strong>a pure replay quantity recoverable from the log alone</strong>.</p>
+</blockquote>
+<p><strong>"你点的模式切换还没生效"也是一个可以从日志推导出来的状态</strong>，不需要额外的内存状态。</p>
+<h3 id="plan-的三种输入"><code>/plan</code> 的三种输入</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/plan/plan-mode/README.md#L89"><code>README.md:89</code></a>：</p>
+<blockquote>
+<p>It maps <strong>bare <code>/plan</code></strong> to active, <strong>the exact argument <code>off</code></strong> to inactive without model input, and <strong>any other non-empty argument</strong> to active plus the trimmed text submitted through <strong><code>agent.steer()</code></strong> as the next step's ordinary logged user message.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/plan</code></td>
+<td>进入 plan 模式</td>
+</tr>
+<tr>
+<td><code>/plan off</code></td>
+<td>直接退出（无模型输入）</td>
+</tr>
+<tr>
+<td><code>/plan &lt;文本&gt;</code></td>
+<td>进入 + 把文本作为下一步的用户消息</td>
+</tr>
+</tbody>
+</table>
+<p>第三条用的是第 6 章的 <code>agent.steer()</code>——<strong>所以它是一条正常的、被记入日志的用户消息</strong>，不是特殊通道。</p>
+<p>而 <code>/plan off</code> 带附件会被拒（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/plan/plan-mode/README.md#L57"><code>README.md:57</code></a>）："rejected <strong>before</strong> the mode changes, so the draft and cards remain available"——<strong>在改变状态之前拒绝，草稿不会丢</strong>。</p>
+<h3 id="渐进披露的-exit_plan_mode">渐进披露的 <code>exit_plan_mode</code></h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/plan/plan-mode/README.md#L93"><code>README.md:93</code></a>：</p>
+<blockquote>
+<p><code>exit_plan_mode</code> is <strong>disclosed progressively</strong>: the service registers it in an <code>AgentToolRegistry</code> and <strong>adds it for an Agent once the Agent's selected plan state is active or its Session has entered plan mode</strong>, so <strong>entering plan mode the first time adds it together with the guidance, and later transitions change only the guidance</strong>; <strong>cancelling a first entry before it is appended removes it again</strong>.</p>
+</blockquote>
+<p><strong>模型的工具列表里只在 plan 模式激活时才有 <code>exit_plan_mode</code>。</strong> 好处是：</p>
+<ul>
+<li><strong>不在 plan 模式时，模型甚至不知道这个工具存在</strong>（省 token，也减少误用）。</li>
+<li>第一次进入时"工具 + 指引"一起加；之后的模式切换只改指引文字。</li>
+</ul>
+<p>而审查是通过<strong>用户问题通道</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/plan/plan-mode/README.md#L93"><code>README.md:93</code></a>）：</p>
+<blockquote>
+<p>An approved review records a <strong>silent pending exit</strong> that the next accepted in-turn pre-step appends, <strong>keeping plan guidance for the rest of the current tool batch</strong>. Without a user-questions channel (<code>ToolContextUnavailableError</code>), or after a service reload while the review is pending (<code>PLAN_REVIEW_INTERRUPTED</code>), <strong>the call fails closed and <code>/plan off</code> remains the manual escape</strong>.</p>
+</blockquote>
+<p><strong>批准之后不立刻退出，而是记一个"静默待退出"</strong>，等下一个 pre-step 才追加——<strong>这样当前这批工具调用仍然在 plan 指引下跑完</strong>。而<strong>没有交互审查通道时 fail closed</strong>，<code>/plan off</code> 是手动退路。</p>
+<h3 id="一个必须等的加载顺序">一个必须等的加载顺序</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/plan/plan-mode/README.md#L97"><code>README.md:97</code></a>：</p>
+<blockquote>
+<p>The package <strong>requires</strong> <code>ctx.sessionProjections</code> and <strong>awaits registration of the <code>plan</code> unit during activation</strong>. Its prompt section is registered <strong>before</strong> that wait. Agent prompt assembly, the <code>/plan</code> command, and <code>exit_plan_mode</code> <strong>fail with <code>PlanModeError</code> <code>PLAN_STATE_UNAVAILABLE</code> while the reader is unavailable</strong>, so <strong>a restored plan cannot run without its guidance</strong>.</p>
+</blockquote>
+<p><strong>投影不可用时，所有入口都失败</strong>——因为一个"恢复了 plan 状态但没有 plan 指引"的 agent 会以错误的方式行动。<strong>宁可不跑，也不在缺指引的情况下跑。</strong></p>
+<hr />
+<h2 id="156-schedulehost-级定时任务">15.6 <code>schedule</code>：Host 级定时任务</h2>
+<h3 id="七种时间规格">七种时间规格</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/schedule/README.md#L63"><code>schedule/README.md:63</code></a>：<code>timing.kind</code> 可选 <code>after</code> / <code>at</code> / <code>every</code> / <code>daily</code> / <code>weekly</code> / <code>cron</code> / <code>rrule</code>。</p>
+<p><strong>纯解析与有界递推算术在</strong> <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/util/time"><code>packages/util/time</code></a>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/schedule/README.md#L177"><code>README.md:177</code></a>）：</p>
+<blockquote>
+<p><strong>Shared <code>Cron</code> and <code>RRule</code> own pure parsing and bounded recurrence arithmetic</strong>; Schedule maps refusal reasons to its input errors and owns task policy, targets, and delivery floors.</p>
+</blockquote>
+<p><strong>又是"纯计算"与"策略/所有权"分离</strong>——和第 13 章"重放测量"是一致的取向：<strong>可以纯函数化的部分就纯函数化</strong>（好测试、可复用），策略和副作用留在拥有者。</p>
+<h3 id="三种投递目标">三种投递目标</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/schedule/README.md#L68"><code>README.md:68</code></a>：</p>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>session</code></td>
+<td>复用一个已存在、未归档、非委派的会话</td>
+</tr>
+<tr>
+<td><strong><code>new_once</code></strong>（默认）</td>
+<td><strong>预留一个会话 id，首次投递时创建，之后复用</strong></td>
+</tr>
+<tr>
+<td><code>new</code></td>
+<td><strong>每次投递都新建一个会话</strong></td>
+</tr>
+</tbody>
+</table>
+<p>而<strong>投递下限</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/schedule/README.md#L61"><code>README.md:61</code></a>）：<code>newSessionIntervalSeconds</code> 默认 60——<strong>防止 <code>new</code> 目标被高频重复触发而疯狂建会话。</strong></p>
+<h3 id="一条-fifo-串起所有写入">一条 FIFO 串起所有写入</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/schedule/README.md#L179"><code>README.md:179</code></a>：</p>
+<blockquote>
+<p><strong>Management and delivery writes share one Host FIFO.</strong> Mutations <strong>recheck cancellation and revisions before persistence</strong>; <strong>arming rechecks Session-target availability inside that queue.</strong></p>
+</blockquote>
+<p><strong>同一个 FIFO</strong>——所以"检查目标可用"和"写入"之间不会被别的操作插进来。这和第 10 章那个"到上限就拒绝不排队"的取向不同：<strong>这里排队是对的，因为串行化是正确性要求而不是瓶颈管理。</strong></p>
+<h3 id="诚实承认崩溃可能重复投递">诚实承认"崩溃可能重复投递"</h3>
+<p>这是本节最值得学的一句（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/schedule/README.md#L179"><code>README.md:179</code></a>）：</p>
+<blockquote>
+<p>Delivery stores a <code>new</code> target reservation before creation, enqueues a <code>schedule</code> message, awaits Session flush, then saves the receipt, stored instruction snapshot, and next occurrence or ended status. <strong>These separate commits can duplicate delivery after a crash.</strong></p>
+</blockquote>
+<p><strong>这几步提交是分开的，所以崩溃后可能重复投递一次。</strong> DSH 没有假装这是原子的，而是<strong>明确写出来</strong>。</p>
+<p>为什么不能修？因为跨"会话写入"和"Host 任务状态写入"的原子性需要分布式事务——<strong>而付出这个代价换取"极小概率的重复提醒"并不划算。</strong> 这是一个把成本与收益摊开来讲的取舍。</p>
+<p>配套的两条：</p>
+<ul>
+<li><strong>执行槽</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/schedule/README.md#L179"><code>README.md:179</code></a>）："Reused targets hold an execution slot until the Agent is idle; per-delivery targets can run concurrently."</li>
+<li><strong>没有通用重试</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/AGENTS.md"><code>packages/schedule/AGENTS.md</code></a>）："Failed delivery <strong>leaves the task stored and reports the failure</strong>. <strong>No generic retry loop.</strong>"</li>
+</ul>
+<p><strong>失败就留着任务并报告，不搞自动重试</strong> —— 因为重复投递已经是已知风险，再加自动重试会放大它。</p>
+<h3 id="回执不是完成">回执不是完成</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/AGENTS.md"><code>packages/schedule/AGENTS.md</code></a>：</p>
+<blockquote>
+<p><strong>A receipt is not model completion.</strong></p>
+</blockquote>
+<p><strong>收到投递回执不等于模型完成了工作。</strong> 这句话提醒不要把"送达"当成"达成"。</p>
+<h3 id="归档准入与不激活会话">归档准入与不激活会话</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/schedule/README.md#L185"><code>README.md:185</code></a>：</p>
+<blockquote>
+<p><code>archiveAdmission()</code> reports active tasks whose <code>session</code> or reserved <code>new_once</code> target has the matching Session id. ... <strong>Delivery refuses archived destination Sessions, including reserved retries. Reads and deletion never activate Sessions.</strong></p>
+</blockquote>
+<p><strong>读和删除永不激活会话</strong>（对应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/schedule/README.md#L68"><code>:68</code></a> 那句"unloaded targets are validated through the <strong>header-only</strong> <code>SessionPersistence.stat()</code> read <strong>without activation or history replay</strong>"）。<strong>因为查看一个定时任务不该把它的目标会话唤醒。</strong></p>
+<h3 id="source-投递">Source 投递</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/schedule/README.md#L190"><code>README.md:190</code></a>：插件可以声明 <code>schedule</code> 依赖并调 <code>ctx.schedule.submit(id, candidate)</code> 把一段文本投给一个已有任务。</p>
+<p>一些约束（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/schedule/schedule/README.md#L228"><code>:228</code></a>）：</p>
+<blockquote>
+<p>Target, provider, and persistence failures <strong>propagate to the source without delivery-error aggregation</strong>. <strong>Session and task commits are separate, so a failure can follow inbox acceptance; submission does not retry automatically.</strong> Producers own output rate, persistence of observation state, and stop/drain cleanup.</p>
+</blockquote>
+<p><strong>会话提交和任务提交是分开的</strong>——所以"已经进了收件箱，但任务状态写失败"是可能的。<strong>不自动重试，由生产者自己负责频率和清理。</strong></p>
+<hr />
+<h2 id="157-deliverables一个轮次交给人的东西">15.7 <code>deliverables</code>：一个轮次交给人的东西</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/deliverables/README.md#L25-L29"><code>deliverables/README.md:25-29</code></a>：</p>
+<table>
+<thead>
+<tr>
+<th>包</th>
+<th>角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/deliverables/deliverable-file-references"><code>deliverable-file-references</code></a></td>
+<td>文件链接与结果交付的<strong>共享指引</strong></td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/deliverables/tool-present"><code>tool-present</code></a></td>
+<td><code>present</code> 工具：声明既有文件为最终交付物</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/deliverables/workspace-changes"><code>workspace-changes</code></a></td>
+<td><strong>每个顶层轮次的改动文件摘要</strong> + 提供逐文件对比</td>
+</tr>
+</tbody>
+</table>
+<h3 id="present只记路径不复制内容"><code>present</code>：只记路径，不复制内容</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/deliverables/tool-present/README.md#L12"><code>tool-present/README.md:12</code></a>：</p>
+<blockquote>
+<p>Use <code>present</code> to declare final files accessible through the <strong>Session filesystem</strong>, <strong>including files created through shell commands</strong>. Users <strong>open the current source files in their default application</strong>. <strong>The tool records paths and optional descriptions without copying file contents.</strong></p>
+</blockquote>
+<p>三条：</p>
+<ol>
+<li><strong>"用户打开的是当前源文件"</strong> —— 不是一份快照副本。所以 <code>present</code> 之后文件再被改动，用户看到的是新版本。</li>
+<li><strong>不复制内容</strong> —— 大文件（视频、数据集）也能交付。</li>
+<li><strong>校验路径</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/deliverables/tool-present/README.md#L31"><code>README.md</code></a>）：</li>
+</ol>
+<blockquote>
+<p><code>present</code> validates paths against the Session's <strong>current working directory</strong> and <strong>records absolute paths, so later directory changes do not redirect delivered files</strong>.</p>
+</blockquote>
+<p><strong>记录绝对路径</strong> —— 否则之后 cwd 变了，同一个相对路径会指向别的地方（第 12 章那条"绝不从远端路径字符串推断本地访问"的同类警惕）。</p>
+<p>它还精确列了各种失败（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/deliverables/tool-present/README.md#L31"><code>README.md</code></a>）：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>错误</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文件不存在</td>
+<td><code>FS_NOT_FOUND</code></td>
+</tr>
+<tr>
+<td>是目录 / 是最终符号链接</td>
+<td><code>FS_NOT_REGULAR_FILE</code></td>
+</tr>
+<tr>
+<td>provider 拒绝</td>
+<td><code>FS_PERMISSION_DENIED</code></td>
+</tr>
+<tr>
+<td>空路径 / 数量超限</td>
+<td><code>ToolArgsError</code> <code>INVALID_ARGS</code></td>
+</tr>
+<tr>
+<td>没有 agent 会话或没有打开的轮次</td>
+<td><code>ToolContextUnavailableError</code> <code>TOOL_CONTEXT_UNAVAILABLE</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>"final symbolic links 也要拒绝"</strong> 是一个细节：交付一个指向别处的符号链接，等于交付一个"内容由别人决定"的东西。</p>
+<p>还有一条沙箱相关的限制：<strong>"Files in a shell sandbox's private <code>/tmp</code> must first be written somewhere the Session filesystem can access."</strong> —— 呼应第 9 章那条"沙箱私有 <code>/tmp</code> 是隔离的"，以及第 12 章那条"远端路径不能当本地路径用"。</p>
+<h3 id="workspace-changes两条腿的来源"><code>workspace-changes</code>：两条腿的来源</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/deliverables/workspace-changes/README.md#L12"><code>workspace-changes/README.md:12</code></a>：</p>
+<blockquote>
+<p>This plugin summarizes <strong>which files each top-level turn changed</strong>, with <strong>per-file line counts</strong>, and serves each listed file's <strong>turn-start and turn-end comparison</strong>. <strong>Git snapshots of the working tree at turn start and turn end are diffed</strong>; <strong>every file a file tool edits is copied whole before its first edit and again at turn end, covering the files git does not</strong>. <strong>Without a repository or git, only file-tool edits are listed.</strong></p>
+</blockquote>
+<p><strong>两条腿的设计很实用</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>来源</th>
+<th>覆盖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>git 工作树快照 + diff</strong></td>
+<td>仓库内的一切改动（包括 shell 命令改的）</td>
+</tr>
+<tr>
+<td><strong>文件工具编辑前后的整文件拷贝</strong></td>
+<td><strong>git 覆盖不到的</strong>（没有仓库、或在仓库外的文件）</td>
+</tr>
+</tbody>
+</table>
+<p>第三条则是优雅降级：<strong>没有 git 就只列文件工具的改动</strong>，而不是报错或什么都不给。</p>
+<p>配置里有三个保护性上限（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/deliverables/workspace-changes/README.md#L22"><code>README.md</code></a>）：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>默认</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timeoutMs</code></td>
+<td><code>3000</code></td>
+<td>一条 git 命令的时限，超时<strong>放弃该轮记录</strong></td>
+</tr>
+<tr>
+<td><code>outputMaxBytes</code></td>
+<td><code>8388608</code></td>
+<td>git 输出保留上限，超出<strong>放弃记录</strong></td>
+</tr>
+<tr>
+<td><code>maxFiles</code></td>
+<td><code>500</code></td>
+<td>一份摘要最多带多少文件；<strong><code>total</code> 仍报完整数量</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>"超时就放弃这一轮的记录"而不是无限等待</strong> —— 因为这是一个<strong>展示性功能</strong>，不该拖慢轮次。而最后一条很细：<strong>摘要里只列 500 个，但 <code>total</code> 报真实总数</strong>——所以用户知道"还有更多"，而不是被误导成"就这些"。</p>
+<hr />
+<h2 id="158-扩展点与定制指引">15.8 扩展点与定制指引</h2>
+<table>
+<thead>
+<tr>
+<th>你想做的事</th>
+<th>怎么做</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>让会话记住一个长期目标</td>
+<td><code>ctx.goals.create(...)</code> / <code>create_goal</code> 工具</td>
+<td><strong>只存状态</strong>；自动续行要另挂 driver</td>
+</tr>
+<tr>
+<td>自动续行</td>
+<td>挂 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/goal/goal-round-driver"><code>goal-round-driver</code></a></td>
+<td>恢复/fork 后<strong>默认 disarmed</strong>，需显式 resume</td>
+</tr>
+<tr>
+<td>人类直接看/改目标</td>
+<td><code>/goal</code> 命令</td>
+<td>不花模型轮次</td>
+</tr>
+<tr>
+<td>让 agent 维护任务清单</td>
+<td>挂 <code>tool-todo</code></td>
+<td><code>allowParallelInProgress</code> <strong>必须显式配</strong></td>
+</tr>
+<tr>
+<td>长任务定期提醒对账</td>
+<td><code>reminder.enabled: true</code></td>
+<td>提醒读日志折叠，不读客户端投影</td>
+</tr>
+<tr>
+<td>让 agent 先规划后执行</td>
+<td>挂 <code>plan-mode</code> + 配 <code>section</code> 指引</td>
+<td><strong>软约束</strong>；要强制限制用沙箱/审批</td>
+</tr>
+<tr>
+<td>定时/周期任务</td>
+<td><code>ctx.schedule.create(...)</code></td>
+<td>Host 存储域；<strong>崩溃可能重复投递</strong></td>
+</tr>
+<tr>
+<td>把观测结果投给某个任务</td>
+<td><code>ctx.schedule.submit(id, candidate)</code></td>
+<td><strong>不自动重试</strong>，生产者自己控频率</td>
+</tr>
+<tr>
+<td>声明最终交付物</td>
+<td><code>present</code> 工具</td>
+<td><strong>只记绝对路径，不复制内容</strong></td>
+</tr>
+<tr>
+<td>展示一轮改了哪些文件</td>
+<td>挂 <code>workspace-changes</code></td>
+<td>需要 <code>subprocess</code> + git；无 git 则只列文件工具改动</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="159-本章自检">15.9 本章自检</h2>
+<ol>
+<li>goal 是状态还是调度器？这句话对"装什么包"意味着什么？</li>
+<li>四个持久阶段是哪些？<code>activation</code> 为什么不持久？</li>
+<li><code>block</code> 为什么要带一个策略码，而不是给每种原因造一个阶段？</li>
+<li>"Goal Round"和普通轮次的关系？谁消耗 round 配额？</li>
+<li><code>goal-round-driver</code> 的"先预留后准入"是什么？被拒的预留为什么不消耗轮号？</li>
+<li>为什么 <code>agent/pre-step</code> 里要在下游监听器<strong>前后各校验一次</strong>？</li>
+<li>为什么"host 发起的 pause"和"模型发起的 pause"处理不同？</li>
+<li>agent 被销毁时目标为什么不暂停？如果不这样会怎样？</li>
+<li><code>todo_write</code> 为什么每次发整张表？这个取舍换来了什么？</li>
+<li><code>allowParallelInProgress</code> 为什么必须显式配置、且不能有默认值？</li>
+<li>todo 提醒为什么不读面向客户端的 <code>todos</code> 投影？</li>
+<li>plan 模式为什么不限制工具能力？这个选择的代价是什么、用什么兜底？</li>
+<li><code>exit_plan_mode</code> 为什么"渐进披露"？</li>
+<li>批准 plan 之后为什么记"静默待退出"而不是立刻退出？</li>
+<li>schedule 的三种投递目标各是什么？<code>newSessionIntervalSeconds</code> 防什么？</li>
+<li>"These separate commits can duplicate delivery after a crash"——为什么不修？</li>
+<li>"A receipt is not model completion" 在提醒什么？</li>
+<li><code>present</code> 为什么不复制文件内容？记录绝对路径防的是什么？</li>
+<li><code>workspace-changes</code> 的两条腿分别覆盖什么？没有 git 时怎么办？</li>
+</ol>
+<hr />
+<h2 id="下一章">下一章</h2>
+<p>第 16 章讲 <strong>Web 服务端与客户端</strong>：<code>host</code> / <code>client</code> / <code>api</code> 三大组。你会看到 Host 侧的会话控制器与 Typert RPC 网关、<code>window.__DSH_BOOT__</code> 启动注入、客户端插件与 slots 系统，以及 Chat 的 conversation node 如何从会话事件渲染。</p>
+</article>
+<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#151-五个机制的定位">15.1 五个机制的定位</a></li><li><a href="#152-goal状态不是调度器">15.2 goal：状态，不是调度器</a></li><li><a href="#153-goal-round-driver自动续行怎么不出竞态">15.3 goal-round-driver：自动续行怎么不出竞态</a></li><li><a href="#154-todo整表替换">15.4 todo：整表替换</a></li><li><a href="#155-plan软层约束">15.5 plan：软层约束</a></li><li><a href="#156-schedulehost-级定时任务">15.6 schedule：Host 级定时任务</a></li><li><a href="#157-deliverables一个轮次交给人的东西">15.7 deliverables：一个轮次交给人的东西</a></li><li><a href="#158-扩展点与定制指引">15.8 扩展点与定制指引</a></li><li><a href="#159-本章自检">15.9 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
+<div class="nav nav-next"><a href="16-web.html"><span>下一章 →</span>第 16 章 Web 服务端与客户端：host / api / c…</a></div>
+</main>
+<footer>
+  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
+     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
+     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
+</footer>
+</body>
+</html>
