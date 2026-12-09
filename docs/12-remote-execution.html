@@ -1,27 +1,432 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
-<meta name="theme-color" content="#0969da">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="topbar">
-  <a class="home" href="index.html">目录</a>
-  <span class="crumb">第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime</span>
-</header>
-<main>
-<div class="nav nav-prev"><a href="11-integrations.html"><span>← 上一章</span>第 11 章 外部集成：MCP / skill / web / l…</a></div>
-<article>
-<h1 id="第-12-章-持久终端与远程环境terminal-ssh-environment-ptc-runtime">第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime</h1>
+
+<!DOCTYPE HTML>
+<html lang="zh-hans" >
+    <head>
+        <meta charset="UTF-8">
+        <title>第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime · DeepSeek Harness 源码逐章解读</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="">
+        <meta name="generator" content="HonKit 8.1.0">
+        <meta name="author" content="oBlank">
+        
+        
+    
+    <link rel="stylesheet" href="gitbook/style.css">
+
+    
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-highlight/website.css">
+                
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
+                
+            
+        
+
+    
+
+    
+        
+        <link rel="stylesheet" href="styles/website.css">
+        
+    
+
+        
+    
+    
+    <meta name="HandheldFriendly" content="true"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="gitbook/images/apple-touch-icon-precomposed-152.png">
+    <link rel="shortcut icon" href="gitbook/images/favicon.ico" type="image/x-icon">
+
+    
+    <link rel="next" href="13-persistence.html" />
+    
+    
+    <link rel="prev" href="11-integrations.html" />
+    
+
+    </head>
+    <body>
+        
+<div class="book honkit-cloak font-size-2 font-family-1">
+    <div class="book-summary">
+        
+            
+<div id="book-search-input" role="search">
+    <input type="text" placeholder="输入并搜索" />
+</div>
+
+            
+                <nav role="navigation">
+                
+
+
+<ul class="summary">
+    
+    
+
+    
+
+    
+        
+        
+    
+        <li class="chapter " data-level="1.1" data-path="./">
+            
+                <a href="./">
+            
+                    
+                    前言
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">一 · 导论</li>
+        
+        
+    
+        <li class="chapter " data-level="2.1" data-path="01-repo-map.html">
+            
+                <a href="01-repo-map.html">
+            
+                    
+                    第 1 章 仓库地图与工程体系
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">二 · 框架底座</li>
+        
+        
+    
+        <li class="chapter " data-level="3.1" data-path="02-cordis.html">
+            
+                <a href="02-cordis.html">
+            
+                    
+                    第 2 章 Cordis 插件范式：Context / Service / Event / Effect
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="3.2" data-path="03-assembly.html">
+            
+                <a href="03-assembly.html">
+            
+                    
+                    第 3 章 Profile / Bundle / Patch：组装与启动
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">三 · 内核</li>
+        
+        
+    
+        <li class="chapter " data-level="4.1" data-path="04-llm.html">
+            
+                <a href="04-llm.html">
+            
+                    
+                    第 4 章 LLM 词汇表、流式线协议与适配器 seam
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.2" data-path="05-session.html">
+            
+                <a href="05-session.html">
+            
+                    
+                    第 5 章 Session：仅追加事件日志与模型历史投影
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.3" data-path="06-agent-loop.html">
+            
+                <a href="06-agent-loop.html">
+            
+                    
+                    第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.4" data-path="07-tools.html">
+            
+                <a href="07-tools.html">
+            
+                    
+                    第 7 章 Tool 系统：注册表、schema DSL 与执行流水线
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.5" data-path="08-system-prompt.html">
+            
+                <a href="08-system-prompt.html">
+            
+                    
+                    第 8 章 System Prompt 组装与上下文注入
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">四 · 能力 seam</li>
+        
+        
+    
+        <li class="chapter " data-level="5.1" data-path="09-execution-world.html">
+            
+                <a href="09-execution-world.html">
+            
+                    
+                    第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.2" data-path="10-delegation.html">
+            
+                <a href="10-delegation.html">
+            
+                    
+                    第 10 章 委派与并行：subagent / workflow / agent-team / jobs
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.3" data-path="11-integrations.html">
+            
+                <a href="11-integrations.html">
+            
+                    
+                    第 11 章 外部集成：MCP / skill / web / lsp / attachment / document
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter active" data-level="5.4" data-path="12-remote-execution.html">
+            
+                <a href="12-remote-execution.html">
+            
+                    
+                    第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">五 · 会话状态</li>
+        
+        
+    
+        <li class="chapter " data-level="6.1" data-path="13-persistence.html">
+            
+                <a href="13-persistence.html">
+            
+                    
+                    第 13 章 持久化与投影：persistence / session-projection / session-query
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.2" data-path="14-context-governance.html">
+            
+                <a href="14-context-governance.html">
+            
+                    
+                    第 14 章 上下文治理：compaction / token-meter / spill / session-title
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.3" data-path="15-goal-plan.html">
+            
+                <a href="15-goal-plan.html">
+            
+                    
+                    第 15 章 目标与计划：goal / todo / plan / schedule / deliverables
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">六 · 前端与定制</li>
+        
+        
+    
+        <li class="chapter " data-level="7.1" data-path="16-web.html">
+            
+                <a href="16-web.html">
+            
+                    
+                    第 16 章 Web 服务端与客户端：host / api / client
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.2" data-path="17-surfaces.html">
+            
+                <a href="17-surfaces.html">
+            
+                    
+                    第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.3" data-path="18-customize-1.html">
+            
+                <a href="18-customize-1.html">
+            
+                    
+                    第 18 章 定制实战一：加包、加工具、加适配器、加设置卡
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.4" data-path="19-customize-2.html">
+            
+                <a href="19-customize-2.html">
+            
+                    
+                    第 19 章 定制实战二：agent preset、自己的 bundle、以及验证
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+
+    <li class="divider"></li>
+
+    <li>
+        <a href="https://github.com/honkit/honkit" target="blank" class="gitbook-link">
+            本书使用 HonKit 发布
+        </a>
+    </li>
+</ul>
+
+
+                </nav>
+            
+        
+    </div>
+
+    <div class="book-body">
+        
+            <div class="body-inner">
+                
+                    
+
+<div class="book-header" role="navigation">
+    
+
+    <!-- Title -->
+    <h1>
+        <i class="fa fa-circle-o-notch fa-spin"></i>
+        <a href="." >第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime</a>
+    </h1>
+</div>
+
+
+
+
+                    <div class="page-wrapper" tabindex="-1" role="main">
+                        <div class="page-inner">
+                            
+<div id="book-search-results">
+    <div class="search-noresults">
+    
+                                <section class="normal markdown-section">
+                                
+                                <h1 id="第-12-章-持久终端与远程环境terminal--ssh--environment--ptc-runtime">第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime</h1>
 <blockquote>
-<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal"><code>packages/terminal</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh"><code>packages/ssh</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/environment"><code>packages/experimental/environment</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime"><code>packages/ptc-runtime</code></a>
-官方参考：各包 README · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/ssh.zh.md"><code>docs/subsystems/ssh.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/terminal.zh.md"><code>terminal.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/ptc-runtime.zh.md"><code>ptc-runtime.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/environment.zh.md"><code>environment.zh.md</code></a></p>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal" target="_blank"><code>packages/terminal</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh" target="_blank"><code>packages/ssh</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/environment" target="_blank"><code>packages/experimental/environment</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime" target="_blank"><code>packages/ptc-runtime</code></a>
+官方参考：各包 README · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/ssh.zh.md" target="_blank"><code>docs/subsystems/ssh.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/terminal.zh.md" target="_blank"><code>terminal.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/ptc-runtime.zh.md" target="_blank"><code>ptc-runtime.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/environment.zh.md" target="_blank"><code>environment.zh.md</code></a></p>
 </blockquote>
 <h2 id="本章目标">本章目标</h2>
 <p>第 9 章提了一条主张：<strong>把执行世界的 provider 指向远端，Bash / PTY / LSP 就一起搬走了</strong>。本章给出它的实证，并讲清另外两种"跨越边界"的形态。读完你能回答：</p>
@@ -35,7 +440,7 @@
 <li><code>ptc-runtime</code> 的 <code>resolve → run</code> 两段式解决什么？<code>stateOwner</code> 和 <code>release(owner)</code> 是什么？</li>
 <li>为什么说 <code>language</code> 和 <code>isolation</code> 描述符"<strong>不授予权限，也不证明约束</strong>"？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="121-四个概念的层次">12.1 四个概念的层次</h2>
 <table>
 <thead>
@@ -46,33 +451,31 @@
 <th>稳定性</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal"><code>terminal</code></a></td>
+<tbody><tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal" target="_blank"><code>terminal</code></a></td>
 <td>—— （持久化的是<strong>进程</strong>）</td>
 <td>一个 PTY 会话</td>
 <td>进程本地</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh"><code>ssh</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh" target="_blank"><code>ssh</code></a></td>
 <td>机器边界</td>
 <td><strong>三个 provider</strong>（fs / subprocess / sandbox）</td>
 <td>产品</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/environment"><code>environment</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/environment" target="_blank"><code>environment</code></a></td>
 <td>机器边界</td>
 <td><strong>一个函数</strong></td>
 <td><strong>实验性</strong></td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime"><code>ptc-runtime</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime" target="_blank"><code>ptc-runtime</code></a></td>
 <td>"工具调用" → "写程序"</td>
 <td>一次程序执行</td>
 <td>产品</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>一句话概括它们各自的着力点：</p>
 <ul>
 <li><strong>terminal</strong> 让"状态留在终端的任务"变得可行（调试器、REPL、被中断的 shell）。</li>
@@ -80,10 +483,10 @@
 <li><strong>environment</strong> 把<strong>单次函数调用</strong>送到另一台机器，而状态和结果格式化留在原地。</li>
 <li><strong>ptc-runtime</strong> 改变的是模型<strong>表达意图的方式</strong>——从"调用工具"变成"写一段程序"。</li>
 </ul>
-<hr />
+<hr>
 <h2 id="122-terminal所有权与隔离">12.2 <code>terminal</code>：所有权与隔离</h2>
 <h3 id="服务与-backend-的分工">服务与 backend 的分工</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/README.md#L68-L72"><code>terminal/README.md:68-72</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/README.md#L68-L72" target="_blank"><code>terminal/README.md:68-72</code></a>：</p>
 <blockquote>
 <p>The service owns <strong>everything except terminal mechanics</strong>: session <strong>identity, publication, authorization, and cleanup</strong>. Backends own <strong>how a session starts, detects readiness, retains output, and shuts down</strong>; the service <strong>publishes a session only after backend setup succeeds</strong>. The split keeps <strong>one registry usable with different terminal substrates</strong>.</p>
 </blockquote>
@@ -95,8 +498,7 @@
 <th>内容</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>服务</strong></td>
 <td>身份、发布、授权、清理</td>
 </tr>
@@ -104,11 +506,10 @@
 <td><strong>backend</strong></td>
 <td>启动、就绪检测、输出保留、关闭</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>而且有一条硬规则：<strong>backend setup 成功之后才发布会话</strong>——所以一个失败的启动不会留下一个"半存在"的会话。</p>
 <h3 id="所有权知道-id-也不够">所有权：知道 id 也不够</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/README.md#L50-L52"><code>terminal/README.md:50-52</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/README.md#L50-L52" target="_blank"><code>terminal/README.md:50-52</code></a>：</p>
 <blockquote>
 <p>Every session is <strong>owned by the exact agent that opened it</strong>. Operations that name a session are <strong>rejected when the caller is not that agent</strong>, so <strong>the model cannot reach another agent's terminal even if it learns the id</strong>. An optional session <code>name</code> is <strong>owner-local display metadata</strong> — labels such as <code>main</code> or <code>gdb</code> — and is <strong>unique only within its owner</strong>.</p>
 </blockquote>
@@ -120,8 +521,7 @@
 <th>触发</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>NO_BACKEND</code></td>
 <td>backend 类型没注册</td>
 </tr>
@@ -145,52 +545,51 @@
 <td>（backend 清理失败）</td>
 <td><strong>close 报错，而不是谎报成功</strong></td>
 </tr>
-</tbody>
-</table>
-<p>最后一条值得注意（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/README.md#L56"><code>terminal/README.md:56</code></a>）：</p>
+</tbody></table>
+<p>最后一条值得注意（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/README.md#L56" target="_blank"><code>terminal/README.md:56</code></a>）：</p>
 <blockquote>
 <p>a failed cleanup <strong>rejects the close rather than claiming success</strong>.</p>
 </blockquote>
 <p>而名字的语义是<strong>owner-local 的显示标签</strong>——"<code>main</code> 或 <code>gdb</code> 这种标签，只在自己属主内部唯一"。所以两个 agent 都可以有叫 <code>main</code> 的终端。</p>
 <h3 id="它与-bash-工具的边界">它与 bash 工具的边界</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/README.md#L32"><code>terminal/README.md:32</code></a> 给了一条很实用的选择指引：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/README.md#L32" target="_blank"><code>terminal/README.md:32</code></a> 给了一条很实用的选择指引：</p>
 <blockquote>
 <p>Choose persistent terminals for work <strong>whose state lives in the terminal rather than a file</strong>: stepping a debugger, exploring in a Python or Node REPL, or returning to a shell after interrupting its foreground command. <strong>Choose the one-shot bash, read, write, and edit tools for bounded operations</strong> — they keep <strong>stronger validation, approval, output-bound, and replay contracts</strong>.</p>
 </blockquote>
 <p><strong>持久终端是"放弃一些契约换状态延续"</strong>：一次性 bash 工具有更强的校验、审批、输出上限和回放契约。所以默认应该用一次性工具，只有确实需要终端状态时才开持久会话。</p>
-<p>还有一条诚实声明（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/README.md#L32"><code>terminal/README.md:32</code></a>）：</p>
+<p>还有一条诚实声明（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/README.md#L32" target="_blank"><code>terminal/README.md:32</code></a>）：</p>
 <blockquote>
 <p>Sessions are <strong>process-local</strong>: they disappear when the harness process exits, so <strong>durable work belongs in files or another persistent system</strong>.</p>
 </blockquote>
 <p><strong>终端会随进程消失</strong>——需要持久的东西写文件。</p>
 <h3 id="一次只能有一个-send">一次只能有一个 send</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/src/types.ts#L78-L86"><code>terminal/types.ts:78-86</code></a>：</p>
-<pre><code class="language-ts">/** Live backend-owned send; exactly one may be active per PTY session. */
-export interface TerminalSendOperation {
-  /** Resolves after readiness, timeout, cancellation, or top-level process exit. */
-  done: Promise&lt;TerminalSendResult&gt;
-  /** Consume output produced since the prior call. */
-  readOutput(): TerminalSendRead
-  /** Request `SIGINT`; returns false after the operation settled. */
-  cancel(): boolean
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/src/types.ts#L78-L86" target="_blank"><code>terminal/types.ts:78-86</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/** Live backend-owned send; exactly one may be active per PTY session. */</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">TerminalSendOperation</span> {
+  <span class="hljs-comment">/** Resolves after readiness, timeout, cancellation, or top-level process exit. */</span>
+  <span class="hljs-attr">done</span>: <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">TerminalSendResult</span>&gt;
+  <span class="hljs-comment">/** Consume output produced since the prior call. */</span>
+  <span class="hljs-title function_">readOutput</span>(): <span class="hljs-title class_">TerminalSendRead</span>
+  <span class="hljs-comment">/** Request `SIGINT`; returns false after the operation settled. */</span>
+  <span class="hljs-title function_">cancel</span>(): <span class="hljs-built_in">boolean</span>
 }
 </code></pre>
 <p><strong>恰好一个活跃 send</strong>，第二次会以 <code>SEND_ACTIVE</code> 失败。理由很实际：终端的输入输出是<strong>没有关联标识的字节流</strong>——两个并发的 send 无法判断哪段输出对应哪次输入。</p>
 <h3 id="waitreason-的四种取值"><code>waitReason</code> 的四种取值</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/README.md#L56"><code>terminal/README.md:56</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/README.md#L56" target="_blank"><code>terminal/README.md:56</code></a>：</p>
 <blockquote>
 <p>Sends settle with a wait reason: <strong><code>stdin_read</code></strong> (the shell is waiting for input), <strong><code>inferred_idle</code></strong> (output silence), <strong><code>timeout</code></strong>, or <strong><code>session_exit</code></strong> (the top-level shell exited).</p>
 </blockquote>
 <p><code>inferred_idle</code> 这个名字很诚实——<strong>"推断空闲"</strong>，因为它只能靠输出静默来猜。这是一个"尽力而为的就绪检测"，而不是真的知道 shell 准备好了。</p>
-<p><code>TerminalSendResult</code> 的注释还提醒（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/src/types.ts#L69-L71"><code>types.ts:69-71</code></a>）：</p>
+<p><code>TerminalSendResult</code> 的注释还提醒（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/terminal/terminal/src/types.ts#L69-L71" target="_blank"><code>types.ts:69-71</code></a>）：</p>
 <blockquote>
-<p>/<strong> Why the wait returned; this </strong>does not imply arbitrary child-process exit*<em>. </em>/</p>
+<p>/** Why the wait returned; this <strong>does not imply arbitrary child-process exit</strong>. */</p>
 </blockquote>
 <p><strong>等待返回不等于子进程退出</strong>——比如交互式 shell 里跑了 <code>gdb</code>，前台进程结束了但 shell 还活着。</p>
-<hr />
+<hr>
 <h2 id="123-ssh三个-provider-一起搬第-9-章的实证">12.3 <code>ssh</code>：三个 provider 一起搬（第 9 章的实证）</h2>
 <h3 id="包结构就是证据">包结构就是证据</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/README.md#L25-L29"><code>ssh/README.md:25-29</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/README.md#L25-L29" target="_blank"><code>ssh/README.md:25-29</code></a>：</p>
 <table>
 <thead>
 <tr>
@@ -199,42 +598,40 @@ export interface TerminalSendOperation {
 <th>注册的服务</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh"><code>ssh</code></a></td>
+<tbody><tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh" target="_blank"><code>ssh</code></a></td>
 <td>连接、helper 身份与传输生命周期</td>
 <td><code>ctx.ssh</code></td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh-helper-runtime"><code>ssh-helper-runtime</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh-helper-runtime" target="_blank"><code>ssh-helper-runtime</code></a></td>
 <td>无 Node 依赖的私有可执行文件分发</td>
 <td>——</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/fs-ssh"><code>fs-ssh</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/fs-ssh" target="_blank"><code>fs-ssh</code></a></td>
 <td>远端文件身份、读取、带守卫的原子变更</td>
 <td><strong><code>ctx.fs</code></strong></td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/subprocess-ssh"><code>subprocess-ssh</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/subprocess-ssh" target="_blank"><code>subprocess-ssh</code></a></td>
 <td>可执行查找、进程、控制流、终端</td>
 <td><strong><code>ctx.subprocess</code></strong></td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/sandbox-ssh"><code>sandbox-ssh</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/sandbox-ssh" target="_blank"><code>sandbox-ssh</code></a></td>
 <td>远端文件效果约束与执行事实</td>
 <td><strong><code>ctx.sandbox</code></strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>后三个包注册的正是第 9 章那三个 <code>ctx</code> 键。</strong> 这就是"把文件系统与进程提供方指向远程沙箱，也就把 Bash、PTY 和 LSP 一并搬了过去，无需提供方专用 fork"的<strong>字面实现</strong>——没有 <code>bash-ssh</code>，也没有 <code>lsp-ssh</code>，因为不需要。</p>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh/README.md#L28"><code>ssh/ssh/README.md:28</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh/README.md#L28" target="_blank"><code>ssh/ssh/README.md:28</code></a>：</p>
 <blockquote>
 <p><strong>The host runs the Harness, model transport and Session storage; the remote machine supplies the files and processes.</strong> Headless profiles support this arrangement.</p>
 </blockquote>
 <p><strong>职责划分很干净</strong>：模型传输和会话存储留在本地，文件和进程在远端。所以远端机器<strong>不需要跑模型</strong>，也不需要存会话。</p>
 <h3 id="部署前提都是收紧的">部署前提（都是收紧的）</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh/README.md#L34"><code>ssh/ssh/README.md:34</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh/README.md#L34" target="_blank"><code>ssh/ssh/README.md:34</code></a>：</p>
 <blockquote>
 <p>Both endpoints require Linux or macOS. The local <code>ssh</code> command must support <strong>connection multiplexing and Unix-socket forwarding</strong>; the server must permit that forwarding. Configure the alias, credentials and known-host entry before startup: the service <strong>enables <code>BatchMode</code>, requires strict host-key checking, disables agent forwarding, and adds no interactive authentication flow</strong>.</p>
 </blockquote>
@@ -245,8 +642,7 @@ export interface TerminalSendOperation {
 <th>效果</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>BatchMode</code></td>
 <td><strong>不可能弹交互式提示</strong>——凭据问题会明确失败，而不是挂住</td>
 </tr>
@@ -262,10 +658,9 @@ export interface TerminalSendOperation {
 <td>无交互认证流程</td>
 <td>认证必须在启动前配好</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>"no interactive authentication flow"</strong> 和沙箱的 fail-closed 是同一个取向：<strong>宁可明确失败，不引入一个可能挂起或降级的隐式路径。</strong></p>
-<p>关键的配置字段（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh/README.md#L38-L48"><code>README.md:38-48</code></a>）：</p>
+<p>关键的配置字段（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh/README.md#L38-L48" target="_blank"><code>README.md:38-48</code></a>）：</p>
 <table>
 <thead>
 <tr>
@@ -274,8 +669,7 @@ export interface TerminalSendOperation {
 <th>含义</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>host</code> / <code>launch</code> / <code>helper</code> / <code>workspace</code></td>
 <td>—</td>
 <td>必需</td>
@@ -305,10 +699,9 @@ export interface TerminalSendOperation {
 <td><code>30000</code></td>
 <td>helper 心跳租约</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="helper-分发与摘要校验">helper 分发与摘要校验</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh/README.md#L36"><code>README.md:36</code></a> 把这条限制说得很准确：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh/README.md#L36" target="_blank"><code>README.md:36</code></a> 把这条限制说得很准确：</p>
 <blockquote>
 <p><strong>Digest verification detects an unexpected installed artifact after helper startup; it does not make writable deployment files safe to execute or authenticate a malicious SSH host.</strong></p>
 </blockquote>
@@ -320,7 +713,7 @@ export interface TerminalSendOperation {
 </blockquote>
 <p><strong>helper 运行时不能被放进任何可写区域</strong>——否则一个能写工作区的进程就能替换 helper 然后等下次连接执行它。这和沙箱那个 <code>SANDBOX_INVALID_TEMP_ROOT</code>（第 9 章 §9.7）是同一类思考。</p>
 <h3 id="传输层加固">传输层加固</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh/README.md#L62-L64"><code>ssh/ssh/README.md:62-64</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh/README.md#L62-L64" target="_blank"><code>ssh/ssh/README.md:62-64</code></a>：</p>
 <blockquote>
 <p>The OpenSSH master carries <strong>private administrative RPC</strong>. <strong>Each program stream uses a separate forwarded Unix socket and an independent SSH channel.</strong> <strong>Program stdout cannot forge administrative replies or occupy the control stream's channel window.</strong></p>
 <p>Each stream reservation has a <strong>random 256-bit TLS pre-shared key carried only by administrative RPC</strong>. <strong>TLS authenticates both endpoints and protects every stream byte; the key is never sent as a stream preface.</strong> Socket directories are <strong>private (<code>0700</code>)</strong> and sockets use <strong><code>0600</code></strong>. Replacing a writable socket path <strong>cannot impersonate an endpoint or reveal the stream key</strong>; an attacker can still interrupt service or relay opaque TLS records.</p>
@@ -335,28 +728,28 @@ export interface TerminalSendOperation {
 </blockquote>
 <p><strong>能做的是"中断服务"和"转发不透明的 TLS 记录"</strong>——即拒绝服务，但拿不到明文。<strong>明确说出剩下的攻击面</strong>，这比声称"安全"有用得多。</p>
 <h3 id="断连之后不自动重连不重放">断连之后：不自动重连、不重放</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh/README.md#L66"><code>ssh/ssh/README.md:66</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/ssh/README.md#L66" target="_blank"><code>ssh/ssh/README.md:66</code></a>：</p>
 <blockquote>
 <p>Transport loss rejects pending operations and invalidates the connection. The helper starts managed cleanup on SSH EOF, termination signals or heartbeat expiry. <strong>A disconnected client cannot confirm the remote outcome; operations are never reconnected or replayed automatically.</strong></p>
 </blockquote>
 <p><strong>"断连的客户端无法确认远端结果"——而且绝不自动重连或重放。</strong></p>
 <p>和第 10 章 <code>TEAM_TASK_PERSISTENCE_UNCONFIRMED</code>、第 11 章 skill 的"不完整观察"是同一个原则：<strong>不确定就不猜。</strong> 一个已经发出的远端命令可能已经执行了（甚至可能改动了文件），自动重放可能造成重复副作用。</p>
 <h3 id="一条-dev-note">一条 Dev Note</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/README.md#L45"><code>ssh/README.md:45</code></a> 的 Dev Note 里有一句非常值得记住的：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ssh/README.md#L45" target="_blank"><code>ssh/README.md:45</code></a> 的 Dev Note 里有一句非常值得记住的：</p>
 <blockquote>
 <p><strong>Local path access must never be inferred from a remote path string.</strong></p>
 </blockquote>
 <p><strong>远端路径字符串绝不能用来推断本地访问权限。</strong> 比如远端 <code>/etc/passwd</code> 和本地 <code>/etc/passwd</code> 同名但完全是两个东西——如果某个策略用路径做本地授权判断，就会张冠李戴。</p>
 <p>这也解释了第 9 章 <code>FsTarget</code> 为什么要分成 <code>targetKey</code>（不透明）和 <code>displayPath</code>（仅显示）：</p>
-<pre><code class="language-ts">/** Opaque key for stale guards and target lookup. */
-targetKey: FsTargetKey
-/** Path for model/UI-facing output. May be a local absolute path, workspace-relative path, or remote URI. */
-displayPath: string
+<pre><code class="lang-ts"><span class="hljs-comment">/** Opaque key for stale guards and target lookup. */</span>
+<span class="hljs-attr">targetKey</span>: <span class="hljs-title class_">FsTargetKey</span>
+<span class="hljs-comment">/** Path for model/UI-facing output. May be a local absolute path, workspace-relative path, or remote URI. */</span>
+<span class="hljs-attr">displayPath</span>: <span class="hljs-built_in">string</span>
 </code></pre>
 <p><strong>做判断用 <code>targetKey</code>，给人看用 <code>displayPath</code>。</strong></p>
-<hr />
+<hr>
 <h2 id="124-environment一个函数跨越机器边界实验性">12.4 <code>environment</code>：一个函数跨越机器边界（实验性）</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/environment/README.md#L12"><code>environment/README.md:12</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/environment/README.md#L12" target="_blank"><code>environment/README.md:12</code></a>：</p>
 <blockquote>
 <p>Run a tool's <strong>file and process operations</strong> in a selected execution environment <strong>while its state and result formatting stay in the originating dsh</strong>. Providers contribute <strong>stable handles, display names and transports</strong>; <strong>one registry runs the same function protocol over every transport</strong>.</p>
 <p>Functions receive <strong>filesystem and process APIs plus typed callbacks to the origin</strong>. A run may carry the caller's sandbox policy, <strong>which the target machine enforces or refuses to run</strong>.</p>
@@ -371,8 +764,7 @@ displayPath: string
 <th>environment</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>搬走什么</td>
 <td><strong>整个 <code>ctx.fs</code> / <code>ctx.subprocess</code> / <code>ctx.sandbox</code></strong></td>
 <td><strong>一个具体函数</strong></td>
@@ -387,12 +779,11 @@ displayPath: string
 <td>远端</td>
 <td><strong>留在原地</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>第三条特别关键：<strong>"its state and result formatting stay in the originating dsh"</strong>——远端只做文件和进程操作，状态和结果格式化留在本地。这就避免了"远端也要跑一份完整 Harness"。</p>
 <p>而最后一句说明了它的安全定位：<strong>实验性能力不改变既有工具的 provider</strong>。它是一个<strong>可选的旁路</strong>，不是替换。</p>
 <h3 id="定义与运行分离">定义与运行分离</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/environment/README.md#L60"><code>README.md:60</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/environment/README.md#L60" target="_blank"><code>README.md:60</code></a>：</p>
 <blockquote>
 <p><code>ctx.environments.define(fn, options)</code> binds a function, its result validation and its origin handlers and returns an <code>EnvironmentRunner</code>. The origin method names are the own property names of <code>options.handlers</code> <strong>when defining</strong>; names added to that object later are <strong>neither exposed nor served</strong>... <strong>Defining contacts no environment and requires no registration, so a definition made when a plugin loads serves every later call in every environment.</strong></p>
 </blockquote>
@@ -403,7 +794,7 @@ displayPath: string
 <li>同一 handle 的后续调用会解析到<strong>新的注册</strong>；但<strong>已经在进行中的运行不会切换到替代注册</strong>。</li>
 </ol>
 <h3 id="取消的宽限期很讲究">取消的宽限期很讲究</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/environment/README.md#L48"><code>README.md:48</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/environment/README.md#L48" target="_blank"><code>README.md:48</code></a>：</p>
 <table>
 <thead>
 <tr>
@@ -412,8 +803,7 @@ displayPath: string
 <th>含义</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>cancelGraceMs</code></td>
 <td><code>10000</code></td>
 <td>取消的运行在被关连接前的应答时间；<strong>守护进程会在其中一半时间后终止仍未结束的运行</strong></td>
@@ -428,30 +818,29 @@ displayPath: string
 <td><code>30000</code></td>
 <td>连接与握手期限（不含人类信任确认）</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>而有一条配置陷阱写得很直白：</p>
 <blockquote>
 <p><strong>a value not above <code>killGraceMs</code> closes the connection first and reports the run's outcome as unknown</strong></p>
 </blockquote>
 <p><strong>如果 <code>cancelGraceMs</code> 不大于 <code>killGraceMs</code>，连接会先被关掉，运行结果被报为未知。</strong> 因为它没有足够时间等"终止 + 收割"完成。所以这不是一个可以随便调的参数——<strong>调错不会报错，只会让结果变得不可知</strong>。</p>
 <h3 id="字节限制的关系式">字节限制的关系式</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/environment/README.md#L52"><code>README.md:52</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/experimental/environment/README.md#L52" target="_blank"><code>README.md:52</code></a>：</p>
 <blockquote>
 <p>Both byte limits are at least 1024, and <strong><code>maxFrameBytes</code> is at most <code>maxMessageBytes</code></strong>.</p>
 </blockquote>
 <p><code>maxFrameBytes</code> 默认 1 MiB，<code>maxMessageBytes</code> 默认 64 MiB。<strong>更大的消息会被拆成多帧</strong>（"a larger message travels as several frames, which interleave with other messages' frames"）——所以帧是<strong>交错</strong>的，需要重组。</p>
-<hr />
+<hr>
 <h2 id="125-ptc-runtime把工具调用变成写程序">12.5 <code>ptc-runtime</code>：把"工具调用"变成"写程序"</h2>
 <p>PTC = Programmatic Tool Calling。它让模型<strong>写一段程序</strong>来调用工具，而不是一次一次地调。</p>
-<h3 id="resolve-run-两段式"><code>resolve → run</code> 两段式</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L32"><code>ptc-runtime/README.md:32</code></a>：</p>
+<h3 id="resolve--run-两段式"><code>resolve → run</code> 两段式</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L32" target="_blank"><code>ptc-runtime/README.md:32</code></a>：</p>
 <blockquote>
 <p>Call <strong><code>resolve(request)</code> followed by <code>run(spec)</code></strong> with a program and binding namespaces. <strong>Resolution validates cwd, timeout and sandbox choices and applies provider defaults.</strong></p>
 </blockquote>
 <p><strong>这又是第 9 章那个 <code>resolve(request) → spec</code> 模板</strong>（<code>ShellExecutor</code> 是它的命名来源）。三个好处同样适用：校验与默认值集中在 <code>resolve</code>、<code>run</code> 只接受完全确定的 spec、补全逻辑可单独测试。</p>
 <h3 id="两种程序形态">两种程序形态</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L32"><code>README.md:32</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L32" target="_blank"><code>README.md:32</code></a>：</p>
 <blockquote>
 <p><code>programFormat</code> selects <strong>an async function body with top-level <code>await</code> and <code>return</code></strong>, or <strong>REPL/Script statements with top-level declarations, <code>await</code>, and a final expression</strong>.</p>
 </blockquote>
@@ -462,8 +851,7 @@ displayPath: string
 <th>结束方式</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>async function body</code></td>
 <td><code>return</code></td>
 </tr>
@@ -471,11 +859,10 @@ displayPath: string
 <td><code>REPL/Script</code></td>
 <td><strong>最后一个表达式</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>而 Node 的 Script provider 会<strong>降级处理顶层 await</strong>并 await 完成值。</p>
 <h3 id="返回值的三分法">返回值的三分法</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L32"><code>README.md:32</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L32" target="_blank"><code>README.md:32</code></a>：</p>
 <blockquote>
 <p><strong>Lossless-JSON completion becomes <code>result.value</code></strong>, <strong>captured text and images become ordered <code>result.output</code> entries</strong>, and <strong>failures become <code>result.error</code></strong>.</p>
 </blockquote>
@@ -487,8 +874,7 @@ displayPath: string
 <th>内容</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>result.value</code></td>
 <td>无损 JSON 完成值（<strong>需要 JSON 校验和序列化</strong>）</td>
 </tr>
@@ -500,15 +886,14 @@ displayPath: string
 <td><code>result.error</code></td>
 <td>结构化的失败</td>
 </tr>
-</tbody>
-</table>
-<p>而 <code>discardCompletion: true</code> 可以<strong>跳过 JSON 校验与序列化</strong>只拿输出（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L34"><code>README.md:34</code></a>）：</p>
+</tbody></table>
+<p>而 <code>discardCompletion: true</code> 可以<strong>跳过 JSON 校验与序列化</strong>只拿输出（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L34" target="_blank"><code>README.md:34</code></a>）：</p>
 <blockquote>
 <p>PTC tool registries select this option for <strong>explicit program output</strong>, while workflow consumers <strong>retain completion values</strong>.</p>
 </blockquote>
 <p><strong>两个消费者要的东西不同</strong>：工具模式要"程序打印了什么"，workflow 要"程序返回了什么"。</p>
 <h3 id="保留状态stateowner-与-release">保留状态：<code>stateOwner</code> 与 <code>release</code></h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L54"><code>README.md:54</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L54" target="_blank"><code>README.md:54</code></a>：</p>
 <blockquote>
 <p>For the optional Node in-memory mode, pass the <strong>same <code>stateOwner</code> object across runs</strong> and await <strong><code>release(owner)</code></strong> at the owner's end. <strong>Different object identities never share an environment</strong>; omitted owners use a temporary environment. ... <strong>Calls for one retained owner must not overlap.</strong></p>
 <p>When an owner's previously usable environment becomes <strong>permanently unavailable</strong>, the provider calls <strong><code>this.reportStateLoss(owner)</code> once</strong>. Consumers receive <strong><code>ptc-runtime/state-lost</code></strong> with the provider instance and the exact owner.</p>
@@ -520,7 +905,7 @@ displayPath: string
 <li><strong>状态丢失是显式事件</strong>——环境不可用时上报一次，而不是让调用方拿到一个诡异的错误。</li>
 </ol>
 <h3 id="错误分类">错误分类</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L64"><code>README.md:64</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L64" target="_blank"><code>README.md:64</code></a>：</p>
 <blockquote>
 <p>Failures arrive as <code>result.error</code> with an <strong>orthogonal <code>kind</code></strong>: <code>exception</code>, <code>timeout</code>, <code>abort</code>, <code>worker-exit</code>, <code>invalid-output</code>, <strong><code>output-limit</code></strong>, <code>protocol</code> or <strong><code>sandbox-unavailable</code></strong>.</p>
 </blockquote>
@@ -529,12 +914,12 @@ displayPath: string
 <li><strong><code>output-limit</code></strong> —— 输出超限是<strong>执行失败</strong>，不是"成功但被截断"。</li>
 <li><strong><code>sandbox-unavailable</code></strong> —— 直接复用第 9 章的沙箱失败语义。</li>
 </ul>
-<p>而截断另有标记（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L64"><code>README.md:64</code></a>）：</p>
+<p>而截断另有标记（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L64" target="_blank"><code>README.md:64</code></a>）：</p>
 <blockquote>
 <p>Providers mark <strong>truncated captured output or diagnostics</strong> with <code>result.outputTruncated</code>; <strong>this flag does not imply execution failure. Required completion values are never truncated into successful results.</strong></p>
 </blockquote>
 <p><strong>"输出被截断"和"执行失败"是两件正交的事</strong>；而且<strong>必需的完成值绝不会被截断成成功结果</strong>——要么完整，要么失败。这和 §12.5 的三分法一致。</p>
-<p><code>PtcRuntimeError</code> 只有三个码（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L64"><code>README.md:64</code></a>）：</p>
+<p><code>PtcRuntimeError</code> 只有三个码（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L64" target="_blank"><code>README.md:64</code></a>）：</p>
 <table>
 <thead>
 <tr>
@@ -542,8 +927,7 @@ displayPath: string
 <th>触发</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>PTC_RUNTIME_INVALID_ARGUMENT</code></td>
 <td>无效的 request/spec</td>
 </tr>
@@ -555,18 +939,17 @@ displayPath: string
 <td><code>PTC_RUNTIME_CONFLICT</code></td>
 <td>同一 owner 的并发运行，或保留环境被另一个 Session 复用</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>这三个都是"调用方用法错误"</strong>，所以 <code>run()</code> 会 <strong>reject</strong> 而不是返回 <code>result.error</code>。而执行本身的失败走 <code>result.error</code>。<strong>"用错了 API"和"程序跑失败了"必须能区分。</strong></p>
 <h3 id="一个必须钉死的免责声明">一个必须钉死的免责声明</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L12"><code>README.md:12</code></a> 和 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L52"><code>:52</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L12" target="_blank"><code>README.md:12</code></a> 和 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/ptc-runtime/ptc-runtime/README.md#L52" target="_blank"><code>:52</code></a>：</p>
 <blockquote>
 <p><strong>Language and isolation descriptors identify syntax and execution substrate, not security guarantees.</strong></p>
 <p>Backends expose <code>language</code> and <code>isolation</code> as <strong>diagnostic descriptors; neither grants authority nor proves confinement.</strong></p>
 </blockquote>
 <p><strong><code>language: 'typescript'</code> 和 <code>isolation: 'process'</code> 只是诊断标签</strong>——它们<strong>不授予权限</strong>，也<strong>不证明</strong>你真的被约束住了。真正的沙箱保证来自第 9 章的 <code>ctx.sandbox</code>（<code>enforcement: 'full' | 'partial'</code>）。</p>
 <p><strong>把"看起来像隔离"的元数据和"实际被隔离"的证据分开</strong>，这是一个容易混淆的地方，文档专门写了两次。</p>
-<hr />
+<hr>
 <h2 id="126-四者怎么组合">12.6 四者怎么组合</h2>
 <pre><code>本地 Harness
   ├── 模型传输 + 会话存储（永远在本地）
@@ -581,7 +964,7 @@ displayPath: string
                                           Bash / PTY / LSP 消费者不用改一行
 </code></pre>
 <p><code>environment</code> 是<strong>旁路</strong>：它不走 <code>ctx.fs</code>，而是让特定函数通过 <code>ctx.environments.define()</code> 显式选择环境。</p>
-<hr />
+<hr>
 <h2 id="127-扩展点与定制指引">12.7 扩展点与定制指引</h2>
 <table>
 <thead>
@@ -591,8 +974,7 @@ displayPath: string
 <th>注意</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>让终端会话跨工具调用保留状态</td>
 <td><code>ctx.terminal</code> + backend + tool 三件套</td>
 <td><strong>进程本地</strong>；持久数据写文件</td>
@@ -637,9 +1019,8 @@ displayPath: string
 <td><code>registerEnvironmentInitializer(program)</code></td>
 <td>第一个 run 被准入后注册即无效</td>
 </tr>
-</tbody>
-</table>
-<hr />
+</tbody></table>
+<hr>
 <h2 id="128-本章自检">12.8 本章自检</h2>
 <ol>
 <li><code>terminal</code> 服务和 backend 的分工线划在哪？为什么 setup 成功才发布会话？</li>
@@ -660,17 +1041,80 @@ displayPath: string
 <li><code>PtcRuntimeError</code> 用 reject 而执行失败用 <code>result.error</code>——为什么必须分开？</li>
 <li>为什么说 <code>language</code> / <code>isolation</code> 描述符"不授予权限也不证明约束"？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="下一章">下一章</h2>
 <p>第 13 章讲<strong>持久化与投影</strong>：<code>persistence</code>（JSONL provider、generation 目录、zstd、崩溃恢复）、<code>session-projection</code>（第 8 章那个 <code>systemSections</code> 折叠的机制）、<code>session-query</code>（跨会话检索）。第 5 章留下的"物理层面怎么落地"会在这里补齐。</p>
-</article>
-<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#121-四个概念的层次">12.1 四个概念的层次</a></li><li><a href="#122-terminal所有权与隔离">12.2 terminal：所有权与隔离</a></li><li><a href="#123-ssh三个-provider-一起搬第-9-章的实证">12.3 ssh：三个 provider 一起搬（第 9 章的实证）</a></li><li><a href="#124-environment一个函数跨越机器边界实验性">12.4 environment：一个函数跨越机器边界（实验性）</a></li><li><a href="#125-ptc-runtime把工具调用变成写程序">12.5 ptc-runtime：把&quot;工具调用&quot;变成&quot;写程序&quot;</a></li><li><a href="#126-四者怎么组合">12.6 四者怎么组合</a></li><li><a href="#127-扩展点与定制指引">12.7 扩展点与定制指引</a></li><li><a href="#128-本章自检">12.8 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
-<div class="nav nav-next"><a href="13-persistence.html"><span>下一章 →</span>第 13 章 持久化与投影：persistence / sessi…</a></div>
-</main>
-<footer>
-  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
-     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
-     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
-</footer>
-</body>
+
+                                
+                                </section>
+                            
+    </div>
+    <div class="search-results">
+        <div class="has-results">
+            
+            <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+            <ul class="search-results-list"></ul>
+            
+        </div>
+        <div class="no-results">
+            
+            <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+            
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                
+            </div>
+
+            
+                
+                <a href="11-integrations.html" class="navigation navigation-prev " aria-label="Previous page: 第 11 章 外部集成：MCP / skill / web / lsp / attachment / document">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+                
+                
+                <a href="13-persistence.html" class="navigation navigation-next " aria-label="Next page: 第 13 章 持久化与投影：persistence / session-projection / session-query">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+                
+            
+        
+    </div>
+
+    
+    <script type="application/json" id="honkit-page-context">{"page":{"title":"第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime","level":"5.4","depth":1,"next":{"title":"第 13 章 持久化与投影：persistence / session-projection / session-query","level":"6.1","depth":1,"path":"13-persistence.md","ref":"13-persistence.md","articles":[]},"previous":{"title":"第 11 章 外部集成：MCP / skill / web / lsp / attachment / document","level":"5.3","depth":1,"path":"11-integrations.md","ref":"11-integrations.md","articles":[]},"dir":"ltr"},"config":{"plugins":["-sharing","-livereload"],"styles":{"website":"styles/website.css"},"pluginsConfig":{"fontsettings":{"theme":"white","family":"sans","size":2},"highlight":{},"search":{},"lunr":{"maxIndexSize":1000000,"ignoreSpecialCharacters":false},"theme-default":{"styles":{"website":"styles/website.css","pdf":"styles/pdf.css","epub":"styles/epub.css","mobi":"styles/mobi.css","ebook":"styles/ebook.css","print":"styles/print.css"},"showLevel":false}},"theme":"default","author":"oBlank","markdown":{},"pdf":{"pageNumbers":true,"fontSize":12,"fontFamily":"Arial","paperSize":"a4","chapterMark":"pagebreak","pageBreaksBefore":"/","margin":{"right":62,"left":62,"top":56,"bottom":56},"embedFonts":false},"structure":{"langs":"LANGS.md","readme":"README.md","glossary":"GLOSSARY.md","summary":"SUMMARY.md"},"variables":{},"title":"DeepSeek Harness 源码逐章解读","language":"zh-hans","gitbook":"*","description":"19 章中文深读笔记，逐章拆解 DeepSeek Harness 的架构、原理与代码，含 file:line 源码锚点、数据流与定制指引。"},"file":{"path":"12-remote-execution.md","mtime":"2026-12-09T09:51:12.721Z","type":"markdown"},"gitbook":{"version":"8.1.0","time":"2026-12-09T09:51:13.025Z"},"basePath":".","book":{"language":""}}</script>
+</div>
+
+        
+    <noscript>
+        <link rel="stylesheet" href="gitbook/noscript.css">
+    </noscript>
+    
+    <script src="gitbook/boot.js"></script>
+    
+    <script src="gitbook/gitbook.js" defer></script>
+    <script src="gitbook/theme.js" defer></script>
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/lunr.min.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/search-lunr.js" defer></script>
+        
+    
+
+    </body>
 </html>
+

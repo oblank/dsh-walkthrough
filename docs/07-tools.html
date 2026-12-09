@@ -1,27 +1,432 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>第 7 章 Tool 系统：注册表、schema DSL 与执行流水线</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
-<meta name="theme-color" content="#0969da">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="topbar">
-  <a class="home" href="index.html">目录</a>
-  <span class="crumb">第 7 章 Tool 系统：注册表、schema DSL 与执行流水线</span>
-</header>
-<main>
-<div class="nav nav-prev"><a href="06-agent-loop.html"><span>← 上一章</span>第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期</a></div>
-<article>
-<h1 id="第-7-章-tool-系统注册表schema-dsl-与执行流水线">第 7 章 Tool 系统：注册表、schema DSL 与执行流水线</h1>
+
+<!DOCTYPE HTML>
+<html lang="zh-hans" >
+    <head>
+        <meta charset="UTF-8">
+        <title>第 7 章 Tool 系统：注册表、schema DSL 与执行流水线 · DeepSeek Harness 源码逐章解读</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="">
+        <meta name="generator" content="HonKit 8.1.0">
+        <meta name="author" content="oBlank">
+        
+        
+    
+    <link rel="stylesheet" href="gitbook/style.css">
+
+    
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-highlight/website.css">
+                
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
+                
+            
+        
+
+    
+
+    
+        
+        <link rel="stylesheet" href="styles/website.css">
+        
+    
+
+        
+    
+    
+    <meta name="HandheldFriendly" content="true"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="gitbook/images/apple-touch-icon-precomposed-152.png">
+    <link rel="shortcut icon" href="gitbook/images/favicon.ico" type="image/x-icon">
+
+    
+    <link rel="next" href="08-system-prompt.html" />
+    
+    
+    <link rel="prev" href="06-agent-loop.html" />
+    
+
+    </head>
+    <body>
+        
+<div class="book honkit-cloak font-size-2 font-family-1">
+    <div class="book-summary">
+        
+            
+<div id="book-search-input" role="search">
+    <input type="text" placeholder="输入并搜索" />
+</div>
+
+            
+                <nav role="navigation">
+                
+
+
+<ul class="summary">
+    
+    
+
+    
+
+    
+        
+        
+    
+        <li class="chapter " data-level="1.1" data-path="./">
+            
+                <a href="./">
+            
+                    
+                    前言
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">一 · 导论</li>
+        
+        
+    
+        <li class="chapter " data-level="2.1" data-path="01-repo-map.html">
+            
+                <a href="01-repo-map.html">
+            
+                    
+                    第 1 章 仓库地图与工程体系
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">二 · 框架底座</li>
+        
+        
+    
+        <li class="chapter " data-level="3.1" data-path="02-cordis.html">
+            
+                <a href="02-cordis.html">
+            
+                    
+                    第 2 章 Cordis 插件范式：Context / Service / Event / Effect
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="3.2" data-path="03-assembly.html">
+            
+                <a href="03-assembly.html">
+            
+                    
+                    第 3 章 Profile / Bundle / Patch：组装与启动
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">三 · 内核</li>
+        
+        
+    
+        <li class="chapter " data-level="4.1" data-path="04-llm.html">
+            
+                <a href="04-llm.html">
+            
+                    
+                    第 4 章 LLM 词汇表、流式线协议与适配器 seam
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.2" data-path="05-session.html">
+            
+                <a href="05-session.html">
+            
+                    
+                    第 5 章 Session：仅追加事件日志与模型历史投影
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.3" data-path="06-agent-loop.html">
+            
+                <a href="06-agent-loop.html">
+            
+                    
+                    第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter active" data-level="4.4" data-path="07-tools.html">
+            
+                <a href="07-tools.html">
+            
+                    
+                    第 7 章 Tool 系统：注册表、schema DSL 与执行流水线
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.5" data-path="08-system-prompt.html">
+            
+                <a href="08-system-prompt.html">
+            
+                    
+                    第 8 章 System Prompt 组装与上下文注入
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">四 · 能力 seam</li>
+        
+        
+    
+        <li class="chapter " data-level="5.1" data-path="09-execution-world.html">
+            
+                <a href="09-execution-world.html">
+            
+                    
+                    第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.2" data-path="10-delegation.html">
+            
+                <a href="10-delegation.html">
+            
+                    
+                    第 10 章 委派与并行：subagent / workflow / agent-team / jobs
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.3" data-path="11-integrations.html">
+            
+                <a href="11-integrations.html">
+            
+                    
+                    第 11 章 外部集成：MCP / skill / web / lsp / attachment / document
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.4" data-path="12-remote-execution.html">
+            
+                <a href="12-remote-execution.html">
+            
+                    
+                    第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">五 · 会话状态</li>
+        
+        
+    
+        <li class="chapter " data-level="6.1" data-path="13-persistence.html">
+            
+                <a href="13-persistence.html">
+            
+                    
+                    第 13 章 持久化与投影：persistence / session-projection / session-query
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.2" data-path="14-context-governance.html">
+            
+                <a href="14-context-governance.html">
+            
+                    
+                    第 14 章 上下文治理：compaction / token-meter / spill / session-title
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.3" data-path="15-goal-plan.html">
+            
+                <a href="15-goal-plan.html">
+            
+                    
+                    第 15 章 目标与计划：goal / todo / plan / schedule / deliverables
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">六 · 前端与定制</li>
+        
+        
+    
+        <li class="chapter " data-level="7.1" data-path="16-web.html">
+            
+                <a href="16-web.html">
+            
+                    
+                    第 16 章 Web 服务端与客户端：host / api / client
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.2" data-path="17-surfaces.html">
+            
+                <a href="17-surfaces.html">
+            
+                    
+                    第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.3" data-path="18-customize-1.html">
+            
+                <a href="18-customize-1.html">
+            
+                    
+                    第 18 章 定制实战一：加包、加工具、加适配器、加设置卡
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.4" data-path="19-customize-2.html">
+            
+                <a href="19-customize-2.html">
+            
+                    
+                    第 19 章 定制实战二：agent preset、自己的 bundle、以及验证
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+
+    <li class="divider"></li>
+
+    <li>
+        <a href="https://github.com/honkit/honkit" target="blank" class="gitbook-link">
+            本书使用 HonKit 发布
+        </a>
+    </li>
+</ul>
+
+
+                </nav>
+            
+        
+    </div>
+
+    <div class="book-body">
+        
+            <div class="body-inner">
+                
+                    
+
+<div class="book-header" role="navigation">
+    
+
+    <!-- Title -->
+    <h1>
+        <i class="fa fa-circle-o-notch fa-spin"></i>
+        <a href="." >第 7 章 Tool 系统：注册表、schema DSL 与执行流水线</a>
+    </h1>
+</div>
+
+
+
+
+                    <div class="page-wrapper" tabindex="-1" role="main">
+                        <div class="page-inner">
+                            
+<div id="book-search-results">
+    <div class="search-noresults">
+    
+                                <section class="normal markdown-section">
+                                
+                                <h1 id="第-7-章-tool-系统注册表schema-dsl-与执行流水线">第 7 章 Tool 系统：注册表、schema DSL 与执行流水线</h1>
 <blockquote>
-<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src"><code>packages/core/tools/src/</code></a>（4649 行，14 个文件）
-官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md"><code>packages/core/tools/README.md</code></a> · 流水线图 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/tool-execution-pipeline.zh.md"><code>docs/tool-execution-pipeline.zh.md</code></a> · 完整类型 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/tools.zh.md"><code>docs/subsystems/tools.zh.md</code></a>（1135 行）· 已交付工具目录 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/tool-catalog.zh.md"><code>docs/tool-catalog.zh.md</code></a>（87 个工具）</p>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src" target="_blank"><code>packages/core/tools/src/</code></a>（4649 行，14 个文件）
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md" target="_blank"><code>packages/core/tools/README.md</code></a> · 流水线图 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/tool-execution-pipeline.zh.md" target="_blank"><code>docs/tool-execution-pipeline.zh.md</code></a> · 完整类型 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/tools.zh.md" target="_blank"><code>docs/subsystems/tools.zh.md</code></a>（1135 行）· 已交付工具目录 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/tool-catalog.zh.md" target="_blank"><code>docs/tool-catalog.zh.md</code></a>（87 个工具）</p>
 </blockquote>
 <h2 id="本章目标">本章目标</h2>
 <p>模型能做的<strong>每一件事</strong>都从 <code>ctx.tools</code> 出去。读完本章你能回答：</p>
@@ -35,9 +440,9 @@
 <li><code>value</code> / <code>content</code> / <code>meta</code> 三者的分工是什么？为什么不能只留一个？</li>
 <li><code>restrict()</code> 的 <code>allow</code> 和 <code>deny</code> 为什么规则不对称？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="71-ctxtools-的八个方法">7.1 <code>ctx.tools</code> 的八个方法</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts"><code>index.ts</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts" target="_blank"><code>index.ts</code></a>：</p>
 <table>
 <thead>
 <tr>
@@ -46,50 +451,48 @@
 <th>作用</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>register(tool)</code></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L168">168</a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L168" target="_blank">168</a></td>
 <td>注册工具，<strong>返回 disposer</strong></td>
 </tr>
 <tr>
 <td><code>include(registry)</code></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L224">224</a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L224" target="_blank">224</a></td>
 <td>组合另一个注册表，返回 disposer</td>
 </tr>
 <tr>
 <td><code>restrict(filter)</code></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L273">273</a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L273" target="_blank">273</a></td>
 <td>对<strong>本作用域继承的</strong>工具加 allow/deny 掩码</td>
 </tr>
 <tr>
 <td><code>get(name, scope?)</code></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L373">373</a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L373" target="_blank">373</a></td>
 <td>按名取定义</td>
 </tr>
 <tr>
 <td><code>getAll(scope?)</code></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L387">387</a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L387" target="_blank">387</a></td>
 <td>取全部可见定义</td>
 </tr>
 <tr>
 <td><code>setRoot(registry)</code></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L435">435</a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L435" target="_blank">435</a></td>
 <td>安装<strong>本作用域的根注册表</strong></td>
 </tr>
 <tr>
 <td><code>setEnvironments(registry)</code></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L512">512</a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L512" target="_blank">512</a></td>
 <td>安装执行环境注册表</td>
 </tr>
 <tr>
 <td><code>guard(guard)</code></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L583">583</a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/index.ts#L583" target="_blank">583</a></td>
 <td>注册单调守卫</td>
 </tr>
-</tbody>
-</table>
-<p><code>include()</code> 的语义（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L71"><code>README.md:71</code></a>）：</p>
+</tbody></table>
+<p><code>include()</code> 的语义（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L71" target="_blank"><code>README.md:71</code></a>）：</p>
 <blockquote>
 <p><code>include()</code> <strong>reads another registry's entries at every query</strong> and returns its disposer; <strong>the source keeps ownership of its definitions.</strong></p>
 </blockquote>
@@ -103,42 +506,40 @@
 <th>用途</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tool-registry-native"><code>dsh-tool-registry-native</code></a>（20 行）</td>
+<tbody><tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tool-registry-native" target="_blank"><code>dsh-tool-registry-native</code></a>（20 行）</td>
 <td><strong>每一个可见工具</strong>直接可调</td>
 <td>常规模式</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tool-registry-ptc"><code>dsh-tool-registry-ptc</code></a>（1862 行）</td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tool-registry-ptc" target="_blank"><code>dsh-tool-registry-ptc</code></a>（1862 行）</td>
 <td>只有 <code>run_code</code>，工具变成生成的 SDK</td>
 <td>代码呈现模式</td>
 </tr>
-</tbody>
-</table>
-<p>PTC 根还有个特殊规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L86"><code>README.md:86</code></a>）：</p>
+</tbody></table>
+<p>PTC 根还有个特殊规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L86" target="_blank"><code>README.md:86</code></a>）：</p>
 <blockquote>
 <p>A model-direct call to a tool the root binds <strong>only in programs</strong> fails as <code>UNKNOWN_TOOL</code> <strong>before</strong> <code>tools/pre-execute</code>, approval, guards, and execution wrappers, with a message <strong>naming the entries the step can call</strong>.</p>
 </blockquote>
 <p><strong>在流水线之前就拒绝</strong>，而且错误信息里告诉模型它<strong>能</strong>调哪些。</p>
 <h3 id="根可以按作用域选">根可以按作用域选</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L73"><code>README.md:73</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L73" target="_blank"><code>README.md:73</code></a>：</p>
 <blockquote>
 <p><code>ctx.tools.setRoot(registry)</code> installs <strong>the calling scope's root</strong> and hands it the registrations its scopes see; an unscoped call installs the deployment default. <strong>Agents use the nearest root, and each scope allows one.</strong></p>
 </blockquote>
 <p>所以：<strong>每个 agent 可以有自己的根</strong>。这是"同一个进程里两种工具调用模式并存"的实现方式。</p>
 <p>一条防御规则：<strong>根不得 include 或读取 <code>ctx.tools</code></strong>（会形成环），违反即 <code>INVALID_TOOL_COMPOSITION</code>。</p>
-<hr />
+<hr>
 <h2 id="72-tooldefinition-全字段">7.2 <code>ToolDefinition</code> 全字段</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L57-L173"><code>contracts.ts:57-173</code></a>。这是工具作者要面对的核心类型。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L57-L173" target="_blank"><code>contracts.ts:57-173</code></a>。这是工具作者要面对的核心类型。</p>
 <h3 id="会送到模型的">会送到模型的</h3>
-<p><code>ToolDefinition extends ToolSchema</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L517-L528"><code>llm/types.ts:517-528</code></a>），所以只有三样：</p>
-<pre><code class="language-ts">name: string
-description: string
-parameters: Record&lt;string, unknown&gt;   // JSON Schema
-deferLoading?: true                   // 请求延迟加载定义
+<p><code>ToolDefinition extends ToolSchema</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L517-L528" target="_blank"><code>llm/types.ts:517-528</code></a>），所以只有三样：</p>
+<pre><code class="lang-ts"><span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span>
+<span class="hljs-attr">description</span>: <span class="hljs-built_in">string</span>
+<span class="hljs-attr">parameters</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">unknown</span>&gt;   <span class="hljs-comment">// JSON Schema</span>
+<span class="hljs-attr">deferLoading</span>?: <span class="hljs-literal">true</span>                   <span class="hljs-comment">// 请求延迟加载定义</span>
 </code></pre>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L119"><code>README.md:119</code></a> 明确列出了<strong>永远不会上网</strong>的：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L119" target="_blank"><code>README.md:119</code></a> 明确列出了<strong>永远不会上网</strong>的：</p>
 <blockquote>
 <p><code>output</code>, <code>execute</code>, <code>finalizeContent</code>, <code>timeoutMs</code>, <code>environment</code>, and presentation callbacks <strong>never leak onto the wire</strong>.</p>
 </blockquote>
@@ -151,8 +552,7 @@ deferLoading?: true                   // 请求延迟加载定义
 <th>作用</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>output</code>（必选）</td>
 <td>规范输出契约：<code>schema</code> + <code>render(args, value)</code> + 可选 <code>presentationMeta</code></td>
 </tr>
@@ -174,7 +574,7 @@ deferLoading?: true                   // 请求延迟加载定义
 </tr>
 <tr>
 <td><code>environment?</code></td>
-<td><code>'bound' \| 'explicit' \| 'independent'</code></td>
+<td><code>'bound' | 'explicit' | 'independent'</code></td>
 </tr>
 <tr>
 <td><code>isConcurrencySafe?(args)</code></td>
@@ -192,39 +592,38 @@ deferLoading?: true                   // 请求延迟加载定义
 <td><code>presentCall?</code> / <code>presentResult?</code></td>
 <td>Host 本地呈现</td>
 </tr>
-</tbody>
-</table>
-<p><code>timeoutMs</code> 那条限制值得记（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L210"><code>README.md:210</code></a>）：</p>
+</tbody></table>
+<p><code>timeoutMs</code> 那条限制值得记（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L210" target="_blank"><code>README.md:210</code></a>）：</p>
 <blockquote>
 <p><strong><code>timeoutMs</code> on a definition is declarative only</strong> — the registry never enforces deadlines.</p>
 </blockquote>
-<p><strong>声明与执行分离</strong>：定义只说"我期望的预算"，强制由独立的策略包装器做。这符合 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 的 "Explicit &gt; implicit at package boundaries"。</p>
+<p><strong>声明与执行分离</strong>：定义只说"我期望的预算"，强制由独立的策略包装器做。这符合 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions" target="_blank"><code>AGENTS.md</code></a> 的 "Explicit &gt; implicit at package boundaries"。</p>
 <h3 id="guidance-有独立的生命周期"><code>guidance</code> 有独立的生命周期</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L28-L54"><code>contracts.ts:28-54</code></a>。它的说明里有两层意思：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L28-L54" target="_blank"><code>contracts.ts:28-54</code></a>。它的说明里有两层意思：</p>
 <ol>
-<li><strong>它跟着工具的可见性走</strong>：</li>
-</ol>
+<li><p><strong>它跟着工具的可见性走</strong>：</p>
 <blockquote>
 <p>...renders <strong>only while the viewing scope's registrations resolve the tool's definition</strong>. ... so <strong>a restriction or a nearer same-name definition hides it</strong>.</p>
 </blockquote>
 <p>工具被 restrict 掉，它的提示词段也一起消失。</p>
-<ol start="2">
-<li><strong>但新工具不该加它</strong>：</li>
-</ol>
+</li>
+<li><p><strong>但新工具不该加它</strong>：</p>
 <blockquote>
 <p>It keeps the prompt text that existing tools had; <strong>adding guidance is discouraged</strong>, and a new tool puts what the model needs into its <strong>description and parameter descriptions</strong>.</p>
 </blockquote>
+</li>
+</ol>
 <p><strong>新工具的正确做法是把信息写进 description 和参数描述</strong>，而不是加一段系统提示词。<code>section</code> 字段让多个工具共享一段文本，文本可以是函数，接收"本作用域能解析到的工具名列表"。</p>
-<p>还有一条已知限制（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L211"><code>README.md:211</code></a>）：</p>
+<p>还有一条已知限制（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L211" target="_blank"><code>README.md:211</code></a>）：</p>
 <blockquote>
 <p><strong>Some tool prompt text stays when its tool is restricted</strong> — only a definition's <code>guidance</code> follows the tool's availability. Sections registered apart from their tool with <code>systemPrompt.section()</code> ... stay while their plugin is loaded.</p>
 </blockquote>
 <p>即：<strong>用 <code>guidance</code> 注册的会跟着走，用 <code>systemPrompt.section()</code> 单独注册的不会。</strong></p>
-<hr />
+<hr>
 <h2 id="73-schema-dsl">7.3 schema DSL</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/schema.ts"><code>schema.ts</code></a>（652 行）。这是一个<strong>声明式 DSL</strong>，最终投影成 JSON Schema。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/schema.ts" target="_blank"><code>schema.ts</code></a>（652 行）。这是一个<strong>声明式 DSL</strong>，最终投影成 JSON Schema。</p>
 <h3 id="支持的类型">支持的类型</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/schema.ts#L86-L96"><code>schema.ts:86-96</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/schema.ts#L86-L96" target="_blank"><code>schema.ts:86-96</code></a>：</p>
 <table>
 <thead>
 <tr>
@@ -232,8 +631,7 @@ deferLoading?: true                   // 请求延迟加载定义
 <th>说明</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>string</code> / <code>number</code> / <code>integer</code> / <code>boolean</code> / <code>null</code></td>
 <td>标量，都支持 <code>enum</code> 和 <code>const</code></td>
 </tr>
@@ -253,37 +651,36 @@ deferLoading?: true                   // 请求延迟加载定义
 <td><code>oneOf</code></td>
 <td><strong>恰好一个</strong>匹配（元组至少两项）</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>注意 <code>object</code> 的 <code>additionalProperties</code> 是<strong>必填</strong>的——不允许"忘了写"这种模糊状态。</p>
-<p>所有类型都能带注解（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/schema.ts#L13-L22"><code>schema.ts:13-22</code></a>）：<code>description</code>、<code>title</code>、<code>default</code>、<code>examples</code>。</p>
+<p>所有类型都能带注解（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/schema.ts#L13-L22" target="_blank"><code>schema.ts:13-22</code></a>）：<code>description</code>、<code>title</code>、<code>default</code>、<code>examples</code>。</p>
 <h3 id="infervalue把-schema-变成-typescript-类型"><code>InferValue</code>：把 schema 变成 TypeScript 类型</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/schema.ts#L173-L176"><code>schema.ts:173-176</code></a>：</p>
-<pre><code class="language-ts">export type InferValue&lt;S&gt; = InferValueAt&lt;S, []&gt;
-export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/schema.ts#L173-L176" target="_blank"><code>schema.ts:173-176</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">InferValue</span>&lt;S&gt; = <span class="hljs-title class_">InferValueAt</span>&lt;S, []&gt;
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">InferArgs</span>&lt;S&gt; = <span class="hljs-title class_">InferProperties</span>&lt;S, []&gt;
 </code></pre>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L66"><code>README.md:66</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L66" target="_blank"><code>README.md:66</code></a>：</p>
 <blockquote>
 <p><code>InferValue</code> preserves exact types <strong>through 16 container levels</strong> before widening to <code>JsonValue</code>.</p>
 </blockquote>
 <p><strong>16 层是深度上限</strong>——超过就退化到 <code>JsonValue</code>。这是递归类型在 TypeScript 里的常规代价控制手段：设一个上界，避免编译器在深层嵌套上爆炸。<strong>对实际工具来说 16 层远远够用</strong>（工具参数很少嵌套超过 3-4 层）。</p>
 <h3 id="definetool-的实际写法"><code>defineTool</code> 的实际写法</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L45-L61"><code>README.md:45-61</code></a> 的例子：</p>
-<pre><code class="language-ts">ctx.tools.register(defineTool({
-  name: 'read_file',
-  description: 'Read a file from disk.',
-  parameters: {
-    path:   { type: 'string', required: true, description: 'Absolute file path' },
-    offset: { type: 'number' },
-    limit:  { type: 'number' },
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L45-L61" target="_blank"><code>README.md:45-61</code></a> 的例子：</p>
+<pre><code class="lang-ts">ctx.<span class="hljs-property">tools</span>.<span class="hljs-title function_">register</span>(<span class="hljs-title function_">defineTool</span>({
+  <span class="hljs-attr">name</span>: <span class="hljs-string">'read_file'</span>,
+  <span class="hljs-attr">description</span>: <span class="hljs-string">'Read a file from disk.'</span>,
+  <span class="hljs-attr">parameters</span>: {
+    <span class="hljs-attr">path</span>:   { <span class="hljs-attr">type</span>: <span class="hljs-string">'string'</span>, <span class="hljs-attr">required</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">description</span>: <span class="hljs-string">'Absolute file path'</span> },
+    <span class="hljs-attr">offset</span>: { <span class="hljs-attr">type</span>: <span class="hljs-string">'number'</span> },
+    <span class="hljs-attr">limit</span>:  { <span class="hljs-attr">type</span>: <span class="hljs-string">'number'</span> },
   },
-  output: {
-    schema: { type: 'string' },
-    render: (_args, value) =&gt; [{ type: 'text', text: value }],
+  <span class="hljs-attr">output</span>: {
+    <span class="hljs-attr">schema</span>: { <span class="hljs-attr">type</span>: <span class="hljs-string">'string'</span> },
+    <span class="hljs-attr">render</span>: <span class="hljs-function">(<span class="hljs-params">_args, value</span>) =&gt;</span> [{ <span class="hljs-attr">type</span>: <span class="hljs-string">'text'</span>, <span class="hljs-attr">text</span>: value }],
   },
-  async execute(args, exec) {
-    // args is typed: { path: string; offset?: number; limit?: number }
-    return readFile(args.path, { encoding: 'utf8', signal: exec.signal })
+  <span class="hljs-keyword">async</span> <span class="hljs-title function_">execute</span>(<span class="hljs-params">args, exec</span>) {
+    <span class="hljs-comment">// args is typed: { path: string; offset?: number; limit?: number }</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_">readFile</span>(args.<span class="hljs-property">path</span>, { <span class="hljs-attr">encoding</span>: <span class="hljs-string">'utf8'</span>, <span class="hljs-attr">signal</span>: exec.<span class="hljs-property">signal</span> })
   },
 }))
 </code></pre>
@@ -293,10 +690,10 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <li><strong><code>execute</code> 只返回规范值</strong>（这里是 string），<strong>不返回 content</strong>。投影成模型可见内容由 <code>output.render</code> 负责。</li>
 <li><strong><code>exec.signal</code> 必须被传达</strong>给底层 IO。这是协作式取消的契约。</li>
 </ol>
-<p><code>validateArgs()</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/schema.ts#L479"><code>schema.ts:479</code></a>）在<strong>执行前</strong>校验模型参数，无效输入变成一个<strong>普通的错误结果</strong>——注意不是抛异常终止轮次（见 §7.8）。</p>
-<hr />
+<p><code>validateArgs()</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/schema.ts#L479" target="_blank"><code>schema.ts:479</code></a>）在<strong>执行前</strong>校验模型参数，无效输入变成一个<strong>普通的错误结果</strong>——注意不是抛异常终止轮次（见 §7.8）。</p>
+<hr>
 <h2 id="74-执行流水线的完整阶段">7.4 执行流水线的完整阶段</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/tool-execution-pipeline.zh.md#L8"><code>docs/tool-execution-pipeline.zh.md:8</code></a> 给出了主干顺序：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/tool-execution-pipeline.zh.md#L8" target="_blank"><code>docs/tool-execution-pipeline.zh.md:8</code></a> 给出了主干顺序：</p>
 <blockquote>
 <p><code>tools/pre-execute</code> 瀑布先执行，然后是<strong>单调守卫</strong>，再是 <code>tools/execute</code> 和 <code>tools/post-execute</code> 瀑布；三个瀑布可以转换调用。定义拥有的 <code>projectContent</code> 在后置策略之前安装准备好的内容，<code>finalizeContent</code> 和 <code>tools/result</code> 在之后执行。</p>
 </blockquote>
@@ -310,8 +707,7 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <th>能做什么</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>0</td>
 <td>快照与解析</td>
 <td><code>createExecution</code></td>
@@ -371,10 +767,9 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <td><strong>emit</strong></td>
 <td>只观察冻结后的最终结果</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="为什么守卫是单调的">为什么守卫是"单调"的</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L509-L517"><code>contracts.ts:509-517</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L509-L517" target="_blank"><code>contracts.ts:509-517</code></a>：</p>
 <blockquote>
 <p>Returning a reason <strong>denies</strong> the call; returning <code>undefined</code> leaves it unchanged. <strong>Because guards have no allow result, listener ordering cannot turn a denial back into permission.</strong></p>
 </blockquote>
@@ -387,11 +782,10 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <th><code>guard</code></th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>类型</td>
 <td><code>PreToolDecision</code>（allow/deny/cancel/ask）</td>
-<td><code>string \| ToolGuardDenial \| undefined</code></td>
+<td><code>string | ToolGuardDenial | undefined</code></td>
 </tr>
 <tr>
 <td>顺序敏感？</td>
@@ -403,22 +797,21 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <td><strong>可重排的策略</strong>（hook、审批）</td>
 <td><strong>不得重排的所有者策略</strong></td>
 </tr>
-</tbody>
-</table>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/tool-execution-pipeline.zh.md#L66"><code>docs/tool-execution-pipeline.zh.md:66</code></a> 把这层分工说得很清楚：</p>
+</tbody></table>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/tool-execution-pipeline.zh.md#L66" target="_blank"><code>docs/tool-execution-pipeline.zh.md:66</code></a> 把这层分工说得很清楚：</p>
 <blockquote>
 <p>通用的前置／后置 waterfall 承载<strong>钩子与审批</strong>策略；<code>ctx.approval</code> 在单调守卫之前处理询问，而<strong>不得重新排序的所有者策略仍作为已注册的守卫</strong>。</p>
 </blockquote>
 <p><strong>"可以重排的"和"不能重排的"用两种机制表达</strong>——这比在文档里写"注意顺序"要可靠得多。</p>
 <h3 id="toolsexecute-只能换-signal"><code>tools/execute</code> 只能换 <code>signal</code></h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/events.ts"><code>events.ts</code></a> 里的 JSDoc：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/events.ts" target="_blank"><code>events.ts</code></a> 里的 JSDoc：</p>
 <blockquote>
 <p>wrappers may <strong>change only <code>exec.signal</code></strong>, while call identity remains immutable. The registry <strong>re-fuses the original caller signal before the body</strong>, so <strong>replacement cannot detach caller cancellation</strong>.</p>
 </blockquote>
-<p>这是一个重要的安全性质：包装器可以为了超时/重试而创建新的 signal，但<strong>调用方原来的取消不可能被丢掉</strong>——因为执行器会把两者融合（<code>fuseToolSignals</code>，<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/pipeline.ts#L858"><code>pipeline.ts:858</code></a>）。</p>
-<hr />
+<p>这是一个重要的安全性质：包装器可以为了超时/重试而创建新的 signal，但<strong>调用方原来的取消不可能被丢掉</strong>——因为执行器会把两者融合（<code>fuseToolSignals</code>，<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/pipeline.ts#L858" target="_blank"><code>pipeline.ts:858</code></a>）。</p>
+<hr>
 <h2 id="75-取消的精细语义">7.5 取消的精细语义</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L139"><code>README.md:139</code></a> 是一段很密集的契约，值得逐句拆：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L139" target="_blank"><code>README.md:139</code></a> 是一段很密集的契约，值得逐句拆：</p>
 <blockquote>
 <p>Cancellation is <strong>cooperative and quiescent</strong>: every tool body receives the caller-owned <code>exec.signal</code> and <strong>must observe it</strong>; cancellation before body invocation is <code>ABORTED_BEFORE_DISPATCH</code>, after invocation it <strong>replaces only a successful outcome</strong> with <code>ABORTED</code>, and a thrown signal reason or <code>Error</code> named <code>AbortError</code> without <code>HarnessError</code> identity <strong>keeps its message but carries <code>ABORTED</code></strong>; a thrown reason object <strong>without a string <code>message</code></strong>, such as an Agent cancellation cause, reports the canonical <code>tool call aborted</code> message, or <code>tool call aborted before dispatch</code> when the body never started.</p>
 </blockquote>
@@ -430,8 +823,7 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <th>结果</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>取消发生在<strong>工具体调用前</strong></td>
 <td><code>ABORTED_BEFORE_DISPATCH</code></td>
 </tr>
@@ -447,31 +839,30 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <td>抛出的是<strong>没有字符串 <code>message</code> 的对象</strong>（如 Agent 取消原因）</td>
 <td>用规范文案 <code>tool call aborted</code> / <code>tool call aborted before dispatch</code></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>为什么第 2 条是"只替换成功结果"？</strong> 因为一个已经明确失败的结果（比如权限拒绝）比"被取消"更具体、更有信息量。<strong>更具体的失败优先。</strong></p>
-<p>为什么第 4 条要特判"没有字符串 message 的对象"？看 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/pipeline.ts#L825"><code>pipeline.ts:825</code></a> 的函数名——<code>isMessagelessObject</code>，注释是：</p>
+<p>为什么第 4 条要特判"没有字符串 message 的对象"？看 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/pipeline.ts#L825" target="_blank"><code>pipeline.ts:825</code></a> 的函数名——<code>isMessagelessObject</code>，注释是：</p>
 <blockquote>
 <p>Whether a thrown value is a non-Error object without a string <code>message</code>; <strong>its own <code>toString</code> is not consulted</strong>.</p>
 </blockquote>
 <p>即：<strong>不调用不可信对象的 <code>toString()</code></strong>。<code>AbortSignal.reason</code> 就是这样一个对象（第 6 章讲过它是 Agent 的取消原因），直接 <code>String()</code> 它可能触发任意代码，也可能产出 <code>[object Object]</code> 这种无意义文本。</p>
-<p>还有一条更具体的取舍（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L139"><code>README.md:139</code></a> 末尾）：</p>
+<p>还有一条更具体的取舍（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L139" target="_blank"><code>README.md:139</code></a> 末尾）：</p>
 <blockquote>
 <p>Denials, other wrapper failures, tool failures, post-policy failures, and timeout-owned <code>TOOL_TIMEOUT</code> <strong>remain more specific</strong>.</p>
 </blockquote>
 <p><strong>取消不是万能的覆盖</strong>：已有的具体失败答案不会被"取消"抹掉。</p>
-<hr />
+<hr>
 <h2 id="76-并发默认独占">7.6 并发：默认独占</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/pipeline.ts#L170-L180"><code>pipeline.ts:170-180</code></a>：</p>
-<pre><code class="language-ts">executionMode(exec: ToolExecutionInput): ToolExecutionMode {
-  try {
-    const tool = this.resolveExecution(exec)
-    if (!tool?.isConcurrencySafe) return { kind: 'exclusive' }
-    const concurrencySafe: unknown = tool.isConcurrencySafe(exec.arguments)
-    return concurrencySafe === true ? { kind: 'parallel' } : { kind: 'exclusive' }
-  } catch {
-    // Preparation repeats the lookup and settles the call with its failure.
-    return { kind: 'exclusive' }
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/pipeline.ts#L170-L180" target="_blank"><code>pipeline.ts:170-180</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-title function_">executionMode</span>(<span class="hljs-attr">exec</span>: <span class="hljs-title class_">ToolExecutionInput</span>): <span class="hljs-title class_">ToolExecutionMode</span> {
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-keyword">const</span> tool = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">resolveExecution</span>(exec)
+    <span class="hljs-keyword">if</span> (!tool?.<span class="hljs-property">isConcurrencySafe</span>) <span class="hljs-keyword">return</span> { <span class="hljs-attr">kind</span>: <span class="hljs-string">'exclusive'</span> }
+    <span class="hljs-keyword">const</span> <span class="hljs-attr">concurrencySafe</span>: <span class="hljs-built_in">unknown</span> = tool.<span class="hljs-title function_">isConcurrencySafe</span>(exec.<span class="hljs-property">arguments</span>)
+    <span class="hljs-keyword">return</span> concurrencySafe === <span class="hljs-literal">true</span> ? { <span class="hljs-attr">kind</span>: <span class="hljs-string">'parallel'</span> } : { <span class="hljs-attr">kind</span>: <span class="hljs-string">'exclusive'</span> }
+  } <span class="hljs-keyword">catch</span> {
+    <span class="hljs-comment">// Preparation repeats the lookup and settles the call with its failure.</span>
+    <span class="hljs-keyword">return</span> { <span class="hljs-attr">kind</span>: <span class="hljs-string">'exclusive'</span> }
   }
 }
 </code></pre>
@@ -481,23 +872,23 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <li>返回值<strong>不是严格 <code>true</code></strong>（<code>1</code>、<code>'yes'</code>、真值对象都不算）</li>
 <li><strong>抛异常</strong></li>
 </ol>
-<p>再加上 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L142-L150"><code>contracts.ts:142-150</code></a> 的说明：</p>
+<p>再加上 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L142-L150" target="_blank"><code>contracts.ts:142-150</code></a> 的说明：</p>
 <blockquote>
 <p>Only <code>true</code> opts in; <strong>omission, exceptions, non-<code>true</code> returns, and invalid <code>defineTool</code> arguments are exclusive.</strong></p>
 </blockquote>
 <p><strong>失败方向永远是"独占"</strong>。因为并行是个危险操作——两个工具同时改同一个文件会互相破坏。所以默认保守，要并行必须显式、严格地声明。</p>
-<p>而且声明并行等于接受一条契约（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L146-L150"><code>contracts.ts:146-150</code></a>）：</p>
+<p>而且声明并行等于接受一条契约（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L146-L150" target="_blank"><code>contracts.ts:146-150</code></a>）：</p>
 <blockquote>
 <p>Opted-in executions <strong>must not mutate parent-owned state</strong>. Shared state must tolerate concurrent dispatch; <strong>recorder races are permitted only when they commute or fail closed.</strong></p>
 </blockquote>
 <h3 id="屏障模型">屏障模型</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/tool-execution-pipeline.zh.md#L66"><code>docs/tool-execution-pipeline.zh.md:66</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/tool-execution-pipeline.zh.md#L66" target="_blank"><code>docs/tool-execution-pipeline.zh.md:66</code></a>：</p>
 <blockquote>
 <p>排他性调用形成<strong>屏障</strong>，并行安全调用使用<strong>有界滚动池</strong>；策略、持久结果和结果上下文<strong>保持模型顺序</strong>。</p>
 </blockquote>
 <p>也就是说：<strong>执行可以乱序并行，但结果按模型给出的顺序记录。</strong> 这保证日志和 UI 里工具结果的顺序总是可预期的。</p>
-<p>批量调度在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/batch.ts"><code>batch.ts</code></a>（285 行），上限来自 agent-loop 配置的 <code>maxParallelToolCalls</code>。</p>
-<hr />
+<p>批量调度在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/batch.ts" target="_blank"><code>batch.ts</code></a>（285 行），上限来自 agent-loop 配置的 <code>maxParallelToolCalls</code>。</p>
+<hr>
 <h2 id="77-三个内容改写点">7.7 三个内容改写点</h2>
 <p>内容可以在三个不同位置被改写，权限和时机都不同：</p>
 <table>
@@ -509,8 +900,7 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <th>约束</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>projectContent(exec, result)</code></td>
 <td><strong>定义</strong></td>
 <td><code>tools/post-execute</code> <strong>之前</strong></td>
@@ -528,30 +918,29 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <td>最后，materialize 之前</td>
 <td><strong>必须 total、不得抛错</strong></td>
 </tr>
-</tbody>
-</table>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L97"><code>README.md:97</code></a>：</p>
+</tbody></table>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L97" target="_blank"><code>README.md:97</code></a>：</p>
 <blockquote>
 <p>A tool's <code>projectContent</code> installs execution-prepared content <strong>before</strong> post-execute policies. Policies may still replace or block it; <code>finalizeContent</code> remains <strong>the final content transform after those policies</strong>.</p>
 </blockquote>
-<p><code>finalizeContent</code> 的严格约束来自 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L81-L92"><code>contracts.ts:81-92</code></a>：</p>
+<p><code>finalizeContent</code> 的严格约束来自 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L81-L92" target="_blank"><code>contracts.ts:81-92</code></a>：</p>
 <blockquote>
 <p>The executor <strong>snapshots this callback when execution starts</strong> and invokes it <strong>exactly once for every normalized outcome</strong>, <strong>including pipeline failures that bypass <code>tools/post-execute</code></strong>, immediately before lossless materialization. ... <strong>The callback must be total and must not throw.</strong></p>
 </blockquote>
 <p><strong>为什么它必须 total 且不能抛？</strong> 因为它在"最后一米"——此时已经没有更外层的地方来捕获错误了。如果它抛，一次工具调用的结果就彻底没了。所以设计上要求它是<strong>全函数</strong>（对任何输入都有返回值）。</p>
 <p>而且它<strong>绕过 post-execute 也要跑</strong>——包括流水线自身失败的路径。这样"模型看到的内容"永远经过同一个收尾变换。</p>
-<hr />
-<h2 id="78-value-content-meta三分法">7.8 <code>value</code> / <code>content</code> / <code>meta</code>：三分法</h2>
-<p>这是本章我认为<strong>最值得记住</strong>的一个设计。<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L445-L470"><code>contracts.ts:445-470</code></a>：</p>
-<pre><code class="language-ts">export interface ToolExecutionSuccess {
-  readonly isError: false
-  /** Execution-local canonical value; deliberately omitted from durable events. */
-  readonly value: JsonValue
-  readonly content: ContentBlock[]
-  readonly error?: never
-  readonly meta?: JsonValue
-  readonly additionalContexts?: UserMessage[]
-  readonly concludesTurn?: true
+<hr>
+<h2 id="78-value--content--meta三分法">7.8 <code>value</code> / <code>content</code> / <code>meta</code>：三分法</h2>
+<p>这是本章我认为<strong>最值得记住</strong>的一个设计。<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L445-L470" target="_blank"><code>contracts.ts:445-470</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">ToolExecutionSuccess</span> {
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">isError</span>: <span class="hljs-literal">false</span>
+  <span class="hljs-comment">/** Execution-local canonical value; deliberately omitted from durable events. */</span>
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">value</span>: <span class="hljs-title class_">JsonValue</span>
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">content</span>: <span class="hljs-title class_">ContentBlock</span>[]
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">error</span>?: <span class="hljs-built_in">never</span>
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">meta</span>?: <span class="hljs-title class_">JsonValue</span>
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">additionalContexts</span>?: <span class="hljs-title class_">UserMessage</span>[]
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">concludesTurn</span>?: <span class="hljs-literal">true</span>
 }
 </code></pre>
 <p>三个字段服务三类消费者：</p>
@@ -564,8 +953,7 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <th>可变？</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>value</code></td>
 <td><strong>程序化调用方</strong>（如 PTC 里的子调用）</td>
 <td>❌ <strong>故意不写事件</strong></td>
@@ -583,32 +971,31 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <td>✅ 写进 <code>tool/result</code></td>
 <td>工具私有形状</td>
 </tr>
-</tbody>
-</table>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L36"><code>README.md:36</code></a> 把这条边界说得极准：</p>
+</tbody></table>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L36" target="_blank"><code>README.md:36</code></a> 把这条边界说得极准：</p>
 <blockquote>
 <p>Canonical values belong to <strong>execution</strong>; the Session records <strong>rendered content</strong> and optional presentation metadata instead. <strong>Replacing or redacting that content does not remove the canonical value available to a programmatic caller</strong>; a policy that must deny that access <strong>must block execution or replace the value</strong>.</p>
 </blockquote>
 <p><strong>这是安全相关的一条</strong>：如果某个策略只是"把模型看到的内容打码"（比如遮蔽密钥），那么<strong>程序化调用方仍然能拿到原始 <code>value</code></strong>。想真正阻止，必须<strong>阻断执行</strong>或<strong>替换 <code>value</code></strong>。</p>
 <p>而 <code>meta</code> 对应第 5 章讲的 <code>tool/result.meta</code>——<strong>必须 JSON 可序列化</strong>，所以"重放时 UI 卡片能一模一样地重建"。</p>
 <h3 id="失败也是一个结果">失败也是一个"结果"</h3>
-<p><code>isError: true</code> 的结果<strong>照常写进 <code>tool/result</code></strong>，于是（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L139"><code>README.md:139</code></a>）：</p>
+<p><code>isError: true</code> 的结果<strong>照常写进 <code>tool/result</code></strong>，于是（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L139" target="_blank"><code>README.md:139</code></a>）：</p>
 <blockquote>
 <p>Unknown and throwing tools become structured errors (<code>UNKNOWN_TOOL</code>), so <strong>a call fails without ending the turn</strong>.</p>
 </blockquote>
 <p><strong>工具失败结束的是这次调用，不是整个轮次。</strong> 模型会看到错误内容，然后自己决定下一步——这是 agent 自我纠错的基础。</p>
-<hr />
+<hr>
 <h2 id="79-作用域shadowing-与-restriction">7.9 作用域：shadowing 与 restriction</h2>
 <h3 id="restrict-的规则不对称"><code>restrict()</code> 的规则不对称</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L497-L507"><code>contracts.ts:497-507</code></a>：</p>
-<pre><code class="language-ts">export interface ToolRestriction {
-  /** Inherited tool names that stay visible; every other inherited tool is removed. */
-  readonly allow?: readonly string[]
-  /** Inherited tool names removed from visibility; a name nothing offers is accepted. */
-  readonly deny?: readonly string[]
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L497-L507" target="_blank"><code>contracts.ts:497-507</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">ToolRestriction</span> {
+  <span class="hljs-comment">/** Inherited tool names that stay visible; every other inherited tool is removed. */</span>
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">allow</span>?: <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">string</span>[]
+  <span class="hljs-comment">/** Inherited tool names removed from visibility; a name nothing offers is accepted. */</span>
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">deny</span>?: <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">string</span>[]
 }
 </code></pre>
-<p>不对称在于（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L91"><code>README.md:91</code></a>）：</p>
+<p>不对称在于（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L91" target="_blank"><code>README.md:91</code></a>）：</p>
 <blockquote>
 <p>An <strong><code>allow</code> name must be inherited</strong>, while <strong><code>deny</code> accepts a name nothing offers yet</strong>.</p>
 </blockquote>
@@ -619,8 +1006,7 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <th>要求</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>allow</code> 里的名字</td>
 <td><strong>必须已经继承到了</strong>（否则是配置错误）</td>
 </tr>
@@ -628,40 +1014,39 @@ export type InferArgs&lt;S&gt; = InferProperties&lt;S, []&gt;
 <td><code>deny</code> 里的名字</td>
 <td><strong>可以还不存在</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>理由</strong>：<code>allow</code> 是白名单——如果列了一个根本不存在的工具，说明作者搞错了，应该报错。<code>deny</code> 是黑名单——你可能想"提前禁止某个工具，即使它现在还没装"（比如某个插件可能被装上）。<strong>允许未知的 deny 让策略可以预先表达意图。</strong></p>
 <p>另外两条：</p>
 <ul>
 <li><strong>掩码取交集</strong>（多个 <code>restrict</code> 组合）。</li>
-<li><strong>本作用域自己的注册和 include 不受影响</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L499-L500"><code>contracts.ts:499-500</code></a>）——restriction 只作用于<strong>继承来的</strong>工具。</li>
+<li><strong>本作用域自己的注册和 include 不受影响</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L499-L500" target="_blank"><code>contracts.ts:499-500</code></a>）——restriction 只作用于<strong>继承来的</strong>工具。</li>
 </ul>
 <h3 id="shadowing最具体者胜">shadowing：最具体者胜</h3>
-<p>这是第 2 章 Cordis scope 机制的直接产物。规则来自 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/glossary.zh.md#L18"><code>docs/glossary.zh.md:18</code></a>：</p>
+<p>这是第 2 章 Cordis scope 机制的直接产物。规则来自 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/glossary.zh.md#L18" target="_blank"><code>docs/glossary.zh.md:18</code></a>：</p>
 <blockquote>
 <p><strong>shadowing</strong>：最具体者胜出的名称解析：一个带作用域的工具／片段／变量<strong>仅在该 scope 内替换同名的全局对应项</strong>。这是按 agent 定制 persona 和按 agent 定制工具变体的机制。</p>
 </blockquote>
 <p><strong>同名的更近的注册会遮蔽更远的</strong>——这就是"给某个 agent 换一个 <code>bash</code> 工具实现"的做法。</p>
 <h3 id="toolstep每步的工具集快照"><code>ToolStep</code>：每步的工具集快照</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L85"><code>README.md:85</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L85" target="_blank"><code>README.md:85</code></a>：</p>
 <blockquote>
 <p>Before each model step, AgentLoop captures <code>ctx.tools.getAll(agent)</code> as a <strong><code>ToolStep</code></strong>. The step's prompt declares those entries, and its batch and program calls <strong>execute only those exact definitions</strong>; a tool registered or replaced while the model responds <strong>takes effect in the next step</strong>.</p>
 </blockquote>
 <p><strong>这一步的提示词里声明了哪些工具，这一步就只能调哪些。</strong> 模型响应期间发生的注册变化要等下一步。这是"提示词与可执行集合严格一致"的保证——否则模型可能调用了一个它根本没被介绍过的工具（或者反过来，被介绍了一个已经消失的工具，报 <code>UNKNOWN_TOOL</code>）。</p>
-<p>而且重试保留这一步的工具（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L85"><code>README.md:85</code></a>）："Request retries keep the step's tools."</p>
+<p>而且重试保留这一步的工具（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L85" target="_blank"><code>README.md:85</code></a>）："Request retries keep the step's tools."</p>
 <h3 id="按-agent-定制工具集">按 agent 定制工具集</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/agent-tools.ts"><code>agent-tools.ts</code></a>（50 行）提供 <code>AgentToolRegistry</code>：</p>
-<pre><code class="language-ts">register(tool: ToolDefinition): () =&gt; void
-set(agent: Agent, names: readonly string[]): void
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/agent-tools.ts" target="_blank"><code>agent-tools.ts</code></a>（50 行）提供 <code>AgentToolRegistry</code>：</p>
+<pre><code class="lang-ts"><span class="hljs-title function_">register</span>(<span class="hljs-attr">tool</span>: <span class="hljs-title class_">ToolDefinition</span>): <span class="hljs-function">() =&gt;</span> <span class="hljs-built_in">void</span>
+<span class="hljs-title function_">set</span>(<span class="hljs-attr">agent</span>: <span class="hljs-title class_">Agent</span>, <span class="hljs-attr">names</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">string</span>[]): <span class="hljs-built_in">void</span>
 </code></pre>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L87"><code>README.md:87</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L87" target="_blank"><code>README.md:87</code></a>：</p>
 <blockquote>
 <p>A provider whose tool depends on Agent state includes an <code>AgentToolRegistry</code>, registers the tool there, and calls <code>set(agent, names)</code> <strong>when the state changes</strong>.</p>
 </blockquote>
 <p>Web、Plan、Office、Team 这些工具都这么做——<strong>因为它们的可用性取决于会话当前的模型路由、凭据、环境或模式</strong>（比如 Web 搜索是否可用取决于有没有配 provider）。</p>
-<hr />
+<hr>
 <h2 id="710-执行环境">7.10 执行环境</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L108-L122"><code>contracts.ts:108-122</code></a> 的 <code>environment</code> 有三种取值：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L108-L122" target="_blank"><code>contracts.ts:108-122</code></a> 的 <code>environment</code> 有三种取值：</p>
 <table>
 <thead>
 <tr>
@@ -669,8 +1054,7 @@ set(agent: Agent, names: readonly string[]): void
 <th>含义</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>省略</strong></td>
 <td><strong>只在本地环境跑</strong>；调用若指向别的环境，在策略之前就 <code>ENVIRONMENT_UNSUPPORTED</code></td>
 </tr>
@@ -686,19 +1070,18 @@ set(agent: Agent, names: readonly string[]): void
 <td><code>'independent'</code></td>
 <td>调用不针对任何机器（规划、提问、web 工具），或工具自己找机器</td>
 </tr>
-</tbody>
-</table>
-<p>一条重要的安全设计（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L101"><code>README.md:101</code></a>）：</p>
+</tbody></table>
+<p>一条重要的安全设计（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L101" target="_blank"><code>README.md:101</code></a>）：</p>
 <blockquote>
 <p>A call that targets an environment <strong>fails as <code>ENVIRONMENT_UNSUPPORTED</code> before policy unless its tool declares <code>'bound'</code></strong>; <strong>it never falls back to the local environment</strong>.</p>
 </blockquote>
 <p><strong>绝不回退到本地。</strong> 如果模型想在一个沙箱/远程环境里执行，而工具只支持本地，那就<strong>明确失败</strong>——而不是默默在本地跑了。这是"永不静默降级"的又一实例。</p>
-<p><code>resolveEnvironment</code> 的调用时机也很讲究（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L129-L140"><code>contracts.ts:129-140</code></a>）：</p>
+<p><code>resolveEnvironment</code> 的调用时机也很讲究（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/src/contracts.ts#L129-L140" target="_blank"><code>contracts.ts:129-140</code></a>）：</p>
 <blockquote>
 <p>Preparation calls it <strong>once for a root call, after the arguments are snapshotted, and binds the returned target to the execution before <code>tools/pre-execute</code></strong>; a program call <strong>inherits its parent's target</strong> instead. <strong>A throw refuses the call before policy.</strong></p>
 </blockquote>
 <p>所以策略、审批、工具体、结果观察者<strong>读到的都是同一个 <code>exec.environment</code></strong>——不会出现"策略看到 A 环境、实际跑在 B 环境"。</p>
-<hr />
+<hr>
 <h2 id="711-扩展点与定制指引">7.11 扩展点与定制指引</h2>
 <table>
 <thead>
@@ -708,8 +1091,7 @@ set(agent: Agent, names: readonly string[]): void
 <th>关键约束</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>加一个工具</td>
 <td><code>defineTool</code> + <code>ctx.tools.register()</code></td>
 <td>只需 name/description/parameters/output/execute</td>
@@ -764,15 +1146,14 @@ set(agent: Agent, names: readonly string[]): void
 <td>实现 <code>isConcurrencySafe</code> 并<strong>严格返回 <code>true</code></strong></td>
 <td>必须不mutate 父级状态</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="一个必须知道的限制">一个必须知道的限制</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L208"><code>README.md:208</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/tools/README.md#L208" target="_blank"><code>README.md:208</code></a>：</p>
 <blockquote>
-<p><strong><code>tools/pre-execute</code> deliberately cannot rewrite <code>exec.arguments</code></strong> — logged and rendered args would <strong>desync from what ran</strong>; the rewrite design is <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/notes/proposed/feature/2026-06-30-pre-tool-input-rewrite.md">a proposed Agent Note</a>.</p>
+<p><strong><code>tools/pre-execute</code> deliberately cannot rewrite <code>exec.arguments</code></strong> — logged and rendered args would <strong>desync from what ran</strong>; the rewrite design is <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/notes/proposed/feature/2026-06-30-pre-tool-input-rewrite.md" target="_blank">a proposed Agent Note</a>.</p>
 </blockquote>
 <p><strong>参数不可改写</strong>，因为参数已经记进日志、也已经渲染给 UI 了。改了就会"日志显示的和实际跑的不是一回事"——那正好违反第 5 章的核心不变式。想改写必须先解决"如何持久记录改写"这个问题，所以它还是一篇<strong>提案</strong>。</p>
-<hr />
+<hr>
 <h2 id="712-本章自检">7.12 本章自检</h2>
 <ol>
 <li><code>ctx.tools</code> 有哪八个方法？<code>include()</code> 的"每次查询都读"意味着什么？</li>
@@ -793,17 +1174,80 @@ set(agent: Agent, names: readonly string[]): void
 <li>工具只支持本地、但调用指向远程环境时会怎样？为什么不能回退本地？</li>
 <li>为什么 <code>tools/pre-execute</code> 不能改写参数？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="下一章">下一章</h2>
 <p>第 8 章讲<strong>系统提示词组装</strong>——模型每次看到的"人设与规则"是怎么拼出来的。你会看到 <code>PromptAssembly</code> 的结构、提示词<strong>段落（section）的注册与生命周期</strong>（替换、退役、重排）、<code>tool-provider</code> 如何把工具 schema 接进组装，以及 <code>agent.inject()</code> 注入的上下文走的是哪条路。</p>
-</article>
-<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#71-ctxtools-的八个方法">7.1 ctx.tools 的八个方法</a></li><li><a href="#72-tooldefinition-全字段">7.2 ToolDefinition 全字段</a></li><li><a href="#73-schema-dsl">7.3 schema DSL</a></li><li><a href="#74-执行流水线的完整阶段">7.4 执行流水线的完整阶段</a></li><li><a href="#75-取消的精细语义">7.5 取消的精细语义</a></li><li><a href="#76-并发默认独占">7.6 并发：默认独占</a></li><li><a href="#77-三个内容改写点">7.7 三个内容改写点</a></li><li><a href="#78-value-content-meta三分法">7.8 value / content / meta：三分法</a></li><li><a href="#79-作用域shadowing-与-restriction">7.9 作用域：shadowing 与 restriction</a></li><li><a href="#710-执行环境">7.10 执行环境</a></li><li><a href="#711-扩展点与定制指引">7.11 扩展点与定制指引</a></li><li><a href="#712-本章自检">7.12 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
-<div class="nav nav-next"><a href="08-system-prompt.html"><span>下一章 →</span>第 8 章 System Prompt 组装与上下文注入</a></div>
-</main>
-<footer>
-  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
-     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
-     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
-</footer>
-</body>
+
+                                
+                                </section>
+                            
+    </div>
+    <div class="search-results">
+        <div class="has-results">
+            
+            <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+            <ul class="search-results-list"></ul>
+            
+        </div>
+        <div class="no-results">
+            
+            <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+            
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                
+            </div>
+
+            
+                
+                <a href="06-agent-loop.html" class="navigation navigation-prev " aria-label="Previous page: 第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+                
+                
+                <a href="08-system-prompt.html" class="navigation navigation-next " aria-label="Next page: 第 8 章 System Prompt 组装与上下文注入">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+                
+            
+        
+    </div>
+
+    
+    <script type="application/json" id="honkit-page-context">{"page":{"title":"第 7 章 Tool 系统：注册表、schema DSL 与执行流水线","level":"4.4","depth":1,"next":{"title":"第 8 章 System Prompt 组装与上下文注入","level":"4.5","depth":1,"path":"08-system-prompt.md","ref":"08-system-prompt.md","articles":[]},"previous":{"title":"第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期","level":"4.3","depth":1,"path":"06-agent-loop.md","ref":"06-agent-loop.md","articles":[]},"dir":"ltr"},"config":{"plugins":["-sharing","-livereload"],"styles":{"website":"styles/website.css"},"pluginsConfig":{"fontsettings":{"theme":"white","family":"sans","size":2},"highlight":{},"search":{},"lunr":{"maxIndexSize":1000000,"ignoreSpecialCharacters":false},"theme-default":{"styles":{"website":"styles/website.css","pdf":"styles/pdf.css","epub":"styles/epub.css","mobi":"styles/mobi.css","ebook":"styles/ebook.css","print":"styles/print.css"},"showLevel":false}},"theme":"default","author":"oBlank","markdown":{},"pdf":{"pageNumbers":true,"fontSize":12,"fontFamily":"Arial","paperSize":"a4","chapterMark":"pagebreak","pageBreaksBefore":"/","margin":{"right":62,"left":62,"top":56,"bottom":56},"embedFonts":false},"structure":{"langs":"LANGS.md","readme":"README.md","glossary":"GLOSSARY.md","summary":"SUMMARY.md"},"variables":{},"title":"DeepSeek Harness 源码逐章解读","language":"zh-hans","gitbook":"*","description":"19 章中文深读笔记，逐章拆解 DeepSeek Harness 的架构、原理与代码，含 file:line 源码锚点、数据流与定制指引。"},"file":{"path":"07-tools.md","mtime":"2026-12-09T09:51:12.718Z","type":"markdown"},"gitbook":{"version":"8.1.0","time":"2026-12-09T09:51:13.025Z"},"basePath":".","book":{"language":""}}</script>
+</div>
+
+        
+    <noscript>
+        <link rel="stylesheet" href="gitbook/noscript.css">
+    </noscript>
+    
+    <script src="gitbook/boot.js"></script>
+    
+    <script src="gitbook/gitbook.js" defer></script>
+    <script src="gitbook/theme.js" defer></script>
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/lunr.min.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/search-lunr.js" defer></script>
+        
+    
+
+    </body>
 </html>
+

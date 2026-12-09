@@ -1,27 +1,432 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>第 16 章 Web 服务端与客户端：host / api / client</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
-<meta name="theme-color" content="#0969da">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="topbar">
-  <a class="home" href="index.html">目录</a>
-  <span class="crumb">第 16 章 Web 服务端与客户端：host / api / client</span>
-</header>
-<main>
-<div class="nav nav-prev"><a href="15-goal-plan.html"><span>← 上一章</span>第 15 章 目标与计划：goal / todo / plan /…</a></div>
-<article>
-<h1 id="第-16-章-web-服务端与客户端host-api-client">第 16 章 Web 服务端与客户端：host / api / client</h1>
+
+<!DOCTYPE HTML>
+<html lang="zh-hans" >
+    <head>
+        <meta charset="UTF-8">
+        <title>第 16 章 Web 服务端与客户端：host / api / client · DeepSeek Harness 源码逐章解读</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="">
+        <meta name="generator" content="HonKit 8.1.0">
+        <meta name="author" content="oBlank">
+        
+        
+    
+    <link rel="stylesheet" href="gitbook/style.css">
+
+    
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-highlight/website.css">
+                
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
+                
+            
+        
+
+    
+
+    
+        
+        <link rel="stylesheet" href="styles/website.css">
+        
+    
+
+        
+    
+    
+    <meta name="HandheldFriendly" content="true"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="gitbook/images/apple-touch-icon-precomposed-152.png">
+    <link rel="shortcut icon" href="gitbook/images/favicon.ico" type="image/x-icon">
+
+    
+    <link rel="next" href="17-surfaces.html" />
+    
+    
+    <link rel="prev" href="15-goal-plan.html" />
+    
+
+    </head>
+    <body>
+        
+<div class="book honkit-cloak font-size-2 font-family-1">
+    <div class="book-summary">
+        
+            
+<div id="book-search-input" role="search">
+    <input type="text" placeholder="输入并搜索" />
+</div>
+
+            
+                <nav role="navigation">
+                
+
+
+<ul class="summary">
+    
+    
+
+    
+
+    
+        
+        
+    
+        <li class="chapter " data-level="1.1" data-path="./">
+            
+                <a href="./">
+            
+                    
+                    前言
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">一 · 导论</li>
+        
+        
+    
+        <li class="chapter " data-level="2.1" data-path="01-repo-map.html">
+            
+                <a href="01-repo-map.html">
+            
+                    
+                    第 1 章 仓库地图与工程体系
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">二 · 框架底座</li>
+        
+        
+    
+        <li class="chapter " data-level="3.1" data-path="02-cordis.html">
+            
+                <a href="02-cordis.html">
+            
+                    
+                    第 2 章 Cordis 插件范式：Context / Service / Event / Effect
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="3.2" data-path="03-assembly.html">
+            
+                <a href="03-assembly.html">
+            
+                    
+                    第 3 章 Profile / Bundle / Patch：组装与启动
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">三 · 内核</li>
+        
+        
+    
+        <li class="chapter " data-level="4.1" data-path="04-llm.html">
+            
+                <a href="04-llm.html">
+            
+                    
+                    第 4 章 LLM 词汇表、流式线协议与适配器 seam
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.2" data-path="05-session.html">
+            
+                <a href="05-session.html">
+            
+                    
+                    第 5 章 Session：仅追加事件日志与模型历史投影
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.3" data-path="06-agent-loop.html">
+            
+                <a href="06-agent-loop.html">
+            
+                    
+                    第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.4" data-path="07-tools.html">
+            
+                <a href="07-tools.html">
+            
+                    
+                    第 7 章 Tool 系统：注册表、schema DSL 与执行流水线
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.5" data-path="08-system-prompt.html">
+            
+                <a href="08-system-prompt.html">
+            
+                    
+                    第 8 章 System Prompt 组装与上下文注入
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">四 · 能力 seam</li>
+        
+        
+    
+        <li class="chapter " data-level="5.1" data-path="09-execution-world.html">
+            
+                <a href="09-execution-world.html">
+            
+                    
+                    第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.2" data-path="10-delegation.html">
+            
+                <a href="10-delegation.html">
+            
+                    
+                    第 10 章 委派与并行：subagent / workflow / agent-team / jobs
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.3" data-path="11-integrations.html">
+            
+                <a href="11-integrations.html">
+            
+                    
+                    第 11 章 外部集成：MCP / skill / web / lsp / attachment / document
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.4" data-path="12-remote-execution.html">
+            
+                <a href="12-remote-execution.html">
+            
+                    
+                    第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">五 · 会话状态</li>
+        
+        
+    
+        <li class="chapter " data-level="6.1" data-path="13-persistence.html">
+            
+                <a href="13-persistence.html">
+            
+                    
+                    第 13 章 持久化与投影：persistence / session-projection / session-query
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.2" data-path="14-context-governance.html">
+            
+                <a href="14-context-governance.html">
+            
+                    
+                    第 14 章 上下文治理：compaction / token-meter / spill / session-title
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.3" data-path="15-goal-plan.html">
+            
+                <a href="15-goal-plan.html">
+            
+                    
+                    第 15 章 目标与计划：goal / todo / plan / schedule / deliverables
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">六 · 前端与定制</li>
+        
+        
+    
+        <li class="chapter active" data-level="7.1" data-path="16-web.html">
+            
+                <a href="16-web.html">
+            
+                    
+                    第 16 章 Web 服务端与客户端：host / api / client
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.2" data-path="17-surfaces.html">
+            
+                <a href="17-surfaces.html">
+            
+                    
+                    第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.3" data-path="18-customize-1.html">
+            
+                <a href="18-customize-1.html">
+            
+                    
+                    第 18 章 定制实战一：加包、加工具、加适配器、加设置卡
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.4" data-path="19-customize-2.html">
+            
+                <a href="19-customize-2.html">
+            
+                    
+                    第 19 章 定制实战二：agent preset、自己的 bundle、以及验证
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+
+    <li class="divider"></li>
+
+    <li>
+        <a href="https://github.com/honkit/honkit" target="blank" class="gitbook-link">
+            本书使用 HonKit 发布
+        </a>
+    </li>
+</ul>
+
+
+                </nav>
+            
+        
+    </div>
+
+    <div class="book-body">
+        
+            <div class="body-inner">
+                
+                    
+
+<div class="book-header" role="navigation">
+    
+
+    <!-- Title -->
+    <h1>
+        <i class="fa fa-circle-o-notch fa-spin"></i>
+        <a href="." >第 16 章 Web 服务端与客户端：host / api / client</a>
+    </h1>
+</div>
+
+
+
+
+                    <div class="page-wrapper" tabindex="-1" role="main">
+                        <div class="page-inner">
+                            
+<div id="book-search-results">
+    <div class="search-noresults">
+    
+                                <section class="normal markdown-section">
+                                
+                                <h1 id="第-16-章-web-服务端与客户端host--api--client">第 16 章 Web 服务端与客户端：host / api / client</h1>
 <blockquote>
-<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host"><code>packages/host</code></a>（10 个包）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api"><code>packages/api</code></a>（10 个包）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client"><code>packages/client</code></a>（86 个包）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/web"><code>apps/web</code></a>
-官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/web-client.zh.md"><code>docs/subsystems/web-client.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/web-server.zh.md"><code>web-server.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/typert.zh.md"><code>typert.zh.md</code></a>（700 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/slots.zh.md"><code>slots.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/conversation.zh.md"><code>conversation.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>packages/client/AGENTS.md</code></a></p>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host" target="_blank"><code>packages/host</code></a>（10 个包）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api" target="_blank"><code>packages/api</code></a>（10 个包）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client" target="_blank"><code>packages/client</code></a>（86 个包）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/web" target="_blank"><code>apps/web</code></a>
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/web-client.zh.md" target="_blank"><code>docs/subsystems/web-client.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/web-server.zh.md" target="_blank"><code>web-server.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/typert.zh.md" target="_blank"><code>typert.zh.md</code></a>（700 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/slots.zh.md" target="_blank"><code>slots.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/conversation.zh.md" target="_blank"><code>conversation.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>packages/client/AGENTS.md</code></a></p>
 </blockquote>
 <h2 id="本章目标">本章目标</h2>
 <p>前 15 章都在讲 Host 侧。本章讲<strong>浏览器那一半怎么被装起来、怎么和 Host 说话</strong>。读完你能回答：</p>
@@ -37,7 +442,7 @@
 <li>Gateway 为什么"<strong>从不提供默认 Peer</strong>"？上行和下行为什么信任级别不同？</li>
 <li>客户端的"三层红线"是什么？为什么"业务数据住在对象层，永不放进 store"？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="161-三个组的边界">16.1 三个组的边界</h2>
 <table>
 <thead>
@@ -47,36 +452,34 @@
 <th>例子</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host"><code>host</code></a></td>
+<tbody><tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host" target="_blank"><code>host</code></a></td>
 <td><strong>服务端</strong>：HTTP 服务器、SPA 静态服务、目录选择、在应用内打开、插件清单</td>
 <td><code>ctx.webServer</code></td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api"><code>api</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api" target="_blank"><code>api</code></a></td>
 <td><strong>Remote 层</strong>：把 Host 的业务能力暴露成类型化方法调用</td>
 <td><code>ctx.remote.session</code></td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client"><code>client</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client" target="_blank"><code>client</code></a></td>
 <td><strong>浏览器端</strong>：连接、模块加载、UI 插件</td>
 <td><code>ctx.connection</code> / <code>ctx.modules</code></td>
 </tr>
-</tbody>
-</table>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host/README.md#L12"><code>host/README.md:12</code></a> 把边界说得很清楚：</p>
+</tbody></table>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host/README.md#L12" target="_blank"><code>host/README.md:12</code></a> 把边界说得很清楚：</p>
 <blockquote>
-<p>These packages are <strong>product packages</strong>; the browser <strong>transport</strong> lives in <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/README.md"><code>client/</code></a>, and the composed application is <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/README.md"><code>apps/cli</code></a> booting the <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/base/cordis.patch.yml"><code>dsh-base</code> bundle</a> that <strong>serves the web app under <code>apps/web/</code></strong>.</p>
+<p>These packages are <strong>product packages</strong>; the browser <strong>transport</strong> lives in <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/README.md" target="_blank"><code>client/</code></a>, and the composed application is <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/README.md" target="_blank"><code>apps/cli</code></a> booting the <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/base/cordis.patch.yml" target="_blank"><code>dsh-base</code> bundle</a> that <strong>serves the web app under <code>apps/web/</code></strong>.</p>
 </blockquote>
-<p>而 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/README.md#L12"><code>api/README.md:12</code></a>：</p>
+<p>而 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/README.md#L12" target="_blank"><code>api/README.md:12</code></a>：</p>
 <blockquote>
 <p>The <code>api/</code> group provides the application's <strong>Remote layer</strong>: a Client environment can call the business capabilities running on the Host... as <strong>typed method calls</strong>, receive results or streams, send <strong>uplink items on an open stream</strong>, and <strong>observe forwarded Host events</strong>. ... <strong>streaming session data is deliberately outside it</strong>.</p>
 </blockquote>
 <p>最后半句很关键：<strong>会话数据流不走 Remote 层</strong>（那是另一条通道）。</p>
-<hr />
+<hr>
 <h2 id="162-启动注入window__dsh_boot__">16.2 启动注入：<code>window.__DSH_BOOT__</code></h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L81"><code>client/modules/README.md:81</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L81" target="_blank"><code>client/modules/README.md:81</code></a>：</p>
 <blockquote>
 <p>The wire between them is <strong>the boot graph</strong> — <code>WebBootEntry</code> rows injected as <strong><code>window.__DSH_BOOT__</code></strong>, <strong>with <code>&lt;</code> escaped so plugin-controlled strings cannot break out of the script element</strong>. The vendored Loader's only consumption point is <code>EntryTree.import</code>, so <strong>the module system is the single replacement for "how plugin code arrives"</strong>.</p>
 </blockquote>
@@ -85,13 +488,13 @@
 <p><strong>② <code>&lt;</code> 被转义。</strong> 因为这张表直接写进一个 <code>&lt;script&gt;</code> 元素里，而里面的字符串<strong>由插件控制</strong>（包名、配置值）。不转义的话，一个名字里带 <code>&lt;/script&gt;</code> 的包就能<strong>跳出脚本元素注入任意 HTML</strong>。这是一条很具体的 XSS 防御。</p>
 <p><strong>③ <code>EntryTree.import</code> 是唯一的接入点。</strong> 也就是说——<strong>Cordis Loader 里"插件代码怎么来"这件事被整个替换成了模块系统</strong>。这正是第 2 章那条"不存在特权内核"的体现：连"代码怎么加载"都是可替换的。</p>
 <h3 id="声明的形状">声明的形状</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L34"><code>modules/README.md:34</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L34" target="_blank"><code>modules/README.md:34</code></a>：</p>
 <blockquote>
 <p>A browser plugin package declares <code>dsh.client</code> in its <code>package.json</code> with <strong><code>platform: 'web'</code></strong>, exports a <strong><code>./client</code></strong> bundle, and lists any non-baseline module requests under <strong><code>dsh.client.external</code></strong>. The host half turns each declaration into <strong>a served bundle under <code>/plugins</code></strong>, <strong>ordered so dynamic providers load before their consumers</strong>.</p>
 </blockquote>
-<hr />
-<h2 id="163-lazy-cjs注册-执行">16.3 lazy-CJS：注册 ≠ 执行</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L85"><code>modules/README.md:85</code></a>：</p>
+<hr>
+<h2 id="163-lazy-cjs注册--执行">16.3 lazy-CJS：注册 ≠ 执行</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L85" target="_blank"><code>modules/README.md:85</code></a>：</p>
 <blockquote>
 <p><strong>Executing a plugin bundle registers its factory and optional <code>meta</code> without calling them.</strong> First import or synchronous require <strong>materializes</strong> JavaScript and caches its exports; <strong>recursive require cycles reject</strong>.</p>
 </blockquote>
@@ -100,7 +503,7 @@
 </code></pre>
 <p><strong>"注册"和"执行"分开</strong>是整套设计的基础——它让"页面启动时只知道有哪些插件"成为可能，而不必启动时就把所有插件代码跑一遍。</p>
 <h3 id="combo一次请求加载多行">combo：一次请求加载多行</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L43"><code>modules/README.md:43</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L43" target="_blank"><code>modules/README.md:43</code></a>：</p>
 <blockquote>
 <p>The application <strong>combo scripts</strong> carry only each plugin's <code>client.js</code> entry and register those factories once during boot; <strong>module bodies remain lazy and run only at first import or materialization</strong>.</p>
 </blockquote>
@@ -117,8 +520,7 @@
 <th>理由</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>combo 脚本加载失败</td>
 <td><strong>再请求一次</strong></td>
 <td>可能是瞬时网络问题</td>
@@ -133,47 +535,46 @@
 <td>各自加载<strong>单资源 combo</strong></td>
 <td>最终兜底</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>"一次失败批量最多花 3 个请求/行"</strong> —— 这是一个算过账的失败预算。</p>
-<p>而失败诊断（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L43"><code>modules/README.md:43</code></a>）：</p>
+<p>而失败诊断（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L43" target="_blank"><code>modules/README.md:43</code></a>）：</p>
 <blockquote>
 <p>The module system records <strong>the last import failure per row</strong> (transport, registration, dependency cascade, or factory execution); <strong>the Web boot audit reports that text per entry</strong>. A transport failure's text <strong>names each failed attempt once, in the order the attempts first occurred</strong>, and ends a repeated attempt with its count, such as <code>(2 attempts)</code>.</p>
 </blockquote>
 <p><strong>四类失败分开记录，而且重复尝试会带上次数。</strong> 这是"诊断要说人话"的一个实例。</p>
 <h3 id="共享模块静默即私有">共享模块：静默即私有</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>packages/client/AGENTS.md</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>packages/client/AGENTS.md</code></a>：</p>
 <blockquote>
 <p><strong>Silence means a private copy.</strong> Third-party implementation libraries outside the baseline may be bundled independently. A value reached only through <code>import type</code> is erased and creates no request.</p>
 </blockquote>
-<p>而 baseline（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>AGENTS.md</code></a>）：</p>
+<p>而 baseline（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>AGENTS.md</code></a>）：</p>
 <blockquote>
 <p>The client baseline is centralized in <a href="web/src/platform.ts"><code>web/src/platform.ts</code></a>: <code>PLATFORM_MODULES</code> lists the specifiers <strong>every dynamic bundle leaves to the module table by default</strong>: Cordis, Zod, and the static Client library <code>client/store</code>, which the shell seeds; React, React DOM, and TanStack Virtual, which the <code>immediately</code> row <code>ui-react</code> provides; and <code>ui-slots</code>, <code>ui-primitives</code>, and <code>ui-dockkit</code>.</p>
 <p><strong>Baseline externals are implicit for every dynamic bundle.</strong> <strong>Do not repeat entries from <code>PLATFORM_MODULES</code> in <code>dsh.client.external</code>.</strong></p>
 </blockquote>
 <p><strong>默认共享，不写就共享</strong>（baseline 部分）；<strong>没在 baseline 里的，不写就各带一份</strong>（第三方库）。</p>
 <p>这套规则的价值在于：<strong>同一份 React 实例必须共享</strong>（否则 hooks 会炸），所以 React 是 baseline；而一个日期库各包各带一份并无害处，所以默认私有。<strong>规则的选择依据是"共享是否有害"</strong>。</p>
-<p>而且 <code>dsh.client.external</code> 有一条明确的定位（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>AGENTS.md</code></a>）：</p>
+<p>而且 <code>dsh.client.external</code> 有一条明确的定位（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>AGENTS.md</code></a>）：</p>
 <blockquote>
 <p><strong><code>dsh.client.external</code> is not a feature-plugin dependency mechanism.</strong> Infrastructure, transport, or generated assembly may add a package-specific non-baseline value request... <strong>a feature plugin may request only rows under <code>packages/api/</code></strong>.</p>
 </blockquote>
 <p><strong>功能插件不能借 <code>external</code> 去拿另一个功能插件的值</strong> —— 跨包行为只能走 Cordis 服务或 slots。</p>
 <h3 id="provides只给第一层用"><code>provides</code>：只给第一层用</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L90"><code>modules/README.md:90</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L90" target="_blank"><code>modules/README.md:90</code></a>：</p>
 <blockquote>
 <p>The registration of a package entry may carry <code>provides</code>: module ids, each mapped to a function... <strong>A consumer requires a provided id synchronously and names no supplier, so only a package of the stage-one (<code>immediately</code>) tier, whose script runs before any other bundle is imported, may provide.</strong></p>
 <p>... <strong><code>ui-react</code> is the only package that provides</strong>.</p>
 </blockquote>
 <p><strong>为什么必须是第一层？</strong> 因为<strong>消费者是同步 require 它，而且不说明供给者是谁</strong>——所以供给者必须保证在任何消费者之前就已经注册好了。只有 stage-one 层的脚本满足这个条件。</p>
-<p>注册被拒绝的情形（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L92"><code>modules/README.md:92</code></a>）：</p>
+<p>注册被拒绝的情形（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L92" target="_blank"><code>modules/README.md:92</code></a>）：</p>
 <blockquote>
 <p>Registration rejects, naming the package, a <code>provides</code> field on <strong>a chunk registration</strong>, on a registration whose package is <strong>not a row of the current boot graph</strong>, and on a row that is <strong>not <code>immediately</code></strong>. It also rejects a provided id that already names <strong>a registered module, a boot graph row, or another package's provided id</strong>, and <strong>a later registration under a provided id</strong>. <strong>A rejected registration registers nothing.</strong></p>
 </blockquote>
 <p><strong>"被拒的注册什么都不注册"</strong> —— 失败是全或无的（第 11 章 lsp 的"全或无"是同一个取向）。</p>
-<hr />
+<hr>
 <h2 id="164-配置怎么到浏览器">16.4 配置怎么到浏览器</h2>
 <h3 id="只有-volatile-字段过去">只有 volatile 字段过去</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L52"><code>modules/README.md:52</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L52" target="_blank"><code>modules/README.md:52</code></a>：</p>
 <blockquote>
 <p>A plugin's <strong>top-level <code>.volatile()</code> Config fields</strong> reach its browser face. The package puts its Config interface in <code>src/types.ts</code> for both faces and <strong>keeps the only Schemastery schema on its Host face</strong>; <strong>ordinary fields and every <code>role('secret')</code> position, including positions inside a volatile object, dictionary, or array, stay on the Host</strong>.</p>
 </blockquote>
@@ -184,8 +585,7 @@
 <th>到浏览器？</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>.volatile()</code> 顶层字段</td>
 <td>✅</td>
 </tr>
@@ -197,11 +597,10 @@
 <td><code>role('secret')</code> 位置（<strong>任何嵌套深度</strong>）</td>
 <td>❌</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>秘密字段的排除是深度递归的</strong> —— 一个 volatile 对象里嵌的 secret 也不会过去。这呼应第 9 章 credentials 的设计（"只传引用、不传值"）。</p>
 <h3 id="别人的页面拿到的是另一套值">别人的页面拿到的是另一套值</h3>
-<p>这一段我认为是全章最需要留意的（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L52"><code>modules/README.md:52</code></a>）：</p>
+<p>这一段我认为是全章最需要留意的（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L52" target="_blank"><code>modules/README.md:52</code></a>）：</p>
 <blockquote>
 <p><strong>Only the owner's page receives the configured values; every other Peer, such as a LiveShare viewer, receives in the boot graph and in every plugin-events frame the values each plugin's schema resolves from an empty Config, and a row whose schema rejects an empty Config carries no values there.</strong></p>
 </blockquote>
@@ -212,8 +611,7 @@
 <th>拿到什么</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>属主页面</strong></td>
 <td>真实配置值</td>
 </tr>
@@ -221,8 +619,7 @@
 <td><strong>其它 Peer</strong>（比如 LiveShare 观看者）</td>
 <td><strong>schema 从空 Config 解析出来的值</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>为什么？</strong> 因为配置里可能有敏感信息（路径、端点、内部开关）。<strong>把自己的配置发给所有观看者是不对的。</strong> 所以"别人"拿到的是"默认值"——而<strong>如果某个插件的 schema 不接受空 Config（也就是没有合理默认），那就一个值都不给它</strong>。</p>
 <p><strong>"schema 不接受空 Config 就不发"</strong> 是一个很好的兜底：它把"能不能安全地展示默认值"这件事交给插件自己的 schema 决定。</p>
 <h3 id="浏览器侧的读法">浏览器侧的读法</h3>
@@ -233,16 +630,16 @@
 <ol>
 <li><strong>浏览器面不导出 <code>Config</code></strong> —— 它拿到的是"同步引用"，不是一份拷贝。</li>
 <li><strong>每个字段都可能读到 <code>undefined</code></strong> —— 插件必须在每次读的时候处理缺失（secret 字段是一个典型情形）。</li>
-<li><strong>变更时逐字段比较 JSON，全部设置完才通知订阅者，且插件从不重挂</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L54"><code>modules/README.md:54</code></a>）。</li>
+<li><strong>变更时逐字段比较 JSON，全部设置完才通知订阅者，且插件从不重挂</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L54" target="_blank"><code>modules/README.md:54</code></a>）。</li>
 </ol>
 <p>而一条硬规则：</p>
 <blockquote>
 <p>A Client face that <strong>exports its own <code>Config</code> schema</strong> keeps ordinary Cordis configuration and <strong>fails to activate when its row also carries synced values</strong>.</p>
 </blockquote>
 <p><strong>两种配置机制不能混</strong> —— 混了就激活失败。</p>
-<hr />
+<hr>
 <h2 id="165-release-身份页面不会跨版本混跑">16.5 release 身份：页面不会跨版本混跑</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L59"><code>modules/README.md:59</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L59" target="_blank"><code>modules/README.md:59</code></a>：</p>
 <blockquote>
 <p>Every graph carries the Host release identity as <code>release</code>: <strong>this package's <code>version</code>, which releases share with the CLI, and the source <code>commit</code></strong> that the client build fixes into the built Host artifact. <strong>Two releases are equal only when both fields are.</strong></p>
 <p>A page <strong>applies graphs and rebuilt frames only while the connected Host serves the release the page booted from</strong>, so <strong>every module the page runs belongs to that release</strong>; when the Host returns to it, the usual revision comparison replaces exactly the changed modules. <strong>While the Host serves another release, the page applies nothing from it, keeps its current plugins running</strong>, and publishes <code>ctx.modules.entries.releaseChange</code>... <strong>only a page reload loads the other release</strong>.</p>
@@ -250,33 +647,33 @@
 <p>三个设计点：</p>
 <p><strong>① <code>version</code> + <code>commit</code> 两个字段都相等才算同一个 release。</strong> 因为同一个版本号可能来自不同的源码状态（开发构建）。</p>
 <p><strong>② 跨 release 时不应用任何东西。</strong> 页面继续跑<strong>自己 boot 时那个 release 的插件</strong>——<strong>一个页面里的模块永远属于同一个 release</strong>，不会出现"一半新代码一半旧代码"。</p>
-<p><strong>③ 只能靠重载换 release。</strong> 而且 <code>dismissRelease()</code> 只记住<strong>最后一个</strong>被忽略的 release（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L59"><code>modules/README.md:59</code></a>："it remembers only the last dismissed release, in page memory"）。</p>
+<p><strong>③ 只能靠重载换 release。</strong> 而且 <code>dismissRelease()</code> 只记住<strong>最后一个</strong>被忽略的 release（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/modules/README.md#L59" target="_blank"><code>modules/README.md:59</code></a>："it remembers only the last dismissed release, in page memory"）。</p>
 <p>还有一条实用说明：</p>
 <blockquote>
 <p><strong>Retrying failed plugins on the Plugins page does not load the other release either</strong>: the retry requests the boot release's artifacts, <strong>which a Host serving another release no longer has</strong>, so <strong>it ends in a download failure</strong>.</p>
 </blockquote>
 <p><strong>因为 Host 已经不提供旧 release 的产物了</strong> —— 所以"重试失败的插件"在跨 release 场景下必然失败。<strong>这个行为被明确写出来，而不是留给用户猜。</strong></p>
-<hr />
+<hr>
 <h2 id="166-webserver绑定地址与请求信任">16.6 <code>webServer</code>：绑定地址与请求信任</h2>
 <h3 id="未指定地址在加载时就拒绝">未指定地址在加载时就拒绝</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host/webserver/README.md#L38"><code>host/webserver/README.md:38</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host/webserver/README.md#L38" target="_blank"><code>host/webserver/README.md:38</code></a>：</p>
 <blockquote>
 <p><code>host</code> takes <strong>one concrete IPv4 or IPv6 literal of a local interface</strong>... <strong>An unspecified address — including the IPv4-mapped forms Linux reads as IPv4 any — is rejected at load instead of opening the port on every interface at once.</strong></p>
 </blockquote>
-<p>所以 <strong><code>dsh web --host 0.0.0.0</code> 是不支持的</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/connection/README.md#L48"><code>client/connection/README.md:48</code></a> 明确写了）。</p>
+<p>所以 <strong><code>dsh web --host 0.0.0.0</code> 是不支持的</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/connection/README.md#L48" target="_blank"><code>client/connection/README.md:48</code></a> 明确写了）。</p>
 <p><strong>为什么？</strong> 因为"在监听时才发现自己暴露到了所有网卡"太晚了。<strong>在配置加载时就拒绝</strong>（fail loud）比"运行后给警告"可靠。</p>
 <p>而地址分类有几个很细的辅助：</p>
 <ul>
 <li><code>isLoopbackHost(host)</code> / <code>isWildcardHost(host)</code> —— <strong>按解析后的值分类</strong>，所以"映射写法或带 zone 的写法"会被归类为它真正指向的地址。</li>
 <li><code>normalizeBindAddress(host)</code> —— 返回准备好当 URL host 的文本。</li>
-<li><strong>一个很漂亮的例子</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host/webserver/README.md#L38"><code>:38</code></a>）：</li>
+<li><strong>一个很漂亮的例子</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host/webserver/README.md#L38" target="_blank"><code>:38</code></a>）：</li>
 </ul>
 <blockquote>
 <p><strong><code>::0.0.0.1</code> is loopback <code>::1</code> while <code>::127.0.0.1</code> is the non-loopback <code>::7f00:1</code></strong></p>
 </blockquote>
 <p>IPv6 尾部点分四段<strong>命名的是该地址自己的低 32 位</strong>，不是"IPv4 那台机器"。<strong>这两个写法看起来像"本机"，实际一个是一个不是</strong>——这段注释就是在防这个误解。</p>
 <h3 id="请求信任防的是什么不防什么">请求信任：防的是什么、不防什么</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/connection/README.md#L48"><code>client/connection/README.md:48</code></a> 这段是本章安全部分的核心：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/connection/README.md#L48" target="_blank"><code>client/connection/README.md:48</code></a> 这段是本章安全部分的核心：</p>
 <blockquote>
 <p>For matched <code>anonymous</code> and <code>required</code> WebServer routes, Connection applies <code>src/api-request-trust.ts</code> <strong>before any credential verification</strong>. <code>Host</code> must be <strong>loopback, equal the listener's bind IP literal on any port, or match <code>trustedHosts</code></strong>... An attached HTTP(S) <code>Origin</code> <strong>must name the same authority</strong>, parsing Host under that Origin's scheme <strong>to support HTTPS proxies over HTTP upstreams</strong>; <strong><code>sec-fetch-site: cross-site</code> is refused</strong>. Malformed configured authorities fail plugin load. ... <strong>These checks defend DNS rebinding and cross-site requests, not identity.</strong> Rejected sources receive <strong>403</strong> even on anonymous assets or login routes; <strong>trusted unauthenticated</strong> requests to protected routes receive <strong>401</strong>.</p>
 </blockquote>
@@ -288,8 +685,7 @@
 <th>内容</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>时机</td>
 <td><strong>在任何凭据校验之前</strong></td>
 </tr>
@@ -305,8 +701,7 @@
 <td><strong>不防什么</strong></td>
 <td><strong>不验证身份</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>"defend DNS rebinding and cross-site requests, not identity"</strong> —— 这句话极其重要。<strong>DNS rebinding 的攻击面</strong>是：恶意网页让你的浏览器把某个域名解析到 <code>127.0.0.1</code>，然后它就"同源"地访问了你的本地服务。<strong><code>Host</code> 检查就是防这个的</strong>（因为那种攻击里 <code>Host</code> 会是攻击者的域名而不是 loopback）。</p>
 <p>而"不验证身份"意味着：<strong>403 是"来源不可信"，401 是"身份缺失"</strong> —— 两个不同的失败，两个不同的码。</p>
 <p>还有一条兼容性设计：</p>
@@ -315,25 +710,25 @@
 </blockquote>
 <p><strong>不用 forwarded headers</strong> —— 因为那是攻击者可控制的输入。而解析 Host 时用 <strong>Origin 的 scheme</strong> 是为了支持"HTTPS 代理转发到 HTTP 上游"这种部署。</p>
 <h3 id="认证与-peer">认证与 Peer</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/connection/README.md#L44"><code>client/connection/README.md:44</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/connection/README.md#L44" target="_blank"><code>client/connection/README.md:44</code></a>：</p>
 <blockquote>
 <p>Every Host RPC method and WebSocket stream <strong>requires an authenticated Peer</strong>. ... Connection supplies centralized source and credential decisions through synchronous <strong><code>webserver/authorize</code></strong>; <strong>WebServer enforces each matched route's <code>auth</code> and passes the selected Peer directly.</strong></p>
 </blockquote>
 <p>两个细节：</p>
 <ul>
-<li><strong><code>frontend-static</code> 声明"索引页需要认证、静态资源匿名"</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/connection/README.md#L48"><code>:48</code></a>）——静态资源（JS/CSS）不需要凭据，但入口页需要。</li>
-<li><strong>HTTPS 和 HTTP 的 cookie 不互通</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/connection/README.md#L44"><code>:44</code></a>）："HTTPS cookie names and signed audiences include the <code>https:</code> scheme, so <strong>HTTP cookies cannot authenticate to a TLS listener even on the same hostname and port</strong>"。</li>
+<li><strong><code>frontend-static</code> 声明"索引页需要认证、静态资源匿名"</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/connection/README.md#L48" target="_blank"><code>:48</code></a>）——静态资源（JS/CSS）不需要凭据，但入口页需要。</li>
+<li><strong>HTTPS 和 HTTP 的 cookie 不互通</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/connection/README.md#L44" target="_blank"><code>:44</code></a>）："HTTPS cookie names and signed audiences include the <code>https:</code> scheme, so <strong>HTTP cookies cannot authenticate to a TLS listener even on the same hostname and port</strong>"。</li>
 </ul>
 <h3 id="路由命名即不相交">路由：命名即不相交</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host/webserver/README.md#L28"><code>host/webserver/README.md:28</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/host/webserver/README.md#L28" target="_blank"><code>host/webserver/README.md:28</code></a>：</p>
 <blockquote>
 <p><strong>registration order carries no request-facing semantics because named routes compose to be disjoint.</strong></p>
 </blockquote>
 <p><strong>注册顺序无关</strong> —— 因为路由是<strong>互不相交的命名路由</strong>，不是"先匹配先赢"的中间件链。这消除了一整类配置顺序问题。</p>
-<hr />
+<hr>
 <h2 id="167-apiremote-层">16.7 <code>api</code>：Remote 层</h2>
 <h3 id="六个控制器">六个控制器</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/README.md#L25-L35"><code>api/README.md:25-35</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/README.md#L25-L35" target="_blank"><code>api/README.md:25-35</code></a>：</p>
 <table>
 <thead>
 <tr>
@@ -342,39 +737,37 @@
 <th><code>ctx</code> 键</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/remotes"><code>remotes</code></a></td>
+<tbody><tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/remotes" target="_blank"><code>remotes</code></a></td>
 <td><strong>决定哪些 Host 能力与事件对 Client 可见</strong></td>
 <td>——</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway"><code>gateway</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway" target="_blank"><code>gateway</code></a></td>
 <td>承载类型化一元调用、多路复用流（含 Client 上行）、转发 Host 事件</td>
 <td><code>ctx.typertGateway</code> / <code>ctx.remote</code></td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/remote-access"><code>remote-access</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/remote-access" target="_blank"><code>remote-access</code></a></td>
 <td><strong>决定非属主 Peer 可以调哪些方法</strong>，过滤列表结果</td>
 <td><code>ctx.remoteAccess</code></td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/session-controller"><code>session-controller</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/session-controller" target="_blank"><code>session-controller</code></a></td>
 <td>会话命令、历史流、实时控制状态、Agent/Session 身份策略</td>
 <td><code>ctx.sessionController</code></td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/settings-controller"><code>settings-controller</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/settings-controller" target="_blank"><code>settings-controller</code></a></td>
 <td>配置面的读写</td>
 <td><code>ctx.settingsController</code></td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/workspace-controller"><code>workspace-controller</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/workspace-controller" target="_blank"><code>workspace-controller</code></a></td>
 <td>Workspace 变更与投影</td>
 <td><code>ctx.workspaceController</code></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>注意 <code>remotes</code> 和 <code>remote-access</code> 是两件事</strong>：</p>
 <table>
 <thead>
@@ -383,8 +776,7 @@
 <th>决定</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>remotes</code></td>
 <td><strong>暴露什么</strong>（能力清单）</td>
 </tr>
@@ -392,15 +784,14 @@
 <td><code>remote-access</code></td>
 <td><strong>谁能调</strong>（权限决定）</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="gateway-的两条硬约束">Gateway 的两条硬约束</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L33"><code>api/gateway/README.md:33</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L33" target="_blank"><code>api/gateway/README.md:33</code></a>：</p>
 <blockquote>
 <p><strong>Every call names the Peer it speaks for</strong>: <code>InvokeRemoteRequest.peer</code> and the <code>peer</code> argument of <code>wireStream.open()</code> are <strong>required</strong>, and <strong>the Gateway never supplies a default Peer</strong>. Dispatch from a disposed Peer fails with <code>gateway/peer-disposed</code>, for unary calls, streams, <code>$events</code>, and <code>$events/result</code> alike, and <strong>wire paths check it before they read the payload</strong>.</p>
 </blockquote>
 <p><strong>"从不提供默认 Peer"</strong> —— 因为"默认身份"就是一类隐式授权。要求每次显式指名，就没有"忘了传就用了某个身份"的可能。而且<strong>检查在读载荷之前</strong>。</p>
-<p>第二条是权限决定的位置（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L33"><code>:33</code></a>）：</p>
+<p>第二条是权限决定的位置（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L33" target="_blank"><code>:33</code></a>）：</p>
 <blockquote>
 <p>For a call whose <strong>Peer principal is not the owner</strong>, after that validation and <strong>before lookup and Context resolution</strong>, the Gateway resolves the resources the call touches and asks <strong><code>ctx.remoteAccess.decide({ principal, action, resources, args })</code></strong> with the endpoint as the action... a refused call throws <code>remote-access/denied</code> with details <code>{ action, reason }</code>, so <strong>a refused call fails before it activates any Session</strong>. <strong>An owner call is dispatched without resource resolution or a decision.</strong></p>
 </blockquote>
@@ -408,7 +799,7 @@
 <p><strong>"被拒的调用在激活任何 Session 之前就失败"</strong> —— 顺序选择的意义：<strong>副作用发生在权限检查之后。</strong></p>
 <p>而<strong>属主调用跳过整个资源解析和决定</strong> —— 因为属主本来就有权限，不必付这个成本。</p>
 <h3 id="上行与下行的信任不对称">上行与下行的信任不对称</h3>
-<p>这是本章我认为最值得记的一条（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L45"><code>:45</code></a>）：</p>
+<p>这是本章我认为最值得记的一条（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L45" target="_blank"><code>:45</code></a>）：</p>
 <blockquote>
 <p><strong>Uplink items are validated one by one at the Host because they arrive from the browser; downlink items are values the Host method produced and pass through unchecked.</strong></p>
 </blockquote>
@@ -420,8 +811,7 @@
 <th>处理</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>上行</strong>（Client → Host）</td>
 <td><strong>不可信</strong></td>
 <td><strong>逐项校验</strong></td>
@@ -431,9 +821,8 @@
 <td>Host 自己产生的值</td>
 <td>不检查</td>
 </tr>
-</tbody>
-</table>
-<p><strong>这是把"信任边界在哪"编码进代码。</strong> 呼应在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 那条：</p>
+</tbody></table>
+<p><strong>这是把"信任边界在哪"编码进代码。</strong> 呼应在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions" target="_blank"><code>AGENTS.md</code></a> 那条：</p>
 <blockquote>
 <p>Trust TypeScript at typed same-process boundaries... <strong>validate at parser/config, queued, model/tool JSON, durable/file, worker, process, and wire boundaries.</strong></p>
 </blockquote>
@@ -444,7 +833,7 @@
 </blockquote>
 <p><strong>失败的是这一条流，不是整个 socket</strong> —— 一条坏流不该影响同一连接上的其它流。</p>
 <h3 id="心跳与什么算活跃">心跳与"什么算活跃"</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L41"><code>:41</code></a> 有一段很细的活性判定：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L41" target="_blank"><code>:41</code></a> 有一段很细的活性判定：</p>
 <blockquote>
 <p>The Host sends Ping control frames at the configured <code>websocketHeartbeatIntervalMs</code> interval (two seconds by default), and the browser answers Pong at the WebSocket protocol layer, so <strong>idle network intermediaries see traffic without any Remote stream frame</strong>.</p>
 <p>A Pong, any received frame, or <strong>a downlink write that does not complete at once</strong> counts as peer activity; with the default <code>'deflate'</code>, <strong>a frame whose JSON text reaches the compression threshold is deflated asynchronously, so its completion always counts</strong>. <strong>A socket with no activity across two Ping intervals is terminated, so a congested link that delays the Pong behind data stays connected.</strong></p>
@@ -457,21 +846,21 @@
 </ol>
 <p><strong>这是把"死连接"和"慢连接"分开的判定。</strong></p>
 <h3 id="gateway-与-appready-的时序">Gateway 与 <code>appReady</code> 的时序</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L43"><code>:43</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L43" target="_blank"><code>:43</code></a>：</p>
 <blockquote>
 <p>When the launcher supplies <code>ctx.appReady</code>, Gateway <strong>registers the WebSocket upgrade route only after successful application startup</strong>. <strong>Earlier connection attempts remain carrier failures handled by Connection's retry policy</strong>, so <strong>a restarting Host cannot accept streams while its controllers are still initializing</strong>.</p>
 </blockquote>
 <p><strong>重启中的 Host 不会在控制器还没就绪时接受流</strong> —— 因为它<strong>还没注册那条升级路由</strong>。这是"用注册时机表达就绪"，而不是"先接受再检查状态"。</p>
-<hr />
+<hr>
 <h2 id="168-connection传输代际与重连">16.8 <code>connection</code>：传输代际与重连</h2>
 <h3 id="代际generation">代际（generation）</h3>
-<p>Remote mux socket 的每一次物理连接是一个 <strong>generation</strong>。规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L66"><code>gateway/README.md:66</code></a>）：</p>
+<p>Remote mux socket 的每一次物理连接是一个 <strong>generation</strong>。规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L66" target="_blank"><code>gateway/README.md:66</code></a>）：</p>
 <blockquote>
 <p><code>ctx.remote.$stream()</code> returns a <strong>single-consumer <code>RemoteStream</code> spanning physical carrier generations</strong>. For answering Clients it permits <strong>one immediate retry after an isolated stream failure while the carrier remains available</strong>; after the Remote mux WebSocket is lost or replaced, or while no Host generation is available, <strong>it reopens only on a connected generation newer than the lost one</strong>.</p>
 </blockquote>
 <p><strong>只在"更新的代际"上重开</strong> —— 防止在同一个坏 socket 上反复重试。</p>
 <h3 id="remoteresultt-永不因载波问题-reject"><code>RemoteResult&lt;T&gt;</code> 永不因载波问题 reject</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L62"><code>gateway/README.md:62</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L62" target="_blank"><code>gateway/README.md:62</code></a>：</p>
 <blockquote>
 <p>Every unary call resolves to <strong><code>RemoteResult&lt;T&gt;</code></strong> — <code>{ ok: true, value }</code> or <code>{ ok: false, error }</code> — and <strong>never rejects for a carrier problem</strong>: this face <strong>folds an offline carrier into the error branch</strong> and answers <code>gateway/cancelled</code> when the caller's signal aborts, <strong>so no consumer wraps a call to recover one</strong>.</p>
 <p><strong>Only an assembly fault still rejects</strong>: wrong arity, an unmounted method, a withdrawn contribution, a missing Context adapter.</p>
@@ -484,8 +873,7 @@
 <th>表现</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>载波/业务失败</strong>（离线、取消、Host 报错）</td>
 <td><strong>返回值</strong>（<code>ok: false</code>）</td>
 </tr>
@@ -493,23 +881,22 @@
 <td><strong>装配错误</strong>（参数个数不对、方法未挂载）</td>
 <td><strong>reject</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>理由写得很直接：<strong>"so no consumer wraps a call to recover one"</strong> —— 如果载波问题会 reject，那每个调用点都得包一层 try/catch，而那是纯噪音。<strong>所以把"可预期的失败"做成返回值，把"代码 bug"留成异常。</strong></p>
-<p>配套的工具（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L62"><code>:62</code></a>）：</p>
+<p>配套的工具（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/api/gateway/README.md#L62" target="_blank"><code>:62</code></a>）：</p>
 <blockquote>
 <p><code>isRemoteFailure(value)</code> is <strong>the one predicate a consumer needs</strong> — a caught value it accepts carries a Host code, and <strong>anything it rejects is a local fault the caller should let crash</strong>.</p>
 </blockquote>
 <p><strong>"caller should let crash"</strong> —— 本地 bug 就该炸，不要吞。</p>
 <h3 id="rpcid-双向归属"><code>rpcId</code> 双向归属</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>packages/client/AGENTS.md</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>packages/client/AGENTS.md</code></a>：</p>
 <blockquote>
 <p><strong>rpcId is strictly bidirectional</strong>: <strong>the initiator mints, the responder echoes, and minting stays in Connection</strong>.</p>
 </blockquote>
 <p><strong>只有 Connection 能生成 rpcId，响应方只能回显。</strong> 这样一条 rpcId 必然唯一归属一次发起，不会出现两个地方各造一个。</p>
-<hr />
+<hr>
 <h2 id="169-客户端的三层红线">16.9 客户端的三层红线</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>packages/client/AGENTS.md</code></a> 把架构写成三条单向知识线：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>packages/client/AGENTS.md</code></a> 把架构写成三条单向知识线：</p>
 <table>
 <thead>
 <tr>
@@ -518,8 +905,7 @@
 <th>约束</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>① 数据对象层</strong>（React-free）</td>
 <td><code>client/connection</code> 拥有传输代际；<code>api/session-controller/client</code> 拥有 <code>ClientSessions → SessionManager → Session</code>；<code>client/store</code> 拥有快照引擎</td>
 <td><strong>纯对象，无 hook 成员</strong></td>
@@ -534,9 +920,8 @@
 <td>消耗品，<strong>预期被整体重写</strong></td>
 <td><strong>业务逻辑不得渗入</strong></td>
 </tr>
-</tbody>
-</table>
-<p>两条不可谈判的规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>AGENTS.md</code></a>）：</p>
+</tbody></table>
+<p>两条不可谈判的规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>AGENTS.md</code></a>）：</p>
 <blockquote>
 <ul>
 <li><strong>Business data lives in the object layer, never a store.</strong> Entry-declared stores carry <strong>shared viewing/interaction state</strong> (selection, drafts, panel widths); <strong>sessions, frames, and connections stay in the object layer.</strong></li>
@@ -554,8 +939,7 @@
 <th>何时用</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>owner props（在 <code>renderSlot</code> 处）</td>
 <td><strong>父级已经知道</strong></td>
 </tr>
@@ -575,9 +959,8 @@
 <td>框架 hooks（标准座位）</td>
 <td>所有"渲染要读、且会在 React 之外变化"的东西</td>
 </tr>
-</tbody>
-</table>
-<p>而<strong>数据访问阶梯</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>AGENTS.md</code></a>）：</p>
+</tbody></table>
+<p>而<strong>数据访问阶梯</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>AGENTS.md</code></a>）：</p>
 <blockquote>
 <p>resolve needs in this order: <strong>framework hooks</strong> (standing seats + provide/inject-bound <code>use&lt;Name&gt;</code>) → <strong>a declared store</strong> (<code>useStore</code>/<code>actions</code>) → <strong>inject callbacks</strong> → <strong>anything else is a new framework extension point and needs main-thread arbitration</strong>.</p>
 </blockquote>
@@ -592,7 +975,7 @@
 </blockquote>
 <p><strong>用 effect 同步状态被明确禁止</strong> —— 要测量就得先回答三个"为什么"。</p>
 <h3 id="导出纪律">导出纪律</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>AGENTS.md</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>AGENTS.md</code></a>：</p>
 <blockquote>
 <p>A UI plugin exports <strong>no values beyond what cordis loading needs</strong> — <code>apply</code> / <code>inject</code> (and <code>Config</code> where present), plus store factories consumed type-only... <strong>Implementation components, pure helpers, constants, and store handles stay internal. Adding any new value export requires user sign-off, not a matching consumer.</strong></p>
 </blockquote>
@@ -602,10 +985,10 @@
 <p>A feature plugin <strong>MUST NOT runtime-import or re-export another feature plugin's values</strong>, and <strong>MUST NOT declare <code>dsh.client.external</code> to obtain them</strong>. Shared declarations use <code>import type</code>; <strong>behavior crosses packages through injected Cordis services, and UI crosses packages through slots.</strong></p>
 </blockquote>
 <p><strong>三种跨包方式各司其职</strong>：类型用 <code>import type</code>、行为用 Cordis 服务、UI 用 slots。<strong>没有第四条路。</strong></p>
-<hr />
+<hr>
 <h2 id="1610-slots-与-conversation">16.10 Slots 与 Conversation</h2>
-<h3 id="children-声明-授权"><code>children</code> = 声明 + 授权</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>packages/client/AGENTS.md</code></a>：</p>
+<h3 id="children--声明--授权"><code>children</code> = 声明 + 授权</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>packages/client/AGENTS.md</code></a>：</p>
 <blockquote>
 <p><strong>children = declaration + authorization</strong>: the slots your component renders are <strong>exactly the keys of its registration's <code>children</code> object</strong>... <strong>Rendering an undeclared slot, or declaring one someone else declared, fails at load.</strong> <strong>Slot names mirror the composition path</strong>: <code>&lt;domain&gt;.&lt;entry&gt;.&lt;hole&gt;</code> (for example, <code>'tool.call.toolview'</code>).</p>
 </blockquote>
@@ -615,13 +998,13 @@
 <li><strong>不能声明别人已经声明过的 slot。</strong>（唯一例外是 shell 渲染 <code>'root'</code>。）</li>
 </ol>
 <p><strong>slot 名字就是组合路径</strong> —— 所以一个名字本身就说明了"它在哪个域的哪个条目的哪个洞"。</p>
-<p>而注册进别人的 slot 有个专门的 API（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>AGENTS.md</code></a>）：</p>
+<p>而注册进别人的 slot 有个专门的 API（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>AGENTS.md</code></a>）：</p>
 <blockquote>
 <p>Use <strong><code>ctx.slots.inject(name, () =&gt; ctx.slots.register(...))</code></strong>; it <strong>waits on the actual declaration</strong>, <strong>removes the contribution when that declaration collapses</strong>, <strong>reruns after redeclaration</strong>, and <strong>leaves with the caller's plugin fiber</strong>.</p>
 </blockquote>
 <p><strong>等真正的声明出现、声明塌了就把贡献摘掉、重新声明后重跑、随调用方 fiber 一起走</strong> —— 这就是第 2 章 Cordis effect 生命周期那套东西在 UI 层的投影。<strong>所以「注册进别人的 slot 不需要保证 apply 顺序」是被机制保证的，不是靠约定。</strong></p>
 <h3 id="conversation-node热点路径不扫描">Conversation Node：热点路径不扫描</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>AGENTS.md</code></a>（Conversation Node discipline）：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>AGENTS.md</code></a>（Conversation Node discipline）：</p>
 <blockquote>
 <p>A Chat business feature <strong>registers one <code>ConversationNodeDefinition</code> and its keyed <code>conversation.chat.node</code> renderer</strong>; <strong>do not add its event switch or fold to <code>Session</code>, <code>SessionManager</code>, or a central built-in dispatcher</strong>.</p>
 <p><code>match(event)</code> reads <strong>only the current <code>SessionEventLike</code></strong>... <strong>packed rows are update-only</strong>, and a Definition that consumes Assistant deltas <strong>implements both scalar and <code>chunkrow/*</code> branches without expanding members</strong>.</p>
@@ -634,9 +1017,9 @@
 <li><strong>热点路径和渲染器永不扫描完整事件窗口</strong>（对应第 4 章那个"压缩流"设计：<code>chunkrow/*</code> 是<strong>打包的行</strong>，消费方<strong>不展开成员</strong>就能处理）。</li>
 </ol>
 <p><strong>为什么"packed rows are update-only"？</strong> 因为打包的行（第 4 章的 <code>AssistantStreamAccumulator</code> 记录）本来就是<strong>增量</strong>，它只能更新已有状态，不能独立产生一个新状态——这和"每个状态事件必须携带完整新状态"（第 13 章）是互补的两条：<strong>一个是"谁带完整状态"，一个是"什么只能是增量"。</strong></p>
-<hr />
+<hr>
 <h2 id="1611-构建与测试的阶梯">16.11 构建与测试的阶梯</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>AGENTS.md</code></a> 给了一条很实用的本地检查阶梯：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>AGENTS.md</code></a> 给了一条很实用的本地检查阶梯：</p>
 <table>
 <thead>
 <tr>
@@ -645,8 +1028,7 @@
 <th>何时跑</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>1</strong></td>
 <td><code>pnpm run test:gui</code></td>
 <td><strong>每一处 GUI 改动</strong>（秒级，无浏览器无服务器）</td>
@@ -658,18 +1040,17 @@
 </tr>
 <tr>
 <td><strong>3</strong></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/skills/dsh-pre-push-checks/SKILL.md">dsh-pre-push-checks</a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/skills/dsh-pre-push-checks/SKILL.md" target="_blank">dsh-pre-push-checks</a></td>
 <td>提 PR 前</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>第 1 条的评价很到位：<strong>"This is the inner loop; run it as freely as a typecheck."</strong></p>
-<p>而 <code>DSH_SNAPSHOT</code> 的三个模式分工（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>AGENTS.md</code></a>）：<code>replay</code>（只读回放，Linux PR CI 也用这个）、<code>refresh</code>（<strong>确认是有意的输出变化之后</strong>才用）、<code>record</code>（需要 key，重新录制）。</p>
+<p>而 <code>DSH_SNAPSHOT</code> 的三个模式分工（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>AGENTS.md</code></a>）：<code>replay</code>（只读回放，Linux PR CI 也用这个）、<code>refresh</code>（<strong>确认是有意的输出变化之后</strong>才用）、<code>record</code>（需要 key，重新录制）。</p>
 <p>一条诚实的补充：</p>
 <blockquote>
 <p>If <code>test:gui</code> is red on code you did not touch, <strong>neither silently fix nor ignore it</strong>: <strong>note it in your handoff</strong> so it lands in the next PR window's sweep.</p>
 </blockquote>
-<hr />
+<hr>
 <h2 id="1612-扩展点与定制指引">16.12 扩展点与定制指引</h2>
 <table>
 <thead>
@@ -679,8 +1060,7 @@
 <th>注意</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>加一个客户端 UI 插件</td>
 <td>建 <code>packages/client/&lt;name&gt;</code> + 三处注册（见 checklist）</td>
 <td>缺任一处会<strong>在不同阶段</strong>失败</td>
@@ -735,9 +1115,8 @@
 <td>写进 typed locale 字典</td>
 <td><code>verify-client-ui-i18n</code> 拒绝硬编码文案</td>
 </tr>
-</tbody>
-</table>
-<hr />
+</tbody></table>
+<hr>
 <h2 id="1613-本章自检">16.13 本章自检</h2>
 <ol>
 <li><code>host</code> / <code>api</code> / <code>client</code> 三组的边界各在哪？为什么 <code>api</code> 要独立出来？</li>
@@ -761,17 +1140,80 @@
 <li><code>children = declaration + authorization</code> 意味着什么？渲染未声明的 slot 会怎样？</li>
 <li>为什么"packed rows are update-only"？它和第 13 章"状态事件必须带完整状态"是什么关系？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="下一章">下一章</h2>
 <p>第 17 章讲<strong>多形态交付</strong>：<code>headless</code> / <code>sdk</code> / <code>acp</code> / <code>Desktop</code> / <code>Typert</code>。你会看到同一个会话内容如何被四种不同的载体交付（一次性运行器、JSON-RPC SDK、自动化专用 ACP、Electron 桌面），以及 Typert 这个"类型图"机制怎么让 Host 与 Client 共享同一套类型定义而不共享实现。</p>
-</article>
-<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#161-三个组的边界">16.1 三个组的边界</a></li><li><a href="#162-启动注入window__dsh_boot__">16.2 启动注入：window.__DSH_BOOT__</a></li><li><a href="#163-lazy-cjs注册-执行">16.3 lazy-CJS：注册 ≠ 执行</a></li><li><a href="#164-配置怎么到浏览器">16.4 配置怎么到浏览器</a></li><li><a href="#165-release-身份页面不会跨版本混跑">16.5 release 身份：页面不会跨版本混跑</a></li><li><a href="#166-webserver绑定地址与请求信任">16.6 webServer：绑定地址与请求信任</a></li><li><a href="#167-apiremote-层">16.7 api：Remote 层</a></li><li><a href="#168-connection传输代际与重连">16.8 connection：传输代际与重连</a></li><li><a href="#169-客户端的三层红线">16.9 客户端的三层红线</a></li><li><a href="#1610-slots-与-conversation">16.10 Slots 与 Conversation</a></li><li><a href="#1611-构建与测试的阶梯">16.11 构建与测试的阶梯</a></li><li><a href="#1612-扩展点与定制指引">16.12 扩展点与定制指引</a></li><li><a href="#1613-本章自检">16.13 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
-<div class="nav nav-next"><a href="17-surfaces.html"><span>下一章 →</span>第 17 章 多形态交付：headless / SDK / ACP…</a></div>
-</main>
-<footer>
-  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
-     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
-     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
-</footer>
-</body>
+
+                                
+                                </section>
+                            
+    </div>
+    <div class="search-results">
+        <div class="has-results">
+            
+            <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+            <ul class="search-results-list"></ul>
+            
+        </div>
+        <div class="no-results">
+            
+            <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+            
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                
+            </div>
+
+            
+                
+                <a href="15-goal-plan.html" class="navigation navigation-prev " aria-label="Previous page: 第 15 章 目标与计划：goal / todo / plan / schedule / deliverables">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+                
+                
+                <a href="17-surfaces.html" class="navigation navigation-next " aria-label="Next page: 第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+                
+            
+        
+    </div>
+
+    
+    <script type="application/json" id="honkit-page-context">{"page":{"title":"第 16 章 Web 服务端与客户端：host / api / client","level":"7.1","depth":1,"next":{"title":"第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert","level":"7.2","depth":1,"path":"17-surfaces.md","ref":"17-surfaces.md","articles":[]},"previous":{"title":"第 15 章 目标与计划：goal / todo / plan / schedule / deliverables","level":"6.3","depth":1,"path":"15-goal-plan.md","ref":"15-goal-plan.md","articles":[]},"dir":"ltr"},"config":{"plugins":["-sharing","-livereload"],"styles":{"website":"styles/website.css"},"pluginsConfig":{"fontsettings":{"theme":"white","family":"sans","size":2},"highlight":{},"search":{},"lunr":{"maxIndexSize":1000000,"ignoreSpecialCharacters":false},"theme-default":{"styles":{"website":"styles/website.css","pdf":"styles/pdf.css","epub":"styles/epub.css","mobi":"styles/mobi.css","ebook":"styles/ebook.css","print":"styles/print.css"},"showLevel":false}},"theme":"default","author":"oBlank","markdown":{},"pdf":{"pageNumbers":true,"fontSize":12,"fontFamily":"Arial","paperSize":"a4","chapterMark":"pagebreak","pageBreaksBefore":"/","margin":{"right":62,"left":62,"top":56,"bottom":56},"embedFonts":false},"structure":{"langs":"LANGS.md","readme":"README.md","glossary":"GLOSSARY.md","summary":"SUMMARY.md"},"variables":{},"title":"DeepSeek Harness 源码逐章解读","language":"zh-hans","gitbook":"*","description":"19 章中文深读笔记，逐章拆解 DeepSeek Harness 的架构、原理与代码，含 file:line 源码锚点、数据流与定制指引。"},"file":{"path":"16-web.md","mtime":"2026-12-09T09:51:12.723Z","type":"markdown"},"gitbook":{"version":"8.1.0","time":"2026-12-09T09:51:13.025Z"},"basePath":".","book":{"language":""}}</script>
+</div>
+
+        
+    <noscript>
+        <link rel="stylesheet" href="gitbook/noscript.css">
+    </noscript>
+    
+    <script src="gitbook/boot.js"></script>
+    
+    <script src="gitbook/gitbook.js" defer></script>
+    <script src="gitbook/theme.js" defer></script>
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/lunr.min.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/search-lunr.js" defer></script>
+        
+    
+
+    </body>
 </html>
+

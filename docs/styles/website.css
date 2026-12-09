@@ -1,0 +1,68 @@
+/* ── 站点自定义样式（HonKit book.json 的 styles.website 指向本文件） ───────── */
+
+/* 1) 去掉主题默认的「本书使用 HonKit 发布」署名链接 */
+.gitbook-link { display: none !important; }
+.summary > li.divider:last-of-type { display: none !important; }
+
+/* 2) 中文正文字体与行高：主题默认给西文调的，中文偏挤 */
+.book .book-body .page-wrapper .page-inner section.normal {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 16px;
+  line-height: 1.8;
+  word-wrap: break-word;
+}
+
+/* 3) 表格：笔记里有 197 张表，窄屏必须能横向滚动，不能撑破页面 */
+.book .book-body .page-wrapper .page-inner section.normal table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-collapse: collapse;
+  font-size: .93em;
+}
+.book .book-body .page-wrapper .page-inner section.normal table th,
+.book .book-body .page-wrapper .page-inner section.normal table td {
+  border: 1px solid #e8e8e8;
+  padding: 6px 10px;
+  vertical-align: top;
+}
+.book .book-body .page-wrapper .page-inner section.normal table th {
+  background: #f6f8fa;
+  white-space: nowrap;
+}
+
+/* 4) 代码块：长行横向滚动而不是折行 */
+.book .book-body .page-wrapper .page-inner section.normal pre {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.book .book-body .page-wrapper .page-inner section.normal pre code {
+  white-space: pre;
+}
+
+/* 5) 引用块（笔记里大量用 > 引官方文档原文）区分得更清晰 */
+.book .book-body .page-wrapper .page-inner section.normal blockquote {
+  border-left: 3px solid #dfe2e5;
+  color: #4a5568;
+  padding: .2em 0 .2em 14px;
+}
+
+/* 6) 窄屏：正文左右留白收窄，侧边栏标题允许折行 */
+@media (max-width: 768px) {
+  .book .book-body .page-wrapper .page-inner { padding: 12px 14px 40px; }
+  .book .book-body .page-wrapper .page-inner section.normal { font-size: 16.5px; }
+  .book .book-summary .summary .chapter a { white-space: normal; }
+  .book .book-header h1 { font-size: 15px; }
+}
+
+/* 7) 表头在长表格里可读性更好 */
+.book .book-body .page-wrapper .page-inner section.normal table thead th { white-space: nowrap; }
+
+/* 8) 行内代码在中文里更协调 */
+.book .book-body .page-wrapper .page-inner section.normal code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .88em;
+}

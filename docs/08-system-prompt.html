@@ -1,27 +1,432 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>第 8 章 System Prompt 组装与上下文注入</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
-<meta name="theme-color" content="#0969da">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="topbar">
-  <a class="home" href="index.html">目录</a>
-  <span class="crumb">第 8 章 System Prompt 组装与上下文注入</span>
-</header>
-<main>
-<div class="nav nav-prev"><a href="07-tools.html"><span>← 上一章</span>第 7 章 Tool 系统：注册表、schema DSL 与执行流…</a></div>
-<article>
-<h1 id="第-8-章-system-prompt-组装与上下文注入">第 8 章 System Prompt 组装与上下文注入</h1>
+
+<!DOCTYPE HTML>
+<html lang="zh-hans" >
+    <head>
+        <meta charset="UTF-8">
+        <title>第 8 章 System Prompt 组装与上下文注入 · DeepSeek Harness 源码逐章解读</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="">
+        <meta name="generator" content="HonKit 8.1.0">
+        <meta name="author" content="oBlank">
+        
+        
+    
+    <link rel="stylesheet" href="gitbook/style.css">
+
+    
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-highlight/website.css">
+                
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
+                
+            
+        
+
+    
+
+    
+        
+        <link rel="stylesheet" href="styles/website.css">
+        
+    
+
+        
+    
+    
+    <meta name="HandheldFriendly" content="true"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="gitbook/images/apple-touch-icon-precomposed-152.png">
+    <link rel="shortcut icon" href="gitbook/images/favicon.ico" type="image/x-icon">
+
+    
+    <link rel="next" href="09-execution-world.html" />
+    
+    
+    <link rel="prev" href="07-tools.html" />
+    
+
+    </head>
+    <body>
+        
+<div class="book honkit-cloak font-size-2 font-family-1">
+    <div class="book-summary">
+        
+            
+<div id="book-search-input" role="search">
+    <input type="text" placeholder="输入并搜索" />
+</div>
+
+            
+                <nav role="navigation">
+                
+
+
+<ul class="summary">
+    
+    
+
+    
+
+    
+        
+        
+    
+        <li class="chapter " data-level="1.1" data-path="./">
+            
+                <a href="./">
+            
+                    
+                    前言
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">一 · 导论</li>
+        
+        
+    
+        <li class="chapter " data-level="2.1" data-path="01-repo-map.html">
+            
+                <a href="01-repo-map.html">
+            
+                    
+                    第 1 章 仓库地图与工程体系
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">二 · 框架底座</li>
+        
+        
+    
+        <li class="chapter " data-level="3.1" data-path="02-cordis.html">
+            
+                <a href="02-cordis.html">
+            
+                    
+                    第 2 章 Cordis 插件范式：Context / Service / Event / Effect
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="3.2" data-path="03-assembly.html">
+            
+                <a href="03-assembly.html">
+            
+                    
+                    第 3 章 Profile / Bundle / Patch：组装与启动
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">三 · 内核</li>
+        
+        
+    
+        <li class="chapter " data-level="4.1" data-path="04-llm.html">
+            
+                <a href="04-llm.html">
+            
+                    
+                    第 4 章 LLM 词汇表、流式线协议与适配器 seam
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.2" data-path="05-session.html">
+            
+                <a href="05-session.html">
+            
+                    
+                    第 5 章 Session：仅追加事件日志与模型历史投影
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.3" data-path="06-agent-loop.html">
+            
+                <a href="06-agent-loop.html">
+            
+                    
+                    第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.4" data-path="07-tools.html">
+            
+                <a href="07-tools.html">
+            
+                    
+                    第 7 章 Tool 系统：注册表、schema DSL 与执行流水线
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter active" data-level="4.5" data-path="08-system-prompt.html">
+            
+                <a href="08-system-prompt.html">
+            
+                    
+                    第 8 章 System Prompt 组装与上下文注入
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">四 · 能力 seam</li>
+        
+        
+    
+        <li class="chapter " data-level="5.1" data-path="09-execution-world.html">
+            
+                <a href="09-execution-world.html">
+            
+                    
+                    第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.2" data-path="10-delegation.html">
+            
+                <a href="10-delegation.html">
+            
+                    
+                    第 10 章 委派与并行：subagent / workflow / agent-team / jobs
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.3" data-path="11-integrations.html">
+            
+                <a href="11-integrations.html">
+            
+                    
+                    第 11 章 外部集成：MCP / skill / web / lsp / attachment / document
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.4" data-path="12-remote-execution.html">
+            
+                <a href="12-remote-execution.html">
+            
+                    
+                    第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">五 · 会话状态</li>
+        
+        
+    
+        <li class="chapter " data-level="6.1" data-path="13-persistence.html">
+            
+                <a href="13-persistence.html">
+            
+                    
+                    第 13 章 持久化与投影：persistence / session-projection / session-query
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.2" data-path="14-context-governance.html">
+            
+                <a href="14-context-governance.html">
+            
+                    
+                    第 14 章 上下文治理：compaction / token-meter / spill / session-title
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.3" data-path="15-goal-plan.html">
+            
+                <a href="15-goal-plan.html">
+            
+                    
+                    第 15 章 目标与计划：goal / todo / plan / schedule / deliverables
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">六 · 前端与定制</li>
+        
+        
+    
+        <li class="chapter " data-level="7.1" data-path="16-web.html">
+            
+                <a href="16-web.html">
+            
+                    
+                    第 16 章 Web 服务端与客户端：host / api / client
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.2" data-path="17-surfaces.html">
+            
+                <a href="17-surfaces.html">
+            
+                    
+                    第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.3" data-path="18-customize-1.html">
+            
+                <a href="18-customize-1.html">
+            
+                    
+                    第 18 章 定制实战一：加包、加工具、加适配器、加设置卡
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.4" data-path="19-customize-2.html">
+            
+                <a href="19-customize-2.html">
+            
+                    
+                    第 19 章 定制实战二：agent preset、自己的 bundle、以及验证
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+
+    <li class="divider"></li>
+
+    <li>
+        <a href="https://github.com/honkit/honkit" target="blank" class="gitbook-link">
+            本书使用 HonKit 发布
+        </a>
+    </li>
+</ul>
+
+
+                </nav>
+            
+        
+    </div>
+
+    <div class="book-body">
+        
+            <div class="body-inner">
+                
+                    
+
+<div class="book-header" role="navigation">
+    
+
+    <!-- Title -->
+    <h1>
+        <i class="fa fa-circle-o-notch fa-spin"></i>
+        <a href="." >第 8 章 System Prompt 组装与上下文注入</a>
+    </h1>
+</div>
+
+
+
+
+                    <div class="page-wrapper" tabindex="-1" role="main">
+                        <div class="page-inner">
+                            
+<div id="book-search-results">
+    <div class="search-noresults">
+    
+                                <section class="normal markdown-section">
+                                
+                                <h1 id="第-8-章-system-prompt-组装与上下文注入">第 8 章 System Prompt 组装与上下文注入</h1>
 <blockquote>
-<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src"><code>packages/core/system-prompt/src/</code></a>（1133 行，3 个文件）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/context"><code>packages/context/</code></a>（7 个上下文提供者）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts"><code>packages/core/agent-loop/src/runtime-context.ts</code></a>
-官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md"><code>packages/core/system-prompt/README.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/system-prompt.zh.md"><code>docs/subsystems/system-prompt.zh.md</code></a></p>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src" target="_blank"><code>packages/core/system-prompt/src/</code></a>（1133 行，3 个文件）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/context" target="_blank"><code>packages/context/</code></a>（7 个上下文提供者）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts" target="_blank"><code>packages/core/agent-loop/src/runtime-context.ts</code></a>
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md" target="_blank"><code>packages/core/system-prompt/README.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/system-prompt.zh.md" target="_blank"><code>docs/subsystems/system-prompt.zh.md</code></a></p>
 </blockquote>
 <h2 id="本章目标">本章目标</h2>
 <p>第 6 章留了一条线索：「压缩后重建系统头」。本章讲清整套机制。读完你能回答：</p>
@@ -35,9 +440,9 @@
 <li><code>{{}}</code> 插值找不到变量时会怎样？为什么这个选择很重要？</li>
 <li><code>agent.inject()</code> 和 <code>systemPrompt.section()</code> 是两条完全不同的路——区别在哪？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="81-两类贡献sections-与-contexts">8.1 两类贡献：sections 与 contexts</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L121"><code>README.md:121</code></a> 用一句话点出了最关键的设计：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L121" target="_blank"><code>README.md:121</code></a> 用一句话点出了最关键的设计：</p>
 <blockquote>
 <p>Sections and dynamic contexts are <strong>separate inputs</strong>: sections become <strong>prompt text</strong>, while contexts become <strong>sourced user-role snapshots in model history</strong> under the loop.</p>
 </blockquote>
@@ -49,8 +454,7 @@
 <th><strong>context</strong></th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>落到哪</td>
 <td>系统消息（<code>system/message</code>）</td>
 <td><strong>带来源的 user-role 快照</strong>（<code>user/message</code>）</td>
@@ -75,76 +479,75 @@
 <td>追加/替换系统消息</td>
 <td>追加一条新的快照消息</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="为什么要分两类">为什么要分两类</h3>
-<p>关键在<strong>缓存</strong>。看 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L185"><code>README.md:185</code></a>（KV Cache effect）：</p>
+<p>关键在<strong>缓存</strong>。看 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L185" target="_blank"><code>README.md:185</code></a>（KV Cache effect）：</p>
 <blockquote>
 <p><strong>Ordinary updates preserve earlier messages.</strong> ... Compaction replaces the selected range with a summary; the next model attempt consolidates current instructions at the head.</p>
 </blockquote>
-<p>以及 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L238"><code>index.ts:238</code></a> 在 <code>CONTEXT_ORDERS</code> 旁边留的注释：</p>
-<pre><code class="language-ts">// Process-specific paths and endpoints stay out of the cached system prompt.
-HARNESS_SOURCE: 200,
-WEB_SURFACE: 210,
-PLUGIN_CLIS: 220,
+<p>以及 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L238" target="_blank"><code>index.ts:238</code></a> 在 <code>CONTEXT_ORDERS</code> 旁边留的注释：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">// Process-specific paths and endpoints stay out of the cached system prompt.</span>
+<span class="hljs-attr">HARNESS_SOURCE</span>: <span class="hljs-number">200</span>,
+<span class="hljs-attr">WEB_SURFACE</span>: <span class="hljs-number">210</span>,
+<span class="hljs-attr">PLUGIN_CLIS</span>: <span class="hljs-number">220</span>,
 </code></pre>
 <p><strong>每个进程的路径和端点不进系统提示词，而是进运行时上下文。</strong> 因为系统提示词在请求最前面——它一变，<strong>整个前缀缓存全废</strong>。而放在对话流中间，前面已经缓存的部分仍然可用。</p>
 <p>所以这条分类规则可以总结成：</p>
 <blockquote>
 <p><strong>稳定的、所有人共享的 → 系统提示词；每个会话/进程/时刻不同的 → 运行时上下文。</strong></p>
 </blockquote>
-<hr />
+<hr>
 <h2 id="82-集中分配的-order-表">8.2 集中分配的 order 表</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L191-L228"><code>index.ts:191-228</code></a> 有一段很长的常量表：</p>
-<pre><code class="language-ts">const SECTION_ORDERS = {
-  HARNESS_IDENTITY: -1000,
-  DEPLOYMENT_PERSONA_PREFIX: 0,
-  PLAN_POLICY: 500,
-  TEAM_POLICY: 600,
-  PTC_ONLY: 800,
-  FILE_REFERENCE: 900,
-  TOOL_BASH: 1000,
-  TOOL_PWSH: 1010,
-  TOOL_READ: 1100,
-  TOOL_WRITE: 1200,
-  TOOL_EDIT: 1300,
-  TOOL_APPLY_PATCH: 1350,
-  TOOL_GLOB: 1400,
-  TOOL_GREP: 1500,
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L191-L228" target="_blank"><code>index.ts:191-228</code></a> 有一段很长的常量表：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> <span class="hljs-variable constant_">SECTION_ORDERS</span> = {
+  <span class="hljs-attr">HARNESS_IDENTITY</span>: -<span class="hljs-number">1000</span>,
+  <span class="hljs-attr">DEPLOYMENT_PERSONA_PREFIX</span>: <span class="hljs-number">0</span>,
+  <span class="hljs-attr">PLAN_POLICY</span>: <span class="hljs-number">500</span>,
+  <span class="hljs-attr">TEAM_POLICY</span>: <span class="hljs-number">600</span>,
+  <span class="hljs-attr">PTC_ONLY</span>: <span class="hljs-number">800</span>,
+  <span class="hljs-attr">FILE_REFERENCE</span>: <span class="hljs-number">900</span>,
+  <span class="hljs-attr">TOOL_BASH</span>: <span class="hljs-number">1000</span>,
+  <span class="hljs-attr">TOOL_PWSH</span>: <span class="hljs-number">1010</span>,
+  <span class="hljs-attr">TOOL_READ</span>: <span class="hljs-number">1100</span>,
+  <span class="hljs-attr">TOOL_WRITE</span>: <span class="hljs-number">1200</span>,
+  <span class="hljs-attr">TOOL_EDIT</span>: <span class="hljs-number">1300</span>,
+  <span class="hljs-attr">TOOL_APPLY_PATCH</span>: <span class="hljs-number">1350</span>,
+  <span class="hljs-attr">TOOL_GLOB</span>: <span class="hljs-number">1400</span>,
+  <span class="hljs-attr">TOOL_GREP</span>: <span class="hljs-number">1500</span>,
   ...
-  TOOLS_SDK: 5000,
-  DELIVERABLE_FILE_REFERENCES: 9000,
-  STRUCTURED_OUTPUT: 9900,
-  // Local paths and endpoints follow reusable instructions.
-  HARNESS_SOURCE: 10000,
-  WEB_SURFACE: 10100,
-  DEPLOYMENT_PERSONA_SUFFIX: 10200,
-} as const
+  <span class="hljs-attr">TOOLS_SDK</span>: <span class="hljs-number">5000</span>,
+  <span class="hljs-attr">DELIVERABLE_FILE_REFERENCES</span>: <span class="hljs-number">9000</span>,
+  <span class="hljs-attr">STRUCTURED_OUTPUT</span>: <span class="hljs-number">9900</span>,
+  <span class="hljs-comment">// Local paths and endpoints follow reusable instructions.</span>
+  <span class="hljs-attr">HARNESS_SOURCE</span>: <span class="hljs-number">10000</span>,
+  <span class="hljs-attr">WEB_SURFACE</span>: <span class="hljs-number">10100</span>,
+  <span class="hljs-attr">DEPLOYMENT_PERSONA_SUFFIX</span>: <span class="hljs-number">10200</span>,
+} <span class="hljs-keyword">as</span> <span class="hljs-keyword">const</span>
 </code></pre>
-<p>运行时上下文有自己的一张表（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L233-L242"><code>index.ts:233-242</code></a>）：</p>
-<pre><code class="language-ts">const CONTEXT_ORDERS = {
-  WORKING_DIRECTORY: 100,
-  SANDBOX_POLICY: 110,
-  APPROVAL_POLICY: 115,
-  SUBAGENT_DELEGATION: 120,
-  HARNESS_SOURCE: 200,
-  WEB_SURFACE: 210,
-  PLUGIN_CLIS: 220,
-} as const
+<p>运行时上下文有自己的一张表（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L233-L242" target="_blank"><code>index.ts:233-242</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> <span class="hljs-variable constant_">CONTEXT_ORDERS</span> = {
+  <span class="hljs-attr">WORKING_DIRECTORY</span>: <span class="hljs-number">100</span>,
+  <span class="hljs-attr">SANDBOX_POLICY</span>: <span class="hljs-number">110</span>,
+  <span class="hljs-attr">APPROVAL_POLICY</span>: <span class="hljs-number">115</span>,
+  <span class="hljs-attr">SUBAGENT_DELEGATION</span>: <span class="hljs-number">120</span>,
+  <span class="hljs-attr">HARNESS_SOURCE</span>: <span class="hljs-number">200</span>,
+  <span class="hljs-attr">WEB_SURFACE</span>: <span class="hljs-number">210</span>,
+  <span class="hljs-attr">PLUGIN_CLIS</span>: <span class="hljs-number">220</span>,
+} <span class="hljs-keyword">as</span> <span class="hljs-keyword">const</span>
 </code></pre>
 <h3 id="为什么必须集中分配">为什么必须集中分配</h3>
 <p>因为 <strong>order 决定模型看到的顺序，而顺序是产品决策</strong>。如果有两个插件各自选了 <code>100</code>，谁先谁后就不确定了——而"通用指令在前、具体路径在后"这类顺序是有理由的（表里那条注释就是在说明 <code>HARNESS_SOURCE: 10000</code> 为什么排在 5000 后面）。</p>
-<p>插件通过 <code>getSectionOrder(name)</code> / <code>getContextOrder(name)</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L573"><code>index.ts:573</code></a>、<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L582"><code>:582</code></a>）读取，而<strong>不自己写数字</strong>。新增位置要改这张表——一次集中评审。</p>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L159"><code>README.md:159</code></a> 指向了一篇 Agent Note 说明这个"稀疏命名分配"的由来。</p>
-<p>排序规则在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L306-L308"><code>index.ts:306-308</code></a>：</p>
-<pre><code class="language-ts">function comparePromptSections(a: PromptSection, b: PromptSection): number {
-  return a.order - b.order || compareNames(a.name, b.name)
+<p>插件通过 <code>getSectionOrder(name)</code> / <code>getContextOrder(name)</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L573" target="_blank"><code>index.ts:573</code></a>、<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L582" target="_blank"><code>:582</code></a>）读取，而<strong>不自己写数字</strong>。新增位置要改这张表——一次集中评审。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L159" target="_blank"><code>README.md:159</code></a> 指向了一篇 Agent Note 说明这个"稀疏命名分配"的由来。</p>
+<p>排序规则在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L306-L308" target="_blank"><code>index.ts:306-308</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">function</span> <span class="hljs-title function_">comparePromptSections</span>(<span class="hljs-params"><span class="hljs-attr">a</span>: <span class="hljs-title class_">PromptSection</span>, <span class="hljs-attr">b</span>: <span class="hljs-title class_">PromptSection</span></span>): <span class="hljs-built_in">number</span> {
+  <span class="hljs-keyword">return</span> a.<span class="hljs-property">order</span> - b.<span class="hljs-property">order</span> || <span class="hljs-title function_">compareNames</span>(a.<span class="hljs-property">name</span>, b.<span class="hljs-property">name</span>)
 }
 </code></pre>
 <p><strong>同 order 时按名字的码元序</strong>——所以结果是<strong>完全确定的</strong>，不依赖注册顺序。</p>
-<hr />
+<hr>
 <h2 id="83-promptsection-全字段">8.3 <code>PromptSection</code> 全字段</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L65-L100"><code>index.ts:65-100</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L65-L100" target="_blank"><code>index.ts:65-100</code></a>：</p>
 <table>
 <thead>
 <tr>
@@ -152,8 +555,7 @@ PLUGIN_CLIS: 220,
 <th>作用</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>name</code></td>
 <td><strong>逻辑来源标识</strong>，跨更新/插件重载/resume/fork 保持同一身份</td>
 </tr>
@@ -181,28 +583,29 @@ PLUGIN_CLIS: 220,
 <td><code>retirement?</code></td>
 <td>所有可见注册都消失时的<strong>退役通告</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="complete-true-的完整语义"><code>complete: true</code> 的完整语义</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L82-L90"><code>index.ts:82-90</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L82-L90" target="_blank"><code>index.ts:82-90</code></a>：</p>
 <blockquote>
 <p>Treat this contribution as <strong>the complete system prompt</strong>. Assembly <strong>still runs the cooperative waterfall</strong> so tools, contexts, and variables can be resolved, then <strong>restores this exact section as the sole prompt section</strong>. Admission appends prospective supersession notices on <strong>entry, changes, and exit</strong>; earlier messages retain their positions until compaction. <strong>More than one effective complete section makes assembly fail.</strong></p>
 </blockquote>
 <p>四条：</p>
 <ol>
-<li>它<strong>不阻止</strong> waterfall 跑（工具/变量/上下文仍要解析）——只是在最后<strong>恢复成唯一的一段</strong>。</li>
-<li><strong>进入、变更、退出</strong>都会产生取代通告。</li>
-<li>生效时 <code>sections</code> 被改写成 <code>[completeSection]</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L808-L811"><code>index.ts:808-811</code></a>）：</li>
+<li><p>它<strong>不阻止</strong> waterfall 跑（工具/变量/上下文仍要解析）——只是在最后<strong>恢复成唯一的一段</strong>。</p>
+</li>
+<li><p><strong>进入、变更、退出</strong>都会产生取代通告。</p>
+</li>
+<li><p>生效时 <code>sections</code> 被改写成 <code>[completeSection]</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L808-L811" target="_blank"><code>index.ts:808-811</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">if</span> (completeSection !== <span class="hljs-literal">undefined</span>) {
+  <span class="hljs-comment">// A registered complete prompt cannot be altered or supplemented by middleware.</span>
+  presentation.<span class="hljs-property">sections</span> = [completeSection]
+}
+</code></pre>
+</li>
+<li><p><strong>多于一个就报错</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L777-L780" target="_blank"><code>index.ts:777-780</code></a>）——不会静默取一个。</p>
+</li>
 </ol>
-<p><code>ts
-   if (completeSection !== undefined) {
-     // A registered complete prompt cannot be altered or supplemented by middleware.
-     presentation.sections = [completeSection]
-   }</code></p>
-<ol start="4">
-<li><strong>多于一个就报错</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L777-L780"><code>index.ts:777-780</code></a>）——不会静默取一个。</li>
-</ol>
-<p>那个注释 <strong>"cannot be altered or supplemented by middleware"</strong> 很重要：<strong><code>complete</code> 是连 waterfall 都改不了的</strong>。这是给"兼容性部署要完全掌控系统提示词"准备的逃生舱（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L48"><code>README.md:48</code></a> 的 <code>includeHarnessIdentity: false</code> 是同一目的的配置项）。</p>
+<p>那个注释 <strong>"cannot be altered or supplemented by middleware"</strong> 很重要：<strong><code>complete</code> 是连 waterfall 都改不了的</strong>。这是给"兼容性部署要完全掌控系统提示词"准备的逃生舱（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L48" target="_blank"><code>README.md:48</code></a> 的 <code>includeHarnessIdentity: false</code> 是同一目的的配置项）。</p>
 <h3 id="replacement-与-retirement-的区别"><code>replacement</code> 与 <code>retirement</code> 的区别</h3>
 <table>
 <thead>
@@ -212,8 +615,7 @@ PLUGIN_CLIS: 220,
 <th>谁提供文本</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>replacement</code></td>
 <td>文本<strong>变了</strong></td>
 <td>该 section 自己</td>
@@ -223,72 +625,71 @@ PLUGIN_CLIS: 220,
 <td><strong>所有可见注册都消失</strong>，且该 Session 之前提交过这个名字</td>
 <td><strong>最后被销毁的那个定义</strong></td>
 </tr>
-</tbody>
-</table>
-<p><code>retirement</code> 的规则很细（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L93-L99"><code>index.ts:93-99</code></a>）：</p>
+</tbody></table>
+<p><code>retirement</code> 的规则很细（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L93-L99" target="_blank"><code>index.ts:93-99</code></a>）：</p>
 <blockquote>
 <p>The <strong>last disposed definition</strong> captured by the Session supplies the notice; omission uses a notice naming the section. <strong>A remaining or newly registered definition is compared as ordinary source text.</strong></p>
 </blockquote>
-<p>实现见 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L720-L748"><code>index.ts:720-748</code></a>：遍历所有注册，只要有<strong>任何一个</strong>还活着就 <code>break</code>（不退役）；否则取 <code>disposedAt</code> <strong>最大</strong>的那个定义作为通告来源。</p>
-<p>还有一条防"僵尸指令"的检查（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L737-L740"><code>index.ts:737-740</code></a>）：</p>
-<pre><code class="language-ts">if (!admittedNames.has(name)) {
-  retained.delete(name)
-  continue
+<p>实现见 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L720-L748" target="_blank"><code>index.ts:720-748</code></a>：遍历所有注册，只要有<strong>任何一个</strong>还活着就 <code>break</code>（不退役）；否则取 <code>disposedAt</code> <strong>最大</strong>的那个定义作为通告来源。</p>
+<p>还有一条防"僵尸指令"的检查（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L737-L740" target="_blank"><code>index.ts:737-740</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">if</span> (!admittedNames.<span class="hljs-title function_">has</span>(name)) {
+  retained.<span class="hljs-title function_">delete</span>(name)
+  <span class="hljs-keyword">continue</span>
 }
 </code></pre>
 <p><strong>只有这个 Session 曾经提交过这个名字，才需要发退役通告</strong>——从来没出现过的名字直接忘掉。</p>
-<hr />
+<hr>
 <h2 id="84-assemble-的完整流程">8.4 <code>assemble()</code> 的完整流程</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L693-L832"><code>index.ts:693-832</code></a>。这是本章的核心。逐步拆：</p>
-<h3 id="①-先捕获再让出">① 先捕获，再让出</h3>
-<pre><code class="language-ts">// Committed names and provider values are captured before the waterfall can yield.
-const session = context.session
-const committed = session === undefined ? undefined : this.admission.stateOf(session)
-const retained = context.session === undefined
-  ? new Map&lt;string, SectionRegistration[]&gt;()
-  : this.sessionSources.get(context.session) ?? new Map&lt;string, SectionRegistration[]&gt;()
-if (context.session !== undefined) this.sessionSources.set(context.session, retained)
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L693-L832" target="_blank"><code>index.ts:693-832</code></a>。这是本章的核心。逐步拆：</p>
+<h3 id="-先捕获再让出">① 先捕获，再让出</h3>
+<pre><code class="lang-ts"><span class="hljs-comment">// Committed names and provider values are captured before the waterfall can yield.</span>
+<span class="hljs-keyword">const</span> session = context.<span class="hljs-property">session</span>
+<span class="hljs-keyword">const</span> committed = session === <span class="hljs-literal">undefined</span> ? <span class="hljs-literal">undefined</span> : <span class="hljs-variable language_">this</span>.<span class="hljs-property">admission</span>.<span class="hljs-title function_">stateOf</span>(session)
+<span class="hljs-keyword">const</span> retained = context.<span class="hljs-property">session</span> === <span class="hljs-literal">undefined</span>
+  ? <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-title class_">SectionRegistration</span>[]&gt;()
+  : <span class="hljs-variable language_">this</span>.<span class="hljs-property">sessionSources</span>.<span class="hljs-title function_">get</span>(context.<span class="hljs-property">session</span>) ?? <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-title class_">SectionRegistration</span>[]&gt;()
+<span class="hljs-keyword">if</span> (context.<span class="hljs-property">session</span> !== <span class="hljs-literal">undefined</span>) <span class="hljs-variable language_">this</span>.<span class="hljs-property">sessionSources</span>.<span class="hljs-title function_">set</span>(context.<span class="hljs-property">session</span>, retained)
 </code></pre>
 <p>那条注释是<strong>并发正确性的关键</strong>：<code>assemble()</code> 后面会 <code>await</code> waterfall。如果在 await 之后才读已提交状态，期间别的写入就会让"比较的基准"和"捕获的内容"来自不同时刻。</p>
-<h3 id="②-遍历-scope-链外层的先访问后来的覆盖">② 遍历 scope 链：外层的先访问，后来的覆盖</h3>
-<pre><code class="language-ts">const scopeLayers = this.layers.chainLayers(scope)
-const visibleLayers = [this.layers.global, ...scopeLayers]
-const sectionByName = new Map&lt;string, PromptSection &amp; { retire?: true }&gt;()
-const visibleRegistrations = new Map&lt;string, SectionRegistration[]&gt;()
-for (const layer of visibleLayers) {
-  for (const [name, registrations] of layer.sections) {
-    const inherited = visibleRegistrations.get(name) ?? []
-    visibleRegistrations.set(name, inherited.concat(registrations))
-    for (const registration of registrations) sectionByName.set(name, registration.definition)
+<h3 id="-遍历-scope-链外层的先访问后来的覆盖">② 遍历 scope 链：外层的先访问，后来的覆盖</h3>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> scopeLayers = <span class="hljs-variable language_">this</span>.<span class="hljs-property">layers</span>.<span class="hljs-title function_">chainLayers</span>(scope)
+<span class="hljs-keyword">const</span> visibleLayers = [<span class="hljs-variable language_">this</span>.<span class="hljs-property">layers</span>.<span class="hljs-property">global</span>, ...scopeLayers]
+<span class="hljs-keyword">const</span> sectionByName = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-title class_">PromptSection</span> &amp; { <span class="hljs-attr">retire</span>?: <span class="hljs-literal">true</span> }&gt;()
+<span class="hljs-keyword">const</span> visibleRegistrations = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-title class_">SectionRegistration</span>[]&gt;()
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> layer <span class="hljs-keyword">of</span> visibleLayers) {
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [name, registrations] <span class="hljs-keyword">of</span> layer.<span class="hljs-property">sections</span>) {
+    <span class="hljs-keyword">const</span> inherited = visibleRegistrations.<span class="hljs-title function_">get</span>(name) ?? []
+    visibleRegistrations.<span class="hljs-title function_">set</span>(name, inherited.<span class="hljs-title function_">concat</span>(registrations))
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> registration <span class="hljs-keyword">of</span> registrations) sectionByName.<span class="hljs-title function_">set</span>(name, registration.<span class="hljs-property">definition</span>)
   }
 }
 </code></pre>
-<p><strong>从全局开始，逐层向内，后来的覆盖先前的。</strong> 所以"最近的 scope 胜出；同一 scope 内最新注册胜出"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L28"><code>README.md:28</code></a>）是这段循环的直接结果。<strong>兄弟 scope 互不影响</strong>——因为它们的链不重合。</p>
-<h3 id="③-退役判定">③ 退役判定</h3>
+<p><strong>从全局开始，逐层向内，后来的覆盖先前的。</strong> 所以"最近的 scope 胜出；同一 scope 内最新注册胜出"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L28" target="_blank"><code>README.md:28</code></a>）是这段循环的直接结果。<strong>兄弟 scope 互不影响</strong>——因为它们的链不重合。</p>
+<h3 id="-退役判定">③ 退役判定</h3>
 <p>见 §8.3。关键规则：<strong>任何一个还活着就不退役；全死光了才由最后销毁的定义发通告。</strong></p>
-<h3 id="④-变量求值">④ 变量求值</h3>
-<pre><code class="language-ts">const variables: Record&lt;string, string | undefined&gt; = {}
-for (const layer of visibleLayers) {
-  for (const [name, provider] of layer.variables.entries()) {
-    variables[name] = provider(context)
+<h3 id="-变量求值">④ 变量求值</h3>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> <span class="hljs-attr">variables</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">string</span> | <span class="hljs-literal">undefined</span>&gt; = {}
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> layer <span class="hljs-keyword">of</span> visibleLayers) {
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [name, provider] <span class="hljs-keyword">of</span> layer.<span class="hljs-property">variables</span>.<span class="hljs-title function_">entries</span>()) {
+    variables[name] = <span class="hljs-title function_">provider</span>(context)
   }
 }
 </code></pre>
 <p>同样是<strong>外层先、内层覆盖</strong>——这就是"带作用域的变量遮蔽同名全局变量"。</p>
-<h3 id="⑤-收集工具-schema">⑤ 收集工具 schema</h3>
-<pre><code class="language-ts">const providers = visibleLayers.flatMap(layer =&gt; [...layer.toolProviders.values()])
-const collected: ToolSchema[] = []
-const knownNames = new Set&lt;string&gt;()
-for (const provider of providers) {
-  const result = provider(context)
-  const schemas = result.schemas.map(({ name, description, parameters, deferLoading }): ToolSchema =&gt; ({
+<h3 id="-收集工具-schema">⑤ 收集工具 schema</h3>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> providers = visibleLayers.<span class="hljs-title function_">flatMap</span>(<span class="hljs-function"><span class="hljs-params">layer</span> =&gt;</span> [...layer.<span class="hljs-property">toolProviders</span>.<span class="hljs-title function_">values</span>()])
+<span class="hljs-keyword">const</span> <span class="hljs-attr">collected</span>: <span class="hljs-title class_">ToolSchema</span>[] = []
+<span class="hljs-keyword">const</span> knownNames = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>&lt;<span class="hljs-built_in">string</span>&gt;()
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> provider <span class="hljs-keyword">of</span> providers) {
+  <span class="hljs-keyword">const</span> result = <span class="hljs-title function_">provider</span>(context)
+  <span class="hljs-keyword">const</span> schemas = result.<span class="hljs-property">schemas</span>.<span class="hljs-title function_">map</span>(({ name, description, parameters, deferLoading }): <span class="hljs-function"><span class="hljs-params">ToolSchema</span> =&gt;</span> ({
     name, description,
-    parameters: structuredClone(parameters),
-    ...deferLoading === true ? { deferLoading } : {},
+    <span class="hljs-attr">parameters</span>: <span class="hljs-title function_">structuredClone</span>(parameters),
+    ...deferLoading === <span class="hljs-literal">true</span> ? { deferLoading } : {},
   }))
-  collected.push(...schemas)
-  const acceptedKnownNames = result.knownNames ?? schemas.map(tool =&gt; tool.name)
-  for (const name of acceptedKnownNames) knownNames.add(name)
+  collected.<span class="hljs-title function_">push</span>(...schemas)
+  <span class="hljs-keyword">const</span> acceptedKnownNames = result.<span class="hljs-property">knownNames</span> ?? schemas.<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">tool</span> =&gt;</span> tool.<span class="hljs-property">name</span>)
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> name <span class="hljs-keyword">of</span> acceptedKnownNames) knownNames.<span class="hljs-title function_">add</span>(name)
 }
 </code></pre>
 <p>注意两个刻意分开的集合：</p>
@@ -299,8 +700,7 @@ for (const provider of providers) {
 <th>内容</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>collected</code>（= <code>schemas</code>）</td>
 <td>本次组装<strong>实际可见</strong>的工具</td>
 </tr>
@@ -308,50 +708,49 @@ for (const provider of providers) {
 <td><code>knownNames</code></td>
 <td><strong>restriction 之前的名字全集</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><code>parameters</code> 被 <code>structuredClone</code> 了一份——<strong>投影出窄视图时不做浅拷贝</strong>，防止调用方改到原定义。</p>
-<p>关于"系统提示词里为什么要包含工具 schema"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L121"><code>README.md:121</code></a>）：</p>
+<p>关于"系统提示词里为什么要包含工具 schema"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L121" target="_blank"><code>README.md:121</code></a>）：</p>
 <blockquote>
 <p>Tool schemas are part of the assembly <strong>by design</strong> — "what the model is told it can do" is <strong>one coherent thing</strong>, even though adapters transmit schemas as a separate wire field.</p>
 </blockquote>
 <p><strong>"你被告诉能做什么"是一个整体</strong>——虽然适配器最终把它放在 wire 的另一个字段里。</p>
-<h3 id="⑥-complete-唯一性检查-文本求值">⑥ complete 唯一性检查 + 文本求值</h3>
-<pre><code class="language-ts">const sectionDefinitions = [...sectionByName.values()].sort(comparePromptSections)
-const completeSections = sectionDefinitions.filter(section =&gt; section.complete === true)
-if (completeSections.length &gt; 1) {
-  throw new Error(`multiple complete prompt sections are active: ${...}`)
+<h3 id="-complete-唯一性检查--文本求值">⑥ complete 唯一性检查 + 文本求值</h3>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> sectionDefinitions = [...sectionByName.<span class="hljs-title function_">values</span>()].<span class="hljs-title function_">sort</span>(comparePromptSections)
+<span class="hljs-keyword">const</span> completeSections = sectionDefinitions.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">section</span> =&gt;</span> section.<span class="hljs-property">complete</span> === <span class="hljs-literal">true</span>)
+<span class="hljs-keyword">if</span> (completeSections.<span class="hljs-property">length</span> &gt; <span class="hljs-number">1</span>) {
+  <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`multiple complete prompt sections are active: <span class="hljs-subst">${...}</span>`</span>)
 }
 </code></pre>
-<h3 id="⑦-工具排序">⑦ 工具排序</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L284-L304"><code>index.ts:284-304</code></a>：</p>
-<pre><code class="language-ts">function orderTools(tools: ToolSchema[], toolOrder: string[] | undefined, knownNames: ReadonlySet&lt;string&gt;): ToolSchema[] {
-  const reserved = tools.find(tool =&gt; tool.name === TOOL_ORDER_REST)
-  if (reserved !== undefined) {
-    throw new Error(`tool provider returned reserved tool name &quot;${TOOL_ORDER_REST}&quot; ...`)
+<h3 id="-工具排序">⑦ 工具排序</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L284-L304" target="_blank"><code>index.ts:284-304</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">function</span> <span class="hljs-title function_">orderTools</span>(<span class="hljs-params"><span class="hljs-attr">tools</span>: <span class="hljs-title class_">ToolSchema</span>[], <span class="hljs-attr">toolOrder</span>: <span class="hljs-built_in">string</span>[] | <span class="hljs-literal">undefined</span>, <span class="hljs-attr">knownNames</span>: <span class="hljs-title class_">ReadonlySet</span>&lt;<span class="hljs-built_in">string</span>&gt;</span>): <span class="hljs-title class_">ToolSchema</span>[] {
+  <span class="hljs-keyword">const</span> reserved = tools.<span class="hljs-title function_">find</span>(<span class="hljs-function"><span class="hljs-params">tool</span> =&gt;</span> tool.<span class="hljs-property">name</span> === <span class="hljs-variable constant_">TOOL_ORDER_REST</span>)
+  <span class="hljs-keyword">if</span> (reserved !== <span class="hljs-literal">undefined</span>) {
+    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`tool provider returned reserved tool name "<span class="hljs-subst">${TOOL_ORDER_REST}</span>" ...`</span>)
   }
-  if (toolOrder === undefined) return tools.sort(compareToolNames)
-  const unknown = toolOrder.filter(name =&gt; name !== TOOL_ORDER_REST &amp;&amp; !knownNames.has(name))
-  if (unknown.length &gt; 0) {
-    throw new Error(`toolOrder lists unregistered tool${unknown.length &gt; 1 ? 's' : ''} ...; known tools: ${...}`)
+  <span class="hljs-keyword">if</span> (toolOrder === <span class="hljs-literal">undefined</span>) <span class="hljs-keyword">return</span> tools.<span class="hljs-title function_">sort</span>(compareToolNames)
+  <span class="hljs-keyword">const</span> <span class="hljs-built_in">unknown</span> = toolOrder.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">name</span> =&gt;</span> name !== <span class="hljs-variable constant_">TOOL_ORDER_REST</span> &amp;&amp; !knownNames.<span class="hljs-title function_">has</span>(name))
+  <span class="hljs-keyword">if</span> (<span class="hljs-built_in">unknown</span>.<span class="hljs-property">length</span> &gt; <span class="hljs-number">0</span>) {
+    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`toolOrder lists unregistered tool<span class="hljs-subst">${<span class="hljs-built_in">unknown</span>.length &gt; <span class="hljs-number">1</span> ? <span class="hljs-string">'s'</span> : <span class="hljs-string">''</span>}</span> ...; known tools: <span class="hljs-subst">${...}</span>`</span>)
   }
   ...
 }
 </code></pre>
 <p>三条校验：保留名不能被工具占用、<code>toolOrder</code> 里的名字必须<strong>已知</strong>（用 <code>knownNames</code>，所以被 restrict 掉的也算已知）、<strong>恰好一个</strong> rest 条目（在配置加载时检查）。</p>
-<h3 id="⑧-上下文过滤">⑧ 上下文过滤</h3>
-<pre><code class="language-ts">const runtimeContextSuppressed = visibleLayers.some(layer =&gt; !layer.runtimeContextSuppressors.isEmpty())
+<h3 id="-上下文过滤">⑧ 上下文过滤</h3>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> runtimeContextSuppressed = visibleLayers.<span class="hljs-title function_">some</span>(<span class="hljs-function"><span class="hljs-params">layer</span> =&gt;</span> !layer.<span class="hljs-property">runtimeContextSuppressors</span>.<span class="hljs-title function_">isEmpty</span>())
 ...
-const contexts = [...contextByName.values()]
-  .filter(entry =&gt; !runtimeContextSuppressed || entry.required === true)
-  .sort((a, b) =&gt; a.order - b.order)
-  .map(entry =&gt; resolveContext(entry, context))
+<span class="hljs-keyword">const</span> contexts = [...contextByName.<span class="hljs-title function_">values</span>()]
+  .<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">entry</span> =&gt;</span> !runtimeContextSuppressed || entry.<span class="hljs-property">required</span> === <span class="hljs-literal">true</span>)
+  .<span class="hljs-title function_">sort</span>(<span class="hljs-function">(<span class="hljs-params">a, b</span>) =&gt;</span> a.<span class="hljs-property">order</span> - b.<span class="hljs-property">order</span>)
+  .<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">entry</span> =&gt;</span> <span class="hljs-title function_">resolveContext</span>(entry, context))
 </code></pre>
 <p><code>suppressRuntimeContext()</code> 只隐藏<strong>可选</strong>上下文；<code>required: true</code> 的留着。多个 suppressor 组合（<code>some</code> 而非 <code>every</code>），但<strong>只影响本 scope 链</strong>。</p>
-<h3 id="⑨-waterfall-与收尾">⑨ waterfall 与收尾</h3>
-<pre><code class="language-ts">const transformed = await this.ctx.waterfall(
-  scopeTarget(this, scope), 'system-prompt/assemble', assembly, context,
-  () =&gt; Promise.resolve(assembly),
+<h3 id="-waterfall-与收尾">⑨ waterfall 与收尾</h3>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> transformed = <span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>.<span class="hljs-title function_">waterfall</span>(
+  <span class="hljs-title function_">scopeTarget</span>(<span class="hljs-variable language_">this</span>, scope), <span class="hljs-string">'system-prompt/assemble'</span>, assembly, context,
+  <span class="hljs-function">() =&gt;</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">resolve</span>(assembly),
 )
 </code></pre>
 <p>然后按顺序做三件收尾：</p>
@@ -360,119 +759,119 @@ const contexts = [...contextByName.values()]
 <li><strong>恢复 complete 独占</strong>。</li>
 <li><strong>重新过滤上下文</strong>（waterfall 可能加了新的）。</li>
 </ol>
-<p>最后是渲染阶段（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L820-L831"><code>index.ts:820-831</code></a>）：</p>
-<pre><code class="language-ts">const renderedSections = presentation.sections.map((section): RenderedSection =&gt; {
-  const text = section.interpolate === false ? section.text : interpolate(section, presentation.variables, 'section')
+<p>最后是渲染阶段（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L820-L831" target="_blank"><code>index.ts:820-831</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> renderedSections = presentation.<span class="hljs-property">sections</span>.<span class="hljs-title function_">map</span>((section): <span class="hljs-function"><span class="hljs-params">RenderedSection</span> =&gt;</span> {
+  <span class="hljs-keyword">const</span> text = section.<span class="hljs-property">interpolate</span> === <span class="hljs-literal">false</span> ? section.<span class="hljs-property">text</span> : <span class="hljs-title function_">interpolate</span>(section, presentation.<span class="hljs-property">variables</span>, <span class="hljs-string">'section'</span>)
   ...
 })
-assertDistinctSections(renderedSections)
+<span class="hljs-title function_">assertDistinctSections</span>(renderedSections)
 </code></pre>
 <p><strong>插值 → 修剪（<code>text.trim()</code>）→ 去重断言</strong>。注意顺序：<strong>先插值再修剪</strong>，因为插进来的变量值可能带空白。</p>
-<p><code>assertDistinctSections</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/admission.ts#L72-L79"><code>admission.ts:72-79</code></a>）保证名字非空且不重复——<strong>因为名字是日志里追踪来源的唯一依据</strong>。</p>
-<hr />
+<p><code>assertDistinctSections</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/admission.ts#L72-L79" target="_blank"><code>admission.ts:72-79</code></a>）保证名字非空且不重复——<strong>因为名字是日志里追踪来源的唯一依据</strong>。</p>
+<hr>
 <h2 id="85-systemupdates增量还是重建">8.5 <code>systemUpdates()</code>：增量还是重建</h2>
-<p><code>assemble()</code> 返回的 <code>PromptAssembly</code> 带一个闭包（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L181-L188"><code>index.ts:181-188</code></a>）：</p>
-<pre><code class="language-ts">export interface PromptAssembly extends PromptPresentation {
-  systemUpdates: (retry: boolean) =&gt; readonly SystemUpdate[]
-  tools: ToolSchema[]
+<p><code>assemble()</code> 返回的 <code>PromptAssembly</code> 带一个闭包（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L181-L188" target="_blank"><code>index.ts:181-188</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">PromptAssembly</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_">PromptPresentation</span> {
+  <span class="hljs-attr">systemUpdates</span>: <span class="hljs-function">(<span class="hljs-params"><span class="hljs-attr">retry</span>: <span class="hljs-built_in">boolean</span></span>) =&gt;</span> <span class="hljs-keyword">readonly</span> <span class="hljs-title class_">SystemUpdate</span>[]
+  <span class="hljs-attr">tools</span>: <span class="hljs-title class_">ToolSchema</span>[]
 }
 </code></pre>
-<p><strong>注意它是一个函数而不是数组</strong> —— 因为它要在<strong>调用时</strong>（而不是组装时）比较已提交状态。这解释了 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L135"><code>README.md:135</code></a>：</p>
+<p><strong>注意它是一个函数而不是数组</strong> —— 因为它要在<strong>调用时</strong>（而不是组装时）比较已提交状态。这解释了 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L135" target="_blank"><code>README.md:135</code></a>：</p>
 <blockquote>
 <p><code>PromptAssembly.systemUpdates()</code> compares the captured sections with the <strong>Session's committed projection when called</strong> ...</p>
 </blockquote>
-<p>决策逻辑全在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/admission.ts#L87-L147"><code>admission.ts:87-147</code></a>：</p>
+<p>决策逻辑全在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/admission.ts#L87-L147" target="_blank"><code>admission.ts:87-147</code></a>：</p>
 <h3 id="分支一需要重建">分支一：需要重建</h3>
-<pre><code class="language-ts">if (state.needsRebuild) {
-  return { kind: 'rebuild', message: rebuildSystemPrompt(previous, eligibleSections, complete) }
+<pre><code class="lang-ts"><span class="hljs-keyword">if</span> (state.<span class="hljs-property">needsRebuild</span>) {
+  <span class="hljs-keyword">return</span> { <span class="hljs-attr">kind</span>: <span class="hljs-string">'rebuild'</span>, <span class="hljs-attr">message</span>: <span class="hljs-title function_">rebuildSystemPrompt</span>(previous, eligibleSections, complete) }
 }
 </code></pre>
 <h3 id="分支二complete-状态变了">分支二：complete 状态变了</h3>
-<pre><code class="language-ts">if (complete !== state.complete) {
-  return { kind: 'append', messages: [replaceSystemPrompt(state, sections, eligibleSections)] }
+<pre><code class="lang-ts"><span class="hljs-keyword">if</span> (complete !== state.<span class="hljs-property">complete</span>) {
+  <span class="hljs-keyword">return</span> { <span class="hljs-attr">kind</span>: <span class="hljs-string">'append'</span>, <span class="hljs-attr">messages</span>: [<span class="hljs-title function_">replaceSystemPrompt</span>(state, sections, eligibleSections)] }
 }
 </code></pre>
 <h3 id="分支三算差集">分支三：算差集</h3>
-<pre><code class="language-ts">const updates: RenderedSection[] = []
-for (const section of eligibleSections) {
-  const committed = previous.get(section.name)
-  if (section.kind === 'retired') { updates.push(section); continue }
-  if (committed === undefined) {
-    if (complete || section.text.length &gt; 0) updates.push(section)   // ← 新段
-    continue
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> <span class="hljs-attr">updates</span>: <span class="hljs-title class_">RenderedSection</span>[] = []
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> section <span class="hljs-keyword">of</span> eligibleSections) {
+  <span class="hljs-keyword">const</span> committed = previous.<span class="hljs-title function_">get</span>(section.<span class="hljs-property">name</span>)
+  <span class="hljs-keyword">if</span> (section.<span class="hljs-property">kind</span> === <span class="hljs-string">'retired'</span>) { updates.<span class="hljs-title function_">push</span>(section); <span class="hljs-keyword">continue</span> }
+  <span class="hljs-keyword">if</span> (committed === <span class="hljs-literal">undefined</span>) {
+    <span class="hljs-keyword">if</span> (complete || section.<span class="hljs-property">text</span>.<span class="hljs-property">length</span> &gt; <span class="hljs-number">0</span>) updates.<span class="hljs-title function_">push</span>(section)   <span class="hljs-comment">// ← 新段</span>
+    <span class="hljs-keyword">continue</span>
   }
-  if (committed.text !== section.text || committed.order !== section.order) updates.push(section)
+  <span class="hljs-keyword">if</span> (committed.<span class="hljs-property">text</span> !== section.<span class="hljs-property">text</span> || committed.<span class="hljs-property">order</span> !== section.<span class="hljs-property">order</span>) updates.<span class="hljs-title function_">push</span>(section)
 }
-if (updates.length === 0) return { kind: 'append', messages: [] }
+<span class="hljs-keyword">if</span> (updates.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> { <span class="hljs-attr">kind</span>: <span class="hljs-string">'append'</span>, <span class="hljs-attr">messages</span>: [] }
 </code></pre>
 <p><strong>只推送真正变化的段</strong>：新段（空文本在非 complete 下不推）、文本变了、<strong>order 变了</strong>。</p>
-<p>然后决定要不要给每段加替换通告（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/admission.ts#L127-L141"><code>admission.ts:127-141</code></a>）：</p>
-<pre><code class="language-ts">const committed = previous.get(section.name)
-if (committed === undefined || committed.text === section.text) {
-  // New sections and order-only updates need no replacement notice.
-  appendSection(result, section)
-  continue
+<p>然后决定要不要给每段加替换通告（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/admission.ts#L127-L141" target="_blank"><code>admission.ts:127-141</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> committed = previous.<span class="hljs-title function_">get</span>(section.<span class="hljs-property">name</span>)
+<span class="hljs-keyword">if</span> (committed === <span class="hljs-literal">undefined</span> || committed.<span class="hljs-property">text</span> === section.<span class="hljs-property">text</span>) {
+  <span class="hljs-comment">// New sections and order-only updates need no replacement notice.</span>
+  <span class="hljs-title function_">appendSection</span>(result, section)
+  <span class="hljs-keyword">continue</span>
 }
 </code></pre>
 <p><strong>新段和"只改了 order"的段不发替换通告</strong>——因为内容没变，模型不需要知道"它挪位置了"。</p>
 <p>没有显式 <code>replacement</code> 时，通告文本按文本是否为空分两种：</p>
-<pre><code class="language-ts">notice = section.text.length === 0
-  ? `The earlier instructions from ${section.name} no longer apply.`
-  : `The following replaces the earlier instructions from ${section.name}.`
+<pre><code class="lang-ts">notice = section.<span class="hljs-property">text</span>.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>
+  ? <span class="hljs-string">`The earlier instructions from <span class="hljs-subst">${section.name}</span> no longer apply.`</span>
+  : <span class="hljs-string">`The following replaces the earlier instructions from <span class="hljs-subst">${section.name}</span>.`</span>
 </code></pre>
 <h3 id="首次提交必须占一个-head">首次提交必须占一个 head</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L840-L845"><code>index.ts:840-845</code></a>：</p>
-<pre><code class="language-ts">if (admission.kind === 'append') {
-  // The first commitment reserves a system head even without instructions.
-  const messages = admission.messages.length === 0 &amp;&amp; session.surface.nodes.length === 0
-    ? [createMessage({ role: 'system', content: [], source: { kind: 'system-prompt', sections: [] } })]
-    : admission.messages
-  return messages.map(message =&gt; ({ message, intent: { surfaceOp: 'append' } }))
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L840-L845" target="_blank"><code>index.ts:840-845</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">if</span> (admission.<span class="hljs-property">kind</span> === <span class="hljs-string">'append'</span>) {
+  <span class="hljs-comment">// The first commitment reserves a system head even without instructions.</span>
+  <span class="hljs-keyword">const</span> messages = admission.<span class="hljs-property">messages</span>.<span class="hljs-property">length</span> === <span class="hljs-number">0</span> &amp;&amp; session.<span class="hljs-property">surface</span>.<span class="hljs-property">nodes</span>.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>
+    ? [<span class="hljs-title function_">createMessage</span>({ <span class="hljs-attr">role</span>: <span class="hljs-string">'system'</span>, <span class="hljs-attr">content</span>: [], <span class="hljs-attr">source</span>: { <span class="hljs-attr">kind</span>: <span class="hljs-string">'system-prompt'</span>, <span class="hljs-attr">sections</span>: [] } })]
+    : admission.<span class="hljs-property">messages</span>
+  <span class="hljs-keyword">return</span> messages.<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">message</span> =&gt;</span> ({ message, <span class="hljs-attr">intent</span>: { <span class="hljs-attr">surfaceOp</span>: <span class="hljs-string">'append'</span> } }))
 }
 </code></pre>
 <p><strong>即使一个段都没有，第一次组装也要写一条空系统消息。</strong> 这对应第 5 章那条："The first accepted assembly reserves node 0, <strong>even with empty content</strong>."——<strong>位置必须被占住</strong>，否则之后所有 <code>replace</code> 的范围引用都无从谈起。</p>
-<hr />
+<hr>
 <h2 id="86-压缩后的重建">8.6 压缩后的重建</h2>
 <p>这是第 6 章那句"压缩后重建系统头"的完整实现。</p>
 <h3 id="needsrebuild-从哪来"><code>needsRebuild</code> 从哪来</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/projection.ts"><code>projection.ts</code></a> 是一个 <strong>session projection</strong>（第 13 章会展开这个机制），从日志折叠出已提交的段状态。它的 <code>apply</code>：</p>
-<pre><code class="language-ts">function apply(state: SectionAdmissions, event: SessionEvent): SectionAdmissions {
-  const eventType: string = event.type
-  if (eventType === 'compaction/summary') {
-    return state.needsRebuild ? state : { ...state, needsRebuild: true }     // ← 压缩 → 需要重建
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/projection.ts" target="_blank"><code>projection.ts</code></a> 是一个 <strong>session projection</strong>（第 13 章会展开这个机制），从日志折叠出已提交的段状态。它的 <code>apply</code>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">function</span> <span class="hljs-title function_">apply</span>(<span class="hljs-params"><span class="hljs-attr">state</span>: <span class="hljs-title class_">SectionAdmissions</span>, <span class="hljs-attr">event</span>: <span class="hljs-title class_">SessionEvent</span></span>): <span class="hljs-title class_">SectionAdmissions</span> {
+  <span class="hljs-keyword">const</span> <span class="hljs-attr">eventType</span>: <span class="hljs-built_in">string</span> = event.<span class="hljs-property">type</span>
+  <span class="hljs-keyword">if</span> (eventType === <span class="hljs-string">'compaction/summary'</span>) {
+    <span class="hljs-keyword">return</span> state.<span class="hljs-property">needsRebuild</span> ? state : { ...state, <span class="hljs-attr">needsRebuild</span>: <span class="hljs-literal">true</span> }     <span class="hljs-comment">// ← 压缩 → 需要重建</span>
   }
-  if (event.type !== 'system/message') return state
+  <span class="hljs-keyword">if</span> (event.<span class="hljs-property">type</span> !== <span class="hljs-string">'system/message'</span>) <span class="hljs-keyword">return</span> state
 
-  const message = event.data.message
-  const source = message.source
-  // Earlier releases, format migrations, and importers write whole prompts or placeholders without sections.
-  if (source.sections === undefined) return { sections: [], complete: false, needsRebuild: true }  // ← 也算
-  if (!source.reset &amp;&amp; source.sections.length === 0) return state
+  <span class="hljs-keyword">const</span> message = event.<span class="hljs-property">data</span>.<span class="hljs-property">message</span>
+  <span class="hljs-keyword">const</span> source = message.<span class="hljs-property">source</span>
+  <span class="hljs-comment">// Earlier releases, format migrations, and importers write whole prompts or placeholders without sections.</span>
+  <span class="hljs-keyword">if</span> (source.<span class="hljs-property">sections</span> === <span class="hljs-literal">undefined</span>) <span class="hljs-keyword">return</span> { <span class="hljs-attr">sections</span>: [], <span class="hljs-attr">complete</span>: <span class="hljs-literal">false</span>, <span class="hljs-attr">needsRebuild</span>: <span class="hljs-literal">true</span> }  <span class="hljs-comment">// ← 也算</span>
+  <span class="hljs-keyword">if</span> (!source.<span class="hljs-property">reset</span> &amp;&amp; source.<span class="hljs-property">sections</span>.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> state
   ...
-  return {
-    sections: [...sections.values()],
-    complete: source.complete === true,
-    // Only the reset that ends a rebuild is written while one is pending.
-    needsRebuild: source.reset ? false : state.needsRebuild,
+  <span class="hljs-keyword">return</span> {
+    <span class="hljs-attr">sections</span>: [...sections.<span class="hljs-title function_">values</span>()],
+    <span class="hljs-attr">complete</span>: source.<span class="hljs-property">complete</span> === <span class="hljs-literal">true</span>,
+    <span class="hljs-comment">// Only the reset that ends a rebuild is written while one is pending.</span>
+    <span class="hljs-attr">needsRebuild</span>: source.<span class="hljs-property">reset</span> ? <span class="hljs-literal">false</span> : state.<span class="hljs-property">needsRebuild</span>,
   }
 }
 </code></pre>
 <p><strong>两个触发点</strong>：<code>compaction/summary</code> 事件，或一条<strong>没有 <code>source.sections</code> 的系统消息</strong>（老版本、格式迁移、导入器写的整段提示词）。</p>
-<p><strong>清除条件</strong>：<code>source.reset</code>——也就是"重置型"的系统消息。而重建写出来的消息正是带 <code>reset: true</code> 的（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/admission.ts#L172-L176"><code>admission.ts:172-176</code></a>）。</p>
+<p><strong>清除条件</strong>：<code>source.reset</code>——也就是"重置型"的系统消息。而重建写出来的消息正是带 <code>reset: true</code> 的（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/admission.ts#L172-L176" target="_blank"><code>admission.ts:172-176</code></a>）。</p>
 <h3 id="重建的写法与顺序">重建的写法与顺序</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L848-L861"><code>index.ts:848-861</code></a>：</p>
-<pre><code class="language-ts">const [head, ...additions] = session.surface.systemNodes
-const updates: SystemUpdate[] = []
-for (const { seq, isEmpty } of additions) {
-  if (isEmpty) continue
-  const message = createMessage({ role: 'system', content: [], source: { kind: 'system-prompt', sections: [] } })
-  updates.push({ message, intent: { surfaceOp: { op: 'replace', startSeq: seq, endSeq: seq }, sourceEventSeqs: [seq] } })
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L848-L861" target="_blank"><code>index.ts:848-861</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> [head, ...additions] = session.<span class="hljs-property">surface</span>.<span class="hljs-property">systemNodes</span>
+<span class="hljs-keyword">const</span> <span class="hljs-attr">updates</span>: <span class="hljs-title class_">SystemUpdate</span>[] = []
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> { seq, isEmpty } <span class="hljs-keyword">of</span> additions) {
+  <span class="hljs-keyword">if</span> (isEmpty) <span class="hljs-keyword">continue</span>
+  <span class="hljs-keyword">const</span> message = <span class="hljs-title function_">createMessage</span>({ <span class="hljs-attr">role</span>: <span class="hljs-string">'system'</span>, <span class="hljs-attr">content</span>: [], <span class="hljs-attr">source</span>: { <span class="hljs-attr">kind</span>: <span class="hljs-string">'system-prompt'</span>, <span class="hljs-attr">sections</span>: [] } })
+  updates.<span class="hljs-title function_">push</span>({ message, <span class="hljs-attr">intent</span>: { <span class="hljs-attr">surfaceOp</span>: { <span class="hljs-attr">op</span>: <span class="hljs-string">'replace'</span>, <span class="hljs-attr">startSeq</span>: seq, <span class="hljs-attr">endSeq</span>: seq }, <span class="hljs-attr">sourceEventSeqs</span>: [seq] } })
 }
-// A head reset completes recovery; write it last so interrupted cleanup stays pending.
-updates.push({ message: admission.message, intent: head === undefined
-  ? { surfaceOp: 'append' }
-  : { surfaceOp: { op: 'replace', startSeq: head.seq, endSeq: head.seq }, sourceEventSeqs: [head.seq] } })
-return updates
+<span class="hljs-comment">// A head reset completes recovery; write it last so interrupted cleanup stays pending.</span>
+updates.<span class="hljs-title function_">push</span>({ <span class="hljs-attr">message</span>: admission.<span class="hljs-property">message</span>, <span class="hljs-attr">intent</span>: head === <span class="hljs-literal">undefined</span>
+  ? { <span class="hljs-attr">surfaceOp</span>: <span class="hljs-string">'append'</span> }
+  : { <span class="hljs-attr">surfaceOp</span>: { <span class="hljs-attr">op</span>: <span class="hljs-string">'replace'</span>, <span class="hljs-attr">startSeq</span>: head.<span class="hljs-property">seq</span>, <span class="hljs-attr">endSeq</span>: head.<span class="hljs-property">seq</span> }, <span class="hljs-attr">sourceEventSeqs</span>: [head.<span class="hljs-property">seq</span>] } })
+<span class="hljs-keyword">return</span> updates
 </code></pre>
 <p><strong>顺序极其重要</strong>：</p>
 <ol>
@@ -480,16 +879,16 @@ return updates
 <li><strong>最后</strong>替换 head。</li>
 </ol>
 <p>注释说明了理由：<strong>"write it last so interrupted cleanup stays pending"</strong>。如果中途被打断，<code>needsRebuild</code> 仍然是 <code>true</code>（因为清尾还没做），下次会重来——<strong>不会留下一个"头是新的、尾巴还是旧的"的错乱状态</strong>。</p>
-<p>这也解释了 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L139"><code>README.md:139</code></a>：</p>
+<p>这也解释了 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L139" target="_blank"><code>README.md:139</code></a>：</p>
 <blockquote>
 <p>This requirement <strong>survives discarded assemblies and restart</strong> until the loop commits the rebuilt head; <strong>idle inspection retains the previous instructions until then</strong>.</p>
 </blockquote>
 <h3 id="systemupdatesretry-的语义"><code>systemUpdates(retry)</code> 的语义</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L835-L838"><code>index.ts:835-838</code></a>：</p>
-<pre><code class="language-ts">private systemUpdates(session: Session, sections: readonly RenderedSection[], retry: boolean): SystemUpdate[] {
-  const state = this.admission.stateOf(session)
-  // System changes that another writer logs between attempts wait for the next assembly.
-  if (retry &amp;&amp; !state.needsRebuild) return []
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L835-L838" target="_blank"><code>index.ts:835-838</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">private</span> <span class="hljs-title function_">systemUpdates</span>(<span class="hljs-attr">session</span>: <span class="hljs-title class_">Session</span>, <span class="hljs-attr">sections</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-title class_">RenderedSection</span>[], <span class="hljs-attr">retry</span>: <span class="hljs-built_in">boolean</span>): <span class="hljs-title class_">SystemUpdate</span>[] {
+  <span class="hljs-keyword">const</span> state = <span class="hljs-variable language_">this</span>.<span class="hljs-property">admission</span>.<span class="hljs-title function_">stateOf</span>(session)
+  <span class="hljs-comment">// System changes that another writer logs between attempts wait for the next assembly.</span>
+  <span class="hljs-keyword">if</span> (retry &amp;&amp; !state.<span class="hljs-property">needsRebuild</span>) <span class="hljs-keyword">return</span> []
   ...
 </code></pre>
 <table>
@@ -499,8 +898,7 @@ return updates
 <th>行为</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>首次尝试（<code>retry: false</code>）</td>
 <td>算差集，追加普通增量</td>
 </tr>
@@ -508,12 +906,11 @@ return updates
 <td><strong>重试</strong>（<code>retry: true</code>）</td>
 <td><strong>默认返回空</strong>——除非 <code>needsRebuild</code></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>重试不重复提交系统增量</strong>（第 6 章讲过："Retries reuse committed history without ... repeating ... user admission"），但<strong>如果期间发生了压缩，就必须重建</strong>。这正好对应第 6 章 <code>step()</code> 里那句 <code>assembly.systemUpdates(!firstAttempt)</code>。</p>
-<hr />
+<hr>
 <h2 id="87-变量插值找不到就失败">8.7 变量插值：找不到就失败</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L400-L438"><code>index.ts:401-438</code></a>。四种失败模式：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L400-L438" target="_blank"><code>index.ts:401-438</code></a>。四种失败模式：</p>
 <table>
 <thead>
 <tr>
@@ -521,8 +918,7 @@ return updates
 <th>结果</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>有 <code>{{</code> 但<strong>后面有 <code>}}</code></strong> 却构不成合法组</td>
 <td><code>malformed prompt variable reference</code></td>
 </tr>
@@ -542,31 +938,30 @@ return updates
 <td>已注册但值为 <code>undefined</code></td>
 <td><code>prompt variable ... has no value for this assembly</code></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="两个设计要点">两个设计要点</h3>
 <p><strong>第一，未解析引用直接失败，不留空。</strong> 这意味着"忘了注册变量"会在<strong>第一次组装</strong>就炸，而不是让模型收到一段 <code>{{cwd}}</code> 字面量。</p>
-<p><strong>第二，用 <code>Object.hasOwn</code> 而不是 <code>in</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L426"><code>index.ts:426</code></a>）：</p>
-<pre><code class="language-ts">// Do not resolve unregistered names through Object.prototype.
-if (!Object.hasOwn(variables, name)) {
+<p><strong>第二，用 <code>Object.hasOwn</code> 而不是 <code>in</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L426" target="_blank"><code>index.ts:426</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">// Do not resolve unregistered names through Object.prototype.</span>
+<span class="hljs-keyword">if</span> (!<span class="hljs-title class_">Object</span>.<span class="hljs-title function_">hasOwn</span>(variables, name)) {
 </code></pre>
 <p>否则 <code>{{constructor}}</code>、<code>{{toString}}</code> 之类会从原型链上取到东西——<strong>一类典型的原型污染读取</strong>。</p>
 <h3 id="一个真实踩过的坑cwd">一个真实踩过的坑：<code>{{cwd}}</code></h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L99"><code>README.md:99</code></a> 专门警告了一条：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L99" target="_blank"><code>README.md:99</code></a> 专门警告了一条：</p>
 <blockquote>
-<p>Custom persona templates <strong>must not depend on a built-in <code>{{cwd}}</code> variable</strong>: the loop <strong>does not register it</strong>, so unresolved references <strong>fail prompt assembly before any model request</strong>. Remove the <code>Your working directory is {{cwd}}.</code> clause from home, profile, or invocation <code>personaSuffix</code> settings and preset <code>suffix</code> fields... The <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/working-directory/README.md">working-directory service</a> supplies the required current-directory context.</p>
+<p>Custom persona templates <strong>must not depend on a built-in <code>{{cwd}}</code> variable</strong>: the loop <strong>does not register it</strong>, so unresolved references <strong>fail prompt assembly before any model request</strong>. Remove the <code>Your working directory is {{cwd}}.</code> clause from home, profile, or invocation <code>personaSuffix</code> settings and preset <code>suffix</code> fields... The <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/working-directory/README.md" target="_blank">working-directory service</a> supplies the required current-directory context.</p>
 </blockquote>
 <p><strong>工作目录是通过"运行时上下文"提供的，不是变量。</strong> 而"未解析即失败"这条规则让这个误用<strong>立刻可见</strong>——这正是那条规则的价值。</p>
 <h3 id="interpolate-false"><code>interpolate: false</code></h3>
-<p>用于整段保留字面花括号的场景（生成的工具文档、含 <code>{{}}</code> 的目录名）。注意限制（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L210"><code>README.md:210</code></a>）：</p>
+<p>用于整段保留字面花括号的场景（生成的工具文档、含 <code>{{}}</code> 的目录名）。注意限制（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L210" target="_blank"><code>README.md:210</code></a>）：</p>
 <blockquote>
 <p><strong>No inline escape syntax in interpolated text</strong> — use <code>interpolate: false</code> when a <strong>whole section</strong> must preserve literal braces.</p>
 </blockquote>
 <p><strong>没有行内转义</strong>，只有整段开关。</p>
-<hr />
+<hr>
 <h2 id="88-作用域与两个事件">8.8 作用域与两个事件</h2>
 <h3 id="两个事件的分发模式不同">两个事件的分发模式不同</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L41-L47"><code>index.ts:41-47</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/index.ts#L41-L47" target="_blank"><code>index.ts:41-47</code></a>：</p>
 <table>
 <thead>
 <tr>
@@ -575,8 +970,7 @@ if (!Object.hasOwn(variables, name)) {
 <th>过滤</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>system-prompt/assemble</code></td>
 <td><strong>waterfall</strong></td>
 <td><strong>scope-filtered</strong></td>
@@ -586,15 +980,14 @@ if (!Object.hasOwn(variables, name)) {
 <td><strong>emit</strong></td>
 <td><strong>unfiltered</strong></td>
 </tr>
-</tbody>
-</table>
-<p><code>change</code> 不过滤的理由（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L145"><code>README.md:145</code></a>）：</p>
+</tbody></table>
+<p><code>change</code> 不过滤的理由（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L145" target="_blank"><code>README.md:145</code></a>）：</p>
 <blockquote>
 <p>Registry-change notifications (<code>system-prompt/change</code>) are <strong>unfiltered because global changes affect every scope</strong>.</p>
 </blockquote>
 <p><strong>全局注册变了，每个 scope 的组装结果都可能变</strong>——所以通知必须广播。而 <code>assemble</code> 只关心当前 scope 的监听器。</p>
 <h3 id="遮蔽规则">遮蔽规则</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L145"><code>README.md:145</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L145" target="_blank"><code>README.md:145</code></a>：</p>
 <blockquote>
 <p>Assembly resolves section names <strong>from global to nearest scope, taking the latest live registration within each layer before evaluating text callbacks</strong>. Scoped contexts and variables <strong>shadow</strong> enclosing values; tool providers <strong>combine</strong>.</p>
 </blockquote>
@@ -606,8 +999,7 @@ if (!Object.hasOwn(variables, name)) {
 <th>合并方式</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>sections</td>
 <td><strong>遮蔽</strong>（最近胜出）</td>
 </tr>
@@ -623,10 +1015,9 @@ if (!Object.hasOwn(variables, name)) {
 <td><strong>tool providers</strong></td>
 <td><strong>合并</strong>（全部叠加）</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>工具是"合并"而不是"遮蔽"——因为工具是<strong>加法式</strong>的能力（多装一个插件就多几个工具），而提示词段是<strong>占位式</strong>的（同一个位置只能有一段）。</p>
-<hr />
+<hr>
 <h2 id="89-运行时上下文与-agentinject">8.9 运行时上下文与 <code>agent.inject()</code></h2>
 <h3 id="两条完全不同的路">两条完全不同的路</h3>
 <table>
@@ -637,8 +1028,7 @@ if (!Object.hasOwn(variables, name)) {
 <th><code>agent.inject()</code></th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>落到哪</td>
 <td>系统消息</td>
 <td><strong>user-role 消息</strong></td>
@@ -658,77 +1048,79 @@ if (!Object.hasOwn(variables, name)) {
 <td>——</td>
 <td><strong>不会</strong></td>
 </tr>
-</tbody>
-</table>
-<p>第 6 章讲过 <code>inject</code> 的一条宽松语义（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L263-L270"><code>runtime-types.ts:263-270</code></a>）：</p>
+</tbody></table>
+<p>第 6 章讲过 <code>inject</code> 的一条宽松语义（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L263-L270" target="_blank"><code>runtime-types.ts:263-270</code></a>）：</p>
 <blockquote>
 <p>It may <strong>miss a request whose pre-step already claimed its batch</strong>.</p>
 </blockquote>
 <p>所以"注入"是<strong>尽力而为</strong>的，不是保证送达。</p>
 <h3 id="runtimecontextprojection-的三个机制"><code>RuntimeContextProjection</code> 的三个机制</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts"><code>runtime-context.ts</code></a>（93 行）。</p>
-<p><strong>① 从日志恢复</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts#L46-L55"><code>runtime-context.ts:46-55</code></a>）：</p>
-<pre><code class="language-ts">const surface = new Set(session.surface.nodes)
-for (const event of eventsNewestFirst(session)) {
-  if (event.type !== 'user/message' || !isOwned(event.data)) continue
-  this.retained ??= null
-  if (surface.has(event.seq)) {
-    this.retained = { seq: event.seq, sections: sectionsOf(event.data) }
-    break
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts" target="_blank"><code>runtime-context.ts</code></a>（93 行）。</p>
+<p><strong>① 从日志恢复</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts#L46-L55" target="_blank"><code>runtime-context.ts:46-55</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> surface = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>(session.<span class="hljs-property">surface</span>.<span class="hljs-property">nodes</span>)
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> event <span class="hljs-keyword">of</span> <span class="hljs-title function_">eventsNewestFirst</span>(session)) {
+  <span class="hljs-keyword">if</span> (event.<span class="hljs-property">type</span> !== <span class="hljs-string">'user/message'</span> || !<span class="hljs-title function_">isOwned</span>(event.<span class="hljs-property">data</span>)) <span class="hljs-keyword">continue</span>
+  <span class="hljs-variable language_">this</span>.<span class="hljs-property">retained</span> ??= <span class="hljs-literal">null</span>
+  <span class="hljs-keyword">if</span> (surface.<span class="hljs-title function_">has</span>(event.<span class="hljs-property">seq</span>)) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">retained</span> = { <span class="hljs-attr">seq</span>: event.<span class="hljs-property">seq</span>, <span class="hljs-attr">sections</span>: <span class="hljs-title function_">sectionsOf</span>(event.<span class="hljs-property">data</span>) }
+    <span class="hljs-keyword">break</span>
   }
 }
 </code></pre>
 <p><strong>从最新往回扫，找最后一个还在 surface 上的 runtime-context 消息。</strong> 注意 <code>this.retained ??= null</code> —— 它记录了"曾经存在过"和"现在没有"的区别（<code>undefined</code> vs <code>null</code>）。</p>
-<p><strong>② 被替换时失效</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts#L57-L66"><code>runtime-context.ts:57-66</code></a>）：</p>
-<pre><code class="language-ts">ctx.on('session/event', (subject, event) =&gt; {
-  if (subject !== session) return
-  if (event.type === 'user/message' &amp;&amp; isOwned(event.data)) {
-    this.retained = { seq: event.seq, sections: sectionsOf(event.data) }
-  } else if (this.retained
-    &amp;&amp; isReplacementSurfaceEvent(event)
-    &amp;&amp; event.sourceEventSeqs?.includes(this.retained.seq) === true) {
-    this.retained = null
+<p><strong>② 被替换时失效</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts#L57-L66" target="_blank"><code>runtime-context.ts:57-66</code></a>）：</p>
+<pre><code class="lang-ts">ctx.<span class="hljs-title function_">on</span>(<span class="hljs-string">'session/event'</span>, <span class="hljs-function">(<span class="hljs-params">subject, event</span>) =&gt;</span> {
+  <span class="hljs-keyword">if</span> (subject !== session) <span class="hljs-keyword">return</span>
+  <span class="hljs-keyword">if</span> (event.<span class="hljs-property">type</span> === <span class="hljs-string">'user/message'</span> &amp;&amp; <span class="hljs-title function_">isOwned</span>(event.<span class="hljs-property">data</span>)) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">retained</span> = { <span class="hljs-attr">seq</span>: event.<span class="hljs-property">seq</span>, <span class="hljs-attr">sections</span>: <span class="hljs-title function_">sectionsOf</span>(event.<span class="hljs-property">data</span>) }
+  } <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-property">retained</span>
+    &amp;&amp; <span class="hljs-title function_">isReplacementSurfaceEvent</span>(event)
+    &amp;&amp; event.<span class="hljs-property">sourceEventSeqs</span>?.<span class="hljs-title function_">includes</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">retained</span>.<span class="hljs-property">seq</span>) === <span class="hljs-literal">true</span>) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">retained</span> = <span class="hljs-literal">null</span>
   }
 })
 </code></pre>
 <p><strong>如果某个替换操作把当前快照遮蔽了，就标记为"无"</strong> —— 因为压缩可能把旧的运行时上下文摘要掉了。</p>
-<p><strong>③ 只在真的不同才产出</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts#L76-L92"><code>runtime-context.ts:76-92</code></a>）：</p>
-<pre><code class="language-ts">project(sections: readonly ContextSnapshotSection[]): UserMessage | undefined {
-  const previous = this.retained?.sections
-  if (this.retained === undefined &amp;&amp; sections.length === 0) return
-  if (previous !== undefined &amp;&amp; deepEqualJson(previous, sections)) return
-  const intro = this.retained === undefined
-    ? 'The following information describes your current session:'
-    : 'The following information describes your current session. It replaces earlier versions of this context, including any retained in conversation summaries.'
-  const body = sections.map(section =&gt; section.text).join('\n\n')
-    .replace(/&lt;\/system-reminder\s*&gt;/gi, tag =&gt; `&lt;\\${tag.slice(1)}`)
-  const snapshot = sections.length === 0
-    ? CLEARED
-    : `&lt;system-reminder&gt;\n${intro}\n\n${body}\n&lt;/system-reminder&gt;`
-  return createUserMessage({
-    content: [{ type: 'text', text: snapshot }],
-    source: { kind: SOURCE, form: 'snapshot', sections },
+<p><strong>③ 只在真的不同才产出</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts#L76-L92" target="_blank"><code>runtime-context.ts:76-92</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-title function_">project</span>(<span class="hljs-attr">sections</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-title class_">ContextSnapshotSection</span>[]): <span class="hljs-title class_">UserMessage</span> | <span class="hljs-literal">undefined</span> {
+  <span class="hljs-keyword">const</span> previous = <span class="hljs-variable language_">this</span>.<span class="hljs-property">retained</span>?.<span class="hljs-property">sections</span>
+  <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-property">retained</span> === <span class="hljs-literal">undefined</span> &amp;&amp; sections.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span>
+  <span class="hljs-keyword">if</span> (previous !== <span class="hljs-literal">undefined</span> &amp;&amp; <span class="hljs-title function_">deepEqualJson</span>(previous, sections)) <span class="hljs-keyword">return</span>
+  <span class="hljs-keyword">const</span> intro = <span class="hljs-variable language_">this</span>.<span class="hljs-property">retained</span> === <span class="hljs-literal">undefined</span>
+    ? <span class="hljs-string">'The following information describes your current session:'</span>
+    : <span class="hljs-string">'The following information describes your current session. It replaces earlier versions of this context, including any retained in conversation summaries.'</span>
+  <span class="hljs-keyword">const</span> body = sections.<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">section</span> =&gt;</span> section.<span class="hljs-property">text</span>).<span class="hljs-title function_">join</span>(<span class="hljs-string">'\n\n'</span>)
+    .<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/&lt;\/system-reminder\s*&gt;/gi</span>, <span class="hljs-function"><span class="hljs-params">tag</span> =&gt;</span> <span class="hljs-string">`&lt;\\<span class="hljs-subst">${tag.slice(<span class="hljs-number">1</span>)}</span>`</span>)
+  <span class="hljs-keyword">const</span> snapshot = sections.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>
+    ? <span class="hljs-variable constant_">CLEARED</span>
+    : <span class="hljs-string">`&lt;system-reminder&gt;\n<span class="hljs-subst">${intro}</span>\n\n<span class="hljs-subst">${body}</span>\n&lt;/system-reminder&gt;`</span>
+  <span class="hljs-keyword">return</span> <span class="hljs-title function_">createUserMessage</span>({
+    <span class="hljs-attr">content</span>: [{ <span class="hljs-attr">type</span>: <span class="hljs-string">'text'</span>, <span class="hljs-attr">text</span>: snapshot }],
+    <span class="hljs-attr">source</span>: { <span class="hljs-attr">kind</span>: <span class="hljs-variable constant_">SOURCE</span>, <span class="hljs-attr">form</span>: <span class="hljs-string">'snapshot'</span>, sections },
   })
 }
 </code></pre>
 <p>四个细节：</p>
 <ol>
-<li><strong><code>deepEqualJson(previous, sections)</code> 做深比较</strong>——所以比较的是"有序名字 + 文本"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L128"><code>agent-loop/README.md:128</code></a>：<strong>"independently of reminder wording"</strong>）。措辞变了但内容没变，<strong>不发新快照</strong>。</li>
-<li><strong>首次和后续的措辞不同</strong>：首次说"这是你当前会话的信息"，后续多一句 <strong>"It replaces earlier versions of this context, including any retained in conversation summaries."</strong>——因为后续快照要覆盖可能已被压缩进摘要的旧值。</li>
-<li><strong><code>sections.length === 0</code> 时发一条 <code>CLEARED</code></strong>——显式撤销，而不是沉默。</li>
-<li><strong><code>&lt;/system-reminder&gt;</code> 被转义</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts#L84"><code>runtime-context.ts:84</code></a>）：</li>
-</ol>
-<p><code>ts
-   .replace(/&lt;\/system-reminder\s*&gt;/gi, tag =&gt; `&lt;\\${tag.slice(1)}`)</code></p>
-<p>对应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L128"><code>agent-loop/README.md:128</code></a> 的一句重要澄清：</p>
+<li><p><strong><code>deepEqualJson(previous, sections)</code> 做深比较</strong>——所以比较的是"有序名字 + 文本"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L128" target="_blank"><code>agent-loop/README.md:128</code></a>：<strong>"independently of reminder wording"</strong>）。措辞变了但内容没变，<strong>不发新快照</strong>。</p>
+</li>
+<li><p><strong>首次和后续的措辞不同</strong>：首次说"这是你当前会话的信息"，后续多一句 <strong>"It replaces earlier versions of this context, including any retained in conversation summaries."</strong>——因为后续快照要覆盖可能已被压缩进摘要的旧值。</p>
+</li>
+<li><p><strong><code>sections.length === 0</code> 时发一条 <code>CLEARED</code></strong>——显式撤销，而不是沉默。</p>
+</li>
+<li><p><strong><code>&lt;/system-reminder&gt;</code> 被转义</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/runtime-context.ts#L84" target="_blank"><code>runtime-context.ts:84</code></a>）：</p>
+<pre><code class="lang-ts">.<span class="hljs-title function_">replace</span>(<span class="hljs-regexp">/&lt;\/system-reminder\s*&gt;/gi</span>, <span class="hljs-function"><span class="hljs-params">tag</span> =&gt;</span> <span class="hljs-string">`&lt;\\<span class="hljs-subst">${tag.slice(<span class="hljs-number">1</span>)}</span>`</span>)
+</code></pre>
+<p>对应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L128" target="_blank"><code>agent-loop/README.md:128</code></a> 的一句重要澄清：</p>
 <blockquote>
 <p>Closing <code>system-reminder</code> tags ... are escaped in message text while recorded sections retain their original text; <strong>this framing is a formatting convention, not a security boundary</strong>.</p>
 </blockquote>
 <p><strong>重要：这是格式约定，不是安全边界。</strong> 不要指望用标签转义来防提示注入。</p>
-<ol start="5">
-<li><strong><code>source.form === 'snapshot'</code></strong> —— 这正是第 4 章那个 <code>ContextFormed</code> 判别联合的落地：选了 <code>snapshot</code> 就必须带 <code>sections</code>。</li>
+</li>
+<li><p><strong><code>source.form === 'snapshot'</code></strong> —— 这正是第 4 章那个 <code>ContextFormed</code> 判别联合的落地：选了 <code>snapshot</code> 就必须带 <code>sections</code>。</p>
+</li>
 </ol>
-<hr />
+<hr>
 <h2 id="810-扩展点与定制指引">8.10 扩展点与定制指引</h2>
 <table>
 <thead>
@@ -738,8 +1130,7 @@ for (const event of eventsNewestFirst(session)) {
 <th>注意</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>加一段系统提示词</td>
 <td><code>ctx.systemPrompt.section()</code></td>
 <td><strong>order 用 <code>getSectionOrder(name)</code></strong>，不要写裸数字</td>
@@ -794,16 +1185,15 @@ for (const event of eventsNewestFirst(session)) {
 <td><code>agent.inject(message)</code></td>
 <td>尽力而为，可能错过已认领的步骤</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="三条已知限制">三条已知限制</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L208-L211"><code>README.md:208-211</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/README.md#L208-L211" target="_blank"><code>README.md:208-211</code></a>：</p>
 <ul>
 <li><strong>部署文案只能来自配置/组合</strong>：这个插件注册部署人设默认值，组合插件通过 <code>section()</code> 覆盖段名。<strong>没有终端用户编辑提示词的 API。</strong></li>
 <li><strong>来源的生命周期是进程本地的</strong>：重启会丢掉"已销毁但还没提交退役通告"的来源，所以重启后恢复的历史里<strong>可能残留</strong>某来源的旧指令。</li>
 <li><strong><code>toolOrder</code> 配错在第一次组装（首轮）才暴露，不是启动时</strong>——只有形状违规在配置加载时抛。</li>
 </ul>
-<hr />
+<hr>
 <h2 id="811-本章自检">8.11 本章自检</h2>
 <ol>
 <li>section 和 context 分别落到请求的哪个位置？为什么这个区分对缓存重要？</li>
@@ -824,17 +1214,80 @@ for (const event of eventsNewestFirst(session)) {
 <li><code>&lt;/system-reminder&gt;</code> 转义是安全措施吗？</li>
 <li>tool providers 是"合并"而 sections 是"遮蔽"——为什么策略不同？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="下一章">下一章</h2>
 <p>第 9 章进入<strong>能力 seam 与执行世界</strong>：<code>fs</code> / <code>shell</code> / <code>subprocess</code> / <code>sandbox</code> / <code>approval</code>。你会看到 DSH 最重要的一条替换性主张——"把文件系统与进程提供方指向远程沙箱，Bash、PTY 和 LSP 就一起搬过去了，不需要提供方专用 fork"——是怎么靠 seam 做到的，以及 <code>resolve(request) → spec</code>、<code>ConfinedArgv</code>、fail-closed 沙箱策略的具体实现。</p>
-</article>
-<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#81-两类贡献sections-与-contexts">8.1 两类贡献：sections 与 contexts</a></li><li><a href="#82-集中分配的-order-表">8.2 集中分配的 order 表</a></li><li><a href="#83-promptsection-全字段">8.3 PromptSection 全字段</a></li><li><a href="#84-assemble-的完整流程">8.4 assemble() 的完整流程</a></li><li><a href="#85-systemupdates增量还是重建">8.5 systemUpdates()：增量还是重建</a></li><li><a href="#86-压缩后的重建">8.6 压缩后的重建</a></li><li><a href="#87-变量插值找不到就失败">8.7 变量插值：找不到就失败</a></li><li><a href="#88-作用域与两个事件">8.8 作用域与两个事件</a></li><li><a href="#89-运行时上下文与-agentinject">8.9 运行时上下文与 agent.inject()</a></li><li><a href="#810-扩展点与定制指引">8.10 扩展点与定制指引</a></li><li><a href="#811-本章自检">8.11 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
-<div class="nav nav-next"><a href="09-execution-world.html"><span>下一章 →</span>第 9 章 执行世界与沙箱：fs / shell / subpro…</a></div>
-</main>
-<footer>
-  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
-     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
-     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
-</footer>
-</body>
+
+                                
+                                </section>
+                            
+    </div>
+    <div class="search-results">
+        <div class="has-results">
+            
+            <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+            <ul class="search-results-list"></ul>
+            
+        </div>
+        <div class="no-results">
+            
+            <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+            
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                
+            </div>
+
+            
+                
+                <a href="07-tools.html" class="navigation navigation-prev " aria-label="Previous page: 第 7 章 Tool 系统：注册表、schema DSL 与执行流水线">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+                
+                
+                <a href="09-execution-world.html" class="navigation navigation-next " aria-label="Next page: 第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+                
+            
+        
+    </div>
+
+    
+    <script type="application/json" id="honkit-page-context">{"page":{"title":"第 8 章 System Prompt 组装与上下文注入","level":"4.5","depth":1,"next":{"title":"第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval","level":"5.1","depth":1,"path":"09-execution-world.md","ref":"09-execution-world.md","articles":[]},"previous":{"title":"第 7 章 Tool 系统：注册表、schema DSL 与执行流水线","level":"4.4","depth":1,"path":"07-tools.md","ref":"07-tools.md","articles":[]},"dir":"ltr"},"config":{"plugins":["-sharing","-livereload"],"styles":{"website":"styles/website.css"},"pluginsConfig":{"fontsettings":{"theme":"white","family":"sans","size":2},"highlight":{},"search":{},"lunr":{"maxIndexSize":1000000,"ignoreSpecialCharacters":false},"theme-default":{"styles":{"website":"styles/website.css","pdf":"styles/pdf.css","epub":"styles/epub.css","mobi":"styles/mobi.css","ebook":"styles/ebook.css","print":"styles/print.css"},"showLevel":false}},"theme":"default","author":"oBlank","markdown":{},"pdf":{"pageNumbers":true,"fontSize":12,"fontFamily":"Arial","paperSize":"a4","chapterMark":"pagebreak","pageBreaksBefore":"/","margin":{"right":62,"left":62,"top":56,"bottom":56},"embedFonts":false},"structure":{"langs":"LANGS.md","readme":"README.md","glossary":"GLOSSARY.md","summary":"SUMMARY.md"},"variables":{},"title":"DeepSeek Harness 源码逐章解读","language":"zh-hans","gitbook":"*","description":"19 章中文深读笔记，逐章拆解 DeepSeek Harness 的架构、原理与代码，含 file:line 源码锚点、数据流与定制指引。"},"file":{"path":"08-system-prompt.md","mtime":"2026-12-09T09:51:12.719Z","type":"markdown"},"gitbook":{"version":"8.1.0","time":"2026-12-09T09:51:13.025Z"},"basePath":".","book":{"language":""}}</script>
+</div>
+
+        
+    <noscript>
+        <link rel="stylesheet" href="gitbook/noscript.css">
+    </noscript>
+    
+    <script src="gitbook/boot.js"></script>
+    
+    <script src="gitbook/gitbook.js" defer></script>
+    <script src="gitbook/theme.js" defer></script>
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/lunr.min.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/search-lunr.js" defer></script>
+        
+    
+
+    </body>
 </html>
+

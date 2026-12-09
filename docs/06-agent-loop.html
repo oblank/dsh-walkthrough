@@ -1,27 +1,432 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
-<meta name="theme-color" content="#0969da">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="topbar">
-  <a class="home" href="index.html">目录</a>
-  <span class="crumb">第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期</span>
-</header>
-<main>
-<div class="nav nav-prev"><a href="05-session.html"><span>← 上一章</span>第 5 章 Session：仅追加事件日志与模型历史投影</a></div>
-<article>
-<h1 id="第-6-章-agent-与-agentloop轮次与步骤生命周期">第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期</h1>
+
+<!DOCTYPE HTML>
+<html lang="zh-hans" >
+    <head>
+        <meta charset="UTF-8">
+        <title>第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期 · DeepSeek Harness 源码逐章解读</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="">
+        <meta name="generator" content="HonKit 8.1.0">
+        <meta name="author" content="oBlank">
+        
+        
+    
+    <link rel="stylesheet" href="gitbook/style.css">
+
+    
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-highlight/website.css">
+                
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
+                
+            
+        
+
+    
+
+    
+        
+        <link rel="stylesheet" href="styles/website.css">
+        
+    
+
+        
+    
+    
+    <meta name="HandheldFriendly" content="true"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="gitbook/images/apple-touch-icon-precomposed-152.png">
+    <link rel="shortcut icon" href="gitbook/images/favicon.ico" type="image/x-icon">
+
+    
+    <link rel="next" href="07-tools.html" />
+    
+    
+    <link rel="prev" href="05-session.html" />
+    
+
+    </head>
+    <body>
+        
+<div class="book honkit-cloak font-size-2 font-family-1">
+    <div class="book-summary">
+        
+            
+<div id="book-search-input" role="search">
+    <input type="text" placeholder="输入并搜索" />
+</div>
+
+            
+                <nav role="navigation">
+                
+
+
+<ul class="summary">
+    
+    
+
+    
+
+    
+        
+        
+    
+        <li class="chapter " data-level="1.1" data-path="./">
+            
+                <a href="./">
+            
+                    
+                    前言
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">一 · 导论</li>
+        
+        
+    
+        <li class="chapter " data-level="2.1" data-path="01-repo-map.html">
+            
+                <a href="01-repo-map.html">
+            
+                    
+                    第 1 章 仓库地图与工程体系
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">二 · 框架底座</li>
+        
+        
+    
+        <li class="chapter " data-level="3.1" data-path="02-cordis.html">
+            
+                <a href="02-cordis.html">
+            
+                    
+                    第 2 章 Cordis 插件范式：Context / Service / Event / Effect
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="3.2" data-path="03-assembly.html">
+            
+                <a href="03-assembly.html">
+            
+                    
+                    第 3 章 Profile / Bundle / Patch：组装与启动
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">三 · 内核</li>
+        
+        
+    
+        <li class="chapter " data-level="4.1" data-path="04-llm.html">
+            
+                <a href="04-llm.html">
+            
+                    
+                    第 4 章 LLM 词汇表、流式线协议与适配器 seam
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.2" data-path="05-session.html">
+            
+                <a href="05-session.html">
+            
+                    
+                    第 5 章 Session：仅追加事件日志与模型历史投影
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter active" data-level="4.3" data-path="06-agent-loop.html">
+            
+                <a href="06-agent-loop.html">
+            
+                    
+                    第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.4" data-path="07-tools.html">
+            
+                <a href="07-tools.html">
+            
+                    
+                    第 7 章 Tool 系统：注册表、schema DSL 与执行流水线
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.5" data-path="08-system-prompt.html">
+            
+                <a href="08-system-prompt.html">
+            
+                    
+                    第 8 章 System Prompt 组装与上下文注入
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">四 · 能力 seam</li>
+        
+        
+    
+        <li class="chapter " data-level="5.1" data-path="09-execution-world.html">
+            
+                <a href="09-execution-world.html">
+            
+                    
+                    第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.2" data-path="10-delegation.html">
+            
+                <a href="10-delegation.html">
+            
+                    
+                    第 10 章 委派与并行：subagent / workflow / agent-team / jobs
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.3" data-path="11-integrations.html">
+            
+                <a href="11-integrations.html">
+            
+                    
+                    第 11 章 外部集成：MCP / skill / web / lsp / attachment / document
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.4" data-path="12-remote-execution.html">
+            
+                <a href="12-remote-execution.html">
+            
+                    
+                    第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">五 · 会话状态</li>
+        
+        
+    
+        <li class="chapter " data-level="6.1" data-path="13-persistence.html">
+            
+                <a href="13-persistence.html">
+            
+                    
+                    第 13 章 持久化与投影：persistence / session-projection / session-query
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.2" data-path="14-context-governance.html">
+            
+                <a href="14-context-governance.html">
+            
+                    
+                    第 14 章 上下文治理：compaction / token-meter / spill / session-title
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.3" data-path="15-goal-plan.html">
+            
+                <a href="15-goal-plan.html">
+            
+                    
+                    第 15 章 目标与计划：goal / todo / plan / schedule / deliverables
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">六 · 前端与定制</li>
+        
+        
+    
+        <li class="chapter " data-level="7.1" data-path="16-web.html">
+            
+                <a href="16-web.html">
+            
+                    
+                    第 16 章 Web 服务端与客户端：host / api / client
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.2" data-path="17-surfaces.html">
+            
+                <a href="17-surfaces.html">
+            
+                    
+                    第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.3" data-path="18-customize-1.html">
+            
+                <a href="18-customize-1.html">
+            
+                    
+                    第 18 章 定制实战一：加包、加工具、加适配器、加设置卡
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.4" data-path="19-customize-2.html">
+            
+                <a href="19-customize-2.html">
+            
+                    
+                    第 19 章 定制实战二：agent preset、自己的 bundle、以及验证
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+
+    <li class="divider"></li>
+
+    <li>
+        <a href="https://github.com/honkit/honkit" target="blank" class="gitbook-link">
+            本书使用 HonKit 发布
+        </a>
+    </li>
+</ul>
+
+
+                </nav>
+            
+        
+    </div>
+
+    <div class="book-body">
+        
+            <div class="body-inner">
+                
+                    
+
+<div class="book-header" role="navigation">
+    
+
+    <!-- Title -->
+    <h1>
+        <i class="fa fa-circle-o-notch fa-spin"></i>
+        <a href="." >第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期</a>
+    </h1>
+</div>
+
+
+
+
+                    <div class="page-wrapper" tabindex="-1" role="main">
+                        <div class="page-inner">
+                            
+<div id="book-search-results">
+    <div class="search-noresults">
+    
+                                <section class="normal markdown-section">
+                                
+                                <h1 id="第-6-章-agent-与-agentloop轮次与步骤生命周期">第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期</h1>
 <blockquote>
-<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src"><code>packages/core/agent/src/</code></a>（1889 行，接口 + 注册表 + 事件）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src"><code>packages/core/agent-loop/src/</code></a>（2146 行，唯一的默认驱动器）
-官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md"><code>packages/core/agent/README.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md"><code>packages/core/agent-loop/README.md</code></a> · 时序图 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/agent-lifecycle.zh.md"><code>docs/agent-lifecycle.zh.md</code></a></p>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src" target="_blank"><code>packages/core/agent/src/</code></a>（1889 行，接口 + 注册表 + 事件）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src" target="_blank"><code>packages/core/agent-loop/src/</code></a>（2146 行，唯一的默认驱动器）
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md" target="_blank"><code>packages/core/agent/README.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md" target="_blank"><code>packages/core/agent-loop/README.md</code></a> · 时序图 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/agent-lifecycle.zh.md" target="_blank"><code>docs/agent-lifecycle.zh.md</code></a></p>
 </blockquote>
 <h2 id="本章目标">本章目标</h2>
 <p>第 5 章讲了日志，第 4 章讲了模型调用。本章讲<strong>把它们串起来的那台机器</strong>。读完你能回答：</p>
@@ -35,9 +440,9 @@
 <li><code>max-tokens</code> 为什么会「粘住」整个轮次的结果？</li>
 <li>工具调用结束后，什么决定这一轮是"继续"还是"结束"？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="61-两个包的分工接口与实现分离">6.1 两个包的分工：接口与实现分离</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L98"><code>packages/core/agent/README.md:98</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L98" target="_blank"><code>packages/core/agent/README.md:98</code></a>：</p>
 <blockquote>
 <p>The package is built on one separation: <strong>the public <code>Agent</code> surface and registry live here, while construction and driving live in the loop package behind a registered factory.</strong> Consumers therefore depend on <code>dsh-agent</code> and <strong>never</strong> on <code>dsh-agent-loop</code>, keeping the driver swappable.</p>
 </blockquote>
@@ -49,20 +454,18 @@
 <th>依赖它的人</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent"><code>dsh-agent</code></a></td>
+<tbody><tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent" target="_blank"><code>dsh-agent</code></a></td>
 <td><code>Agent</code> 接口、<code>Inbox</code> 接口、<code>Model</code> 接口、<code>AgentRegistry</code>、<strong>全部 <code>agent/*</code> 事件声明</strong></td>
 <td>所有插件</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop"><code>dsh-agent-loop</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop" target="_blank"><code>dsh-agent-loop</code></a></td>
 <td><code>ReactLoopAgent</code>（唯一默认实现），注册为 <code>ctx.agents</code> 上的 <code>AgentFactory</code></td>
 <td>只有 profile 组装层</td>
 </tr>
-</tbody>
-</table>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L89"><code>agent-loop/README.md:89</code></a> 补充了一句关键设计约束：</p>
+</tbody></table>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L89" target="_blank"><code>agent-loop/README.md:89</code></a> 补充了一句关键设计约束：</p>
 <blockquote>
 <p><strong>package internals are never part of the public surface.</strong> 每个可观察的效果都通过 session 事件和 <code>agent/*</code> 事件分类法发生。</p>
 </blockquote>
@@ -70,8 +473,8 @@
 <h3 id="agent-接口全貌"><code>Agent</code> 接口全貌</h3>
 <p>接口被拆成两处拼合：</p>
 <ul>
-<li><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/types.ts#L16-L19"><code>types.ts:16-19</code></a> 只有 <code>id</code></li>
-<li><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L190-L273"><code>runtime-types.ts:190-273</code></a> 通过 declaration merging 补上运行时能力</li>
+<li><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/types.ts#L16-L19" target="_blank"><code>types.ts:16-19</code></a> 只有 <code>id</code></li>
+<li><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L190-L273" target="_blank"><code>runtime-types.ts:190-273</code></a> 通过 declaration merging 补上运行时能力</li>
 </ul>
 <p>合并后是：</p>
 <table>
@@ -81,8 +484,7 @@
 <th>作用</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>id</code></td>
 <td>会话身份（<code>SessionId</code>）</td>
 </tr>
@@ -104,7 +506,7 @@
 </tr>
 <tr>
 <td><code>status</code></td>
-<td><code>'idle' \| 'running'</code></td>
+<td><code>'idle' | 'running'</code></td>
 </tr>
 <tr>
 <td><code>ctx</code></td>
@@ -138,8 +540,7 @@
 <td><code>inject(message)</code></td>
 <td>队列模型可见上下文，<strong>不唤醒</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>四个投递方法的差别非常值得记住：</p>
 <table>
 <thead>
@@ -150,8 +551,7 @@
 <th>语义</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>followup</code></td>
 <td><code>next-turn</code></td>
 <td>✅</td>
@@ -175,20 +575,19 @@
 <td>自定</td>
 <td>底层通用形式</td>
 </tr>
-</tbody>
-</table>
-<p><code>inject</code> 的 JSDoc 特别提醒（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L263-L270"><code>runtime-types.ts:263-270</code></a>）：</p>
+</tbody></table>
+<p><code>inject</code> 的 JSDoc 特别提醒（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L263-L270" target="_blank"><code>runtime-types.ts:263-270</code></a>）：</p>
 <blockquote>
 <p>It <strong>may miss a request whose pre-step already claimed its batch</strong>. Cancellation or disposal may discard pending context.</p>
 </blockquote>
 <p><strong>注入不是保证送达的</strong>——如果某个步骤的 pre-step 已经领取了批次，这次注入就赶不上了。这是一个有意接受的宽松语义。</p>
-<hr />
+<hr>
 <h2 id="62-持久-vs-实时两套事件的边界">6.2 持久 vs 实时：两套事件的边界</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/agent-lifecycle.zh.md#L8"><code>docs/agent-lifecycle.zh.md:8</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/agent-lifecycle.zh.md#L8" target="_blank"><code>docs/agent-lifecycle.zh.md:8</code></a>：</p>
 <blockquote>
 <p>持久的回放事实保存在 <code>session/event</code> 中，实时控制与状态则保存在 <code>agent/*</code> 中。</p>
 </blockquote>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/agent-lifecycle.zh.md#L92"><code>agent-lifecycle.zh.md:92</code></a> 把消费者规则说死了：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/agent-lifecycle.zh.md#L92" target="_blank"><code>agent-lifecycle.zh.md:92</code></a> 把消费者规则说死了：</p>
 <blockquote>
 <p>需要<strong>可回放 transcript</strong> 数据的 SDK 用户应当消费 <code>session/event</code>；<strong><code>agent/*</code> 是用于队列与状态、提示词拦截、请求构造、steering、继续执行和错误处理的实时协调接口</strong>。</p>
 </blockquote>
@@ -200,8 +599,7 @@
 <th><code>agent/*</code></th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>持久？</td>
 <td>✅ 写进日志</td>
 <td>❌ 进程本地</td>
@@ -221,12 +619,11 @@
 <td>从日志重建</td>
 <td>已丢失，需要重新协商</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>规则很简单</strong>：想"事后还能查到"用 <code>session/event</code>；想"当场插一手"用 <code>agent/*</code>。</p>
-<hr />
+<hr>
 <h2 id="63-agent-的-12-个事件">6.3 <code>agent/*</code> 的 12 个事件</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L275-L431"><code>runtime-types.ts:275-431</code></a>。按分发模式分组：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L275-L431" target="_blank"><code>runtime-types.ts:275-431</code></a>。按分发模式分组：</p>
 <h3 id="serial按序-await有返回值"><code>serial</code>（按序 await，有返回值）</h3>
 <table>
 <thead>
@@ -236,8 +633,7 @@
 <th>关键契约</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>agent/created</code></td>
 <td>agent 进入注册表后</td>
 <td><strong>listeners 按序 await；throw 会让创建失败并跳过后续监听器</strong>；AgentLoop 在此期间<strong>扣住排队输入</strong></td>
@@ -247,14 +643,13 @@
 <td>轮次即将关闭</td>
 <td>见下</td>
 </tr>
-</tbody>
-</table>
-<p><code>agent/created</code> 的 JSDoc 有一条很实用的警告（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L283-L284"><code>runtime-types.ts:283-284</code></a>）：</p>
+</tbody></table>
+<p><code>agent/created</code> 的 JSDoc 有一条很实用的警告（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L283-L284" target="_blank"><code>runtime-types.ts:283-284</code></a>）：</p>
 <blockquote>
 <p>listeners must <strong>not</strong> await <code>agent.whenIdle()</code> or their own owner's disposal.</p>
 </blockquote>
 <p>——在创建回调里等自己静默，会死锁。</p>
-<p><code>agent/turn-stopping</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L401-L418"><code>runtime-types.ts:401-418</code></a>）的设计很值得看：</p>
+<p><code>agent/turn-stopping</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L401-L418" target="_blank"><code>runtime-types.ts:401-418</code></a>）的设计很值得看：</p>
 <blockquote>
 <p>The turn is about to close: the model owes no response (no live tool calls, no fresh steering). Awaited before the boundary commits — a listener that objects <strong>steers (<code>agent.steer(...)</code>) and the machine re-reads its inbox</strong>: fresh steering runs another step, none closes the turn. <strong>Data decides, so listener order cannot change the outcome.</strong></p>
 </blockquote>
@@ -269,8 +664,7 @@
 <th>能做什么</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>agent/pre-step</code></td>
 <td>步骤被提议后</td>
 <td><strong>reject 或替换进入步骤的消息</strong>；<code>next()</code> 保留当前消息</td>
@@ -285,14 +679,13 @@
 <td>模型请求失败后</td>
 <td>返回 <code>{ kind: 'retry' }</code>（<strong>不调 <code>next()</code></strong>）或委托</td>
 </tr>
-</tbody>
-</table>
-<p><code>agent/pre-step</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L339-L351"><code>runtime-types.ts:339-351</code></a>）的返回值就是第 5 章那个判别联合：</p>
-<pre><code class="language-ts">export type PreStepDecision =
-  | { kind: 'reject' }
-  | { kind: 'enter'; messages: UserMessage[]; startsRequestSeries?: true }
+</tbody></table>
+<p><code>agent/pre-step</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L339-L351" target="_blank"><code>runtime-types.ts:339-351</code></a>）的返回值就是第 5 章那个判别联合：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">PreStepDecision</span> =
+  | { <span class="hljs-attr">kind</span>: <span class="hljs-string">'reject'</span> }
+  | { <span class="hljs-attr">kind</span>: <span class="hljs-string">'enter'</span>; <span class="hljs-attr">messages</span>: <span class="hljs-title class_">UserMessage</span>[]; <span class="hljs-attr">startsRequestSeries</span>?: <span class="hljs-literal">true</span> }
 </code></pre>
-<p><code>agent/request</code> 已经<strong>废弃</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L363-L366"><code>runtime-types.ts:363-366</code></a>）：</p>
+<p><code>agent/request</code> 已经<strong>废弃</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L363-L366" target="_blank"><code>runtime-types.ts:363-366</code></a>）：</p>
 <blockquote>
 <p>@deprecated Retained for existing listeners; <strong>do not add new listeners.</strong> Use <code>agent.model.select()</code> before step preparation for model and reasoning choices, and <code>AgentOptions.maxTokens</code> for the output cap.</p>
 </blockquote>
@@ -301,12 +694,12 @@
 <h3 id="emit同步观察不-await"><code>emit</code>（同步观察，不 await）</h3>
 <p><code>agent/disposed</code>、<code>agent/status</code>、<code>agent/inbox/inserted</code>、<code>agent/inbox/claimed</code>、<code>agent/inbox/discarded</code>、<code>agent/assistant-stream</code>、<code>agent/error</code>。</p>
 <p>其中两个值得单独说：</p>
-<p><strong><code>agent/assistant-stream</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L391-L400"><code>runtime-types.ts:391-400</code></a>）：</p>
+<p><strong><code>agent/assistant-stream</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L391-L400" target="_blank"><code>runtime-types.ts:391-400</code></a>）：</p>
 <blockquote>
 <p>Chunk frames are <strong>transient</strong>; the loop appends one final v2 <code>assistant/message</code> or <code>assistant/attempt</code> with the same stream <strong>before</strong> a committed end frame.</p>
 </blockquote>
 <p>即：<strong>实时 chunk 是瞬态数据，唯一持久的结算在日志里。</strong> 帧有三种（<code>start</code> / <code>chunk</code> / <code>end</code>），<code>end</code> 的 <code>outcome</code> 有两种（<code>committed</code> 带事件类型和 seq，或 <code>abandoned</code>）。</p>
-<p><strong><code>agent/inbox/claimed</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L319-L329"><code>runtime-types.ts:319-329</code></a>）：</p>
+<p><strong><code>agent/inbox/claimed</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L319-L329" target="_blank"><code>runtime-types.ts:319-329</code></a>）：</p>
 <blockquote>
 <p>If the proposed step is rejected, the claimed message ends here: it is <strong>neither discarded nor re-emitted</strong> as a <code>user/message</code>, and the turn closes without a step.</p>
 </blockquote>
@@ -317,68 +710,68 @@
 <p>Scope-filtered dispatch (<code>@deepseek-ai/dsh-scope</code>): agent-scoped listeners receive only that agent.</p>
 </blockquote>
 <p>这就是第 2 章 Cordis filter 机制的直接应用：<strong>agent 作用域的监听器只收到"自己这个 agent"的事件</strong>。而 <code>this: Scoped&lt;Agent&gt;</code> 的类型签名让这件事在编译期就可见。</p>
-<hr />
+<hr>
 <h2 id="64-驱动状态机">6.4 驱动状态机</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L52-L60"><code>agent.ts:52-60</code></a>：</p>
-<pre><code class="language-ts">type Phase =
-  | { kind: 'idle'; lastTurn: number }
-  | { kind: 'maintenance'; abort: AbortController; lastTurn: number; wakeRequested: boolean }
-  | { kind: 'running'; abort: AbortController; turn: number; step: number; wakeRequested: boolean }
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L52-L60" target="_blank"><code>agent.ts:52-60</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">type</span> <span class="hljs-title class_">Phase</span> =
+  | { <span class="hljs-attr">kind</span>: <span class="hljs-string">'idle'</span>; <span class="hljs-attr">lastTurn</span>: <span class="hljs-built_in">number</span> }
+  | { <span class="hljs-attr">kind</span>: <span class="hljs-string">'maintenance'</span>; <span class="hljs-attr">abort</span>: <span class="hljs-title class_">AbortController</span>; <span class="hljs-attr">lastTurn</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">wakeRequested</span>: <span class="hljs-built_in">boolean</span> }
+  | { <span class="hljs-attr">kind</span>: <span class="hljs-string">'running'</span>; <span class="hljs-attr">abort</span>: <span class="hljs-title class_">AbortController</span>; <span class="hljs-attr">turn</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">step</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">wakeRequested</span>: <span class="hljs-built_in">boolean</span> }
 </code></pre>
-<p>三个相位。<strong><code>status</code> 只有两个公开值</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L154-L156"><code>agent.ts:154-156</code></a>）：</p>
-<pre><code class="language-ts">get status(): AgentStatus {
-  return this.phase.kind === 'idle' || this.phase.kind === 'maintenance' ? 'idle' : 'running'
+<p>三个相位。<strong><code>status</code> 只有两个公开值</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L154-L156" target="_blank"><code>agent.ts:154-156</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">get</span> <span class="hljs-title function_">status</span>(): <span class="hljs-title class_">AgentStatus</span> {
+  <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">phase</span>.<span class="hljs-property">kind</span> === <span class="hljs-string">'idle'</span> || <span class="hljs-variable language_">this</span>.<span class="hljs-property">phase</span>.<span class="hljs-property">kind</span> === <span class="hljs-string">'maintenance'</span> ? <span class="hljs-string">'idle'</span> : <span class="hljs-string">'running'</span>
 }
 </code></pre>
 <p><strong><code>maintenance</code> 对外仍然显示 <code>idle</code></strong> —— 因为维护任务不是轮次工作，UI 不应该显示"忙碌"。</p>
-<p>主循环极短（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L271-L284"><code>agent.ts:271-284</code></a>）：</p>
-<pre><code class="language-ts">private async kick(): Promise&lt;void&gt; {
-  try {
-    while (await this.turn()) {}
-  } catch (_error) {
-    // Reported failures and cancellation are contained at the driver boundary.
-  } finally {
-    if (this.phase.kind === 'running') {
-      const { turn, wakeRequested } = this.phase
-      this.setPhase({ kind: 'idle', lastTurn: turn })
-      if (wakeRequested &amp;&amp; this.inbox.hasPending) this.wakeDriver()
+<p>主循环极短（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L271-L284" target="_blank"><code>agent.ts:271-284</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-title function_">kick</span>(): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-built_in">void</span>&gt; {
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-keyword">while</span> (<span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">turn</span>()) {}
+  } <span class="hljs-keyword">catch</span> (_error) {
+    <span class="hljs-comment">// Reported failures and cancellation are contained at the driver boundary.</span>
+  } <span class="hljs-keyword">finally</span> {
+    <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-property">phase</span>.<span class="hljs-property">kind</span> === <span class="hljs-string">'running'</span>) {
+      <span class="hljs-keyword">const</span> { turn, wakeRequested } = <span class="hljs-variable language_">this</span>.<span class="hljs-property">phase</span>
+      <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">setPhase</span>({ <span class="hljs-attr">kind</span>: <span class="hljs-string">'idle'</span>, <span class="hljs-attr">lastTurn</span>: turn })
+      <span class="hljs-keyword">if</span> (wakeRequested &amp;&amp; <span class="hljs-variable language_">this</span>.<span class="hljs-property">inbox</span>.<span class="hljs-property">hasPending</span>) <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">wakeDriver</span>()
     }
   }
 }
 </code></pre>
 <p><code>turn()</code> 返回 <code>true</code> 表示"还有待处理输入，再跑一轮"。所有失败和取消都在这个边界被容纳——<strong>一个失败的人轮次不应该杀死驱动器</strong>。</p>
-<hr />
+<hr>
 <h2 id="65-turn一个轮次的完整生命周期">6.5 <code>turn()</code>：一个轮次的完整生命周期</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L315-L421"><code>agent.ts:315-421</code></a>。逐步拆：</p>
-<h3 id="①-开轮次">① 开轮次</h3>
-<pre><code class="language-ts">const turn = phase.turn + 1
-try {
-  this.session.append('turn/start', { turn })
-} catch (error: unknown) {
-  this.throwError(error)
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L315-L421" target="_blank"><code>agent.ts:315-421</code></a>。逐步拆：</p>
+<h3 id="-开轮次">① 开轮次</h3>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> turn = phase.<span class="hljs-property">turn</span> + <span class="hljs-number">1</span>
+<span class="hljs-keyword">try</span> {
+  <span class="hljs-variable language_">this</span>.<span class="hljs-property">session</span>.<span class="hljs-title function_">append</span>(<span class="hljs-string">'turn/start'</span>, { turn })
+} <span class="hljs-keyword">catch</span> (<span class="hljs-attr">error</span>: <span class="hljs-built_in">unknown</span>) {
+  <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">throwError</span>(error)
 }
-phase.turn = turn
-let turnEnds: TurnEndReason | null = null
-let target: InboxTarget = 'next-turn'
+phase.<span class="hljs-property">turn</span> = turn
+<span class="hljs-keyword">let</span> <span class="hljs-attr">turnEnds</span>: <span class="hljs-title class_">TurnEndReason</span> | <span class="hljs-literal">null</span> = <span class="hljs-literal">null</span>
+<span class="hljs-keyword">let</span> <span class="hljs-attr">target</span>: <span class="hljs-title class_">InboxTarget</span> = <span class="hljs-string">'next-turn'</span>
 </code></pre>
-<p>注意 <code>target</code> 初值是 <code>'next-turn'</code>，<strong>循环里随后变成 <code>'next-step'</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L383"><code>agent.ts:383</code></a>）。这对应第 5 章说的：</p>
+<p>注意 <code>target</code> 初值是 <code>'next-turn'</code>，<strong>循环里随后变成 <code>'next-step'</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L383" target="_blank"><code>agent.ts:383</code></a>）。这对应第 5 章说的：</p>
 <ul>
 <li>轮次开始时：领取<strong>待处理的下一步输入 + 一条排队提示</strong></li>
 <li>轮次中间的步骤：<strong>只领取下一步输入</strong></li>
 </ul>
-<h3 id="②-提议一个步骤">② 提议一个步骤</h3>
-<pre><code class="language-ts">while (true) {
-  signal.throwIfAborted()
-  const step = phase.step + 1
-  const decision = await this.preStep(target, { turn, step })
-  if (decision.kind === 'reject') {
-    turnEnds = { kind: 'blocked' }
-    return false
+<h3 id="-提议一个步骤">② 提议一个步骤</h3>
+<pre><code class="lang-ts"><span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) {
+  signal.<span class="hljs-title function_">throwIfAborted</span>()
+  <span class="hljs-keyword">const</span> step = phase.<span class="hljs-property">step</span> + <span class="hljs-number">1</span>
+  <span class="hljs-keyword">const</span> decision = <span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">preStep</span>(target, { turn, step })
+  <span class="hljs-keyword">if</span> (decision.<span class="hljs-property">kind</span> === <span class="hljs-string">'reject'</span>) {
+    turnEnds = { <span class="hljs-attr">kind</span>: <span class="hljs-string">'blocked'</span> }
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
   }
-  if (turnEnds &amp;&amp; decision.messages.length === 0) break
-  if (phase.step === 0 &amp;&amp; decision.messages.length === 0) {
-    turnEnds = { kind: 'completed' }
-    return false
+  <span class="hljs-keyword">if</span> (turnEnds &amp;&amp; decision.<span class="hljs-property">messages</span>.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) <span class="hljs-keyword">break</span>
+  <span class="hljs-keyword">if</span> (phase.<span class="hljs-property">step</span> === <span class="hljs-number">0</span> &amp;&amp; decision.<span class="hljs-property">messages</span>.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) {
+    turnEnds = { <span class="hljs-attr">kind</span>: <span class="hljs-string">'completed'</span> }
+    <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
   }
   ...
 </code></pre>
@@ -390,8 +783,7 @@ let target: InboxTarget = 'next-turn'
 <th>结果</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>agent/pre-step</code> 返回 reject</td>
 <td><code>blocked</code>，轮次无步骤</td>
 </tr>
@@ -403,144 +795,140 @@ let target: InboxTarget = 'next-turn'
 <td>已经有结论且收件箱空</td>
 <td>直接 break</td>
 </tr>
-</tbody>
-</table>
-<p>第二和第三种的区别在于：<strong>首轮为空时"打开了轮次边界但不花模型调用"</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L341-L342"><code>agent.ts:341-342</code></a> 的注释）。</p>
-<h3 id="③-开步骤-工具结果恢复监听">③ 开步骤 + 工具结果恢复监听</h3>
-<pre><code class="language-ts">this.session.append('step/start', { turn, step })
-phase.step = step
-const toolRecovery = new ToolCallRecovery()
-const stopRecovery = this.ctx.on('session/event', (session, event) =&gt; {
-  if (session === this.session) toolRecovery.observe(event)
+</tbody></table>
+<p>第二和第三种的区别在于：<strong>首轮为空时"打开了轮次边界但不花模型调用"</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L341-L342" target="_blank"><code>agent.ts:341-342</code></a> 的注释）。</p>
+<h3 id="-开步骤--工具结果恢复监听">③ 开步骤 + 工具结果恢复监听</h3>
+<pre><code class="lang-ts"><span class="hljs-variable language_">this</span>.<span class="hljs-property">session</span>.<span class="hljs-title function_">append</span>(<span class="hljs-string">'step/start'</span>, { turn, step })
+phase.<span class="hljs-property">step</span> = step
+<span class="hljs-keyword">const</span> toolRecovery = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ToolCallRecovery</span>()
+<span class="hljs-keyword">const</span> stopRecovery = <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>.<span class="hljs-title function_">on</span>(<span class="hljs-string">'session/event'</span>, <span class="hljs-function">(<span class="hljs-params">session, event</span>) =&gt;</span> {
+  <span class="hljs-keyword">if</span> (session === <span class="hljs-variable language_">this</span>.<span class="hljs-property">session</span>) toolRecovery.<span class="hljs-title function_">observe</span>(event)
 })
 </code></pre>
 <p><strong>每开一个步骤就挂一个 <code>session/event</code> 监听器</strong>，喂给 <code>ToolCallRecovery</code>。这是第 5 章 <code>ToolCallRecovery</code> 的运行时用法——它只保留"未回答的工具请求"，不保留事件历史。</p>
-<h3 id="④-执行步骤">④ 执行步骤</h3>
-<pre><code class="language-ts">try {
-  const stepEnd = await this.step(decision)
-  if (turnEnds === null || turnEnds.kind !== 'max-tokens') turnEnds = stepEnd
-} catch (error: unknown) {
-  try {
-    for (const event of toolRecovery.results()) {
-      this.session.append('tool/result', event.data, { surfaceOp: 'append', ... })
+<h3 id="-执行步骤">④ 执行步骤</h3>
+<pre><code class="lang-ts"><span class="hljs-keyword">try</span> {
+  <span class="hljs-keyword">const</span> stepEnd = <span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">step</span>(decision)
+  <span class="hljs-keyword">if</span> (turnEnds === <span class="hljs-literal">null</span> || turnEnds.<span class="hljs-property">kind</span> !== <span class="hljs-string">'max-tokens'</span>) turnEnds = stepEnd
+} <span class="hljs-keyword">catch</span> (<span class="hljs-attr">error</span>: <span class="hljs-built_in">unknown</span>) {
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> event <span class="hljs-keyword">of</span> toolRecovery.<span class="hljs-title function_">results</span>()) {
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">session</span>.<span class="hljs-title function_">append</span>(<span class="hljs-string">'tool/result'</span>, event.<span class="hljs-property">data</span>, { <span class="hljs-attr">surfaceOp</span>: <span class="hljs-string">'append'</span>, ... })
     }
-  } catch (recoveryError: unknown) {
-    throw new AggregateError([error, recoveryError], 'Step failed and its pending tool results could not be recorded', { cause: error })
+  } <span class="hljs-keyword">catch</span> (<span class="hljs-attr">recoveryError</span>: <span class="hljs-built_in">unknown</span>) {
+    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">AggregateError</span>([error, recoveryError], <span class="hljs-string">'Step failed and its pending tool results could not be recorded'</span>, { <span class="hljs-attr">cause</span>: error })
   }
-  throw error
-} finally {
-  stopRecovery()
-  this.session.append('step/end', { turn, step })
+  <span class="hljs-keyword">throw</span> error
+} <span class="hljs-keyword">finally</span> {
+  <span class="hljs-title function_">stopRecovery</span>()
+  <span class="hljs-variable language_">this</span>.<span class="hljs-property">session</span>.<span class="hljs-title function_">append</span>(<span class="hljs-string">'step/end'</span>, { turn, step })
 }
 </code></pre>
 <p>两个关键点：</p>
-<p><strong><code>max-tokens</code> 是粘性的</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L355-L356"><code>agent.ts:355-356</code></a>）：</p>
-<pre><code class="language-ts">// max-tokens is sticky: once any step hits the ceiling, later steps
-// that complete normally must not downgrade the turn outcome.
+<p><strong><code>max-tokens</code> 是粘性的</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L355-L356" target="_blank"><code>agent.ts:355-356</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">// max-tokens is sticky: once any step hits the ceiling, later steps</span>
+<span class="hljs-comment">// that complete normally must not downgrade the turn outcome.</span>
 </code></pre>
 <p><strong>为什么</strong>：如果第 3 步因为输出上限被截断，第 4 步正常完成，轮次结果<strong>不应该</strong>变成 <code>completed</code>——因为那次截断造成的损失还在。这是一个"降级不允许覆盖升级"的设计。</p>
-<p><strong>失败步骤必须补齐未回答的工具结果</strong>：<code>toolRecovery.results()</code> 会为未回答的工具调用生成错误结果（<code>TOOL_OUTCOME_UNKNOWN</code> / <code>TOOL_NOT_STARTED</code>，见第 5 章），然后才允许失败传播。理由（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L144"><code>agent-loop/README.md:144</code></a>）：</p>
+<p><strong>失败步骤必须补齐未回答的工具结果</strong>：<code>toolRecovery.results()</code> 会为未回答的工具调用生成错误结果（<code>TOOL_OUTCOME_UNKNOWN</code> / <code>TOOL_NOT_STARTED</code>，见第 5 章），然后才允许失败传播。理由（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L144" target="_blank"><code>agent-loop/README.md:144</code></a>）：</p>
 <blockquote>
 <p>These results let <strong>later requests use paired tool history</strong> without automatically retrying uncertain operations.</p>
 </blockquote>
 <p><strong>每个 <code>tool/call</code> 都必须有配对的 <code>tool/result</code></strong>，否则下一次请求的历史是畸形的——哪怕这一轮已经失败了。</p>
-<h3 id="⑤-轮次停止检查">⑤ 轮次停止检查</h3>
-<pre><code class="language-ts">if (turnEnds &amp;&amp; this.inbox.nextStep.length === 0) {
-  await this.dispatch.serial('agent/turn-stopping', { turn, signal })
-  signal.throwIfAborted()
+<h3 id="-轮次停止检查">⑤ 轮次停止检查</h3>
+<pre><code class="lang-ts"><span class="hljs-keyword">if</span> (turnEnds &amp;&amp; <span class="hljs-variable language_">this</span>.<span class="hljs-property">inbox</span>.<span class="hljs-property">nextStep</span>.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) {
+  <span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">dispatch</span>.<span class="hljs-title function_">serial</span>(<span class="hljs-string">'agent/turn-stopping'</span>, { turn, signal })
+  signal.<span class="hljs-title function_">throwIfAborted</span>()
 }
-if (turnEnds &amp;&amp; this.inbox.nextStep.length === 0) break
-target = 'next-step'
+<span class="hljs-keyword">if</span> (turnEnds &amp;&amp; <span class="hljs-variable language_">this</span>.<span class="hljs-property">inbox</span>.<span class="hljs-property">nextStep</span>.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) <span class="hljs-keyword">break</span>
+target = <span class="hljs-string">'next-step'</span>
 </code></pre>
 <p><strong><code>agent/turn-stopping</code> 只在前一步骤已有结论、且 next-step 收件箱为空时才跑</strong>；跑完后<strong>重新检查一次收件箱</strong>——因为它可能刚刚塞了新数据（这正是它表达异议的方式）。</p>
-<h3 id="⑥-失败与取消">⑥ 失败与取消</h3>
-<pre><code class="language-ts">} catch (error: unknown) {
-  const cause = abortedCancelCause(signal)
-  turnEnds = cause === undefined
+<h3 id="-失败与取消">⑥ 失败与取消</h3>
+<pre><code class="lang-ts">} <span class="hljs-keyword">catch</span> (<span class="hljs-attr">error</span>: <span class="hljs-built_in">unknown</span>) {
+  <span class="hljs-keyword">const</span> cause = <span class="hljs-title function_">abortedCancelCause</span>(signal)
+  turnEnds = cause === <span class="hljs-literal">undefined</span>
     ? {
-      kind: 'error',
-      error: error instanceof LlmError
-        ? error.failure
-        : { message: errorChain(error), code: 'UNKNOWN' },
+      <span class="hljs-attr">kind</span>: <span class="hljs-string">'error'</span>,
+      <span class="hljs-attr">error</span>: error <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">LlmError</span>
+        ? error.<span class="hljs-property">failure</span>
+        : { <span class="hljs-attr">message</span>: <span class="hljs-title function_">errorChain</span>(error), <span class="hljs-attr">code</span>: <span class="hljs-string">'UNKNOWN'</span> },
     }
-    : { kind: 'aborted', reason: cause }
-  try {
-    this.inbox.returnClaims()
-  } catch (returnError: unknown) {
-    this.throwError(returnError)
+    : { <span class="hljs-attr">kind</span>: <span class="hljs-string">'aborted'</span>, <span class="hljs-attr">reason</span>: cause }
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">inbox</span>.<span class="hljs-title function_">returnClaims</span>()
+  } <span class="hljs-keyword">catch</span> (<span class="hljs-attr">returnError</span>: <span class="hljs-built_in">unknown</span>) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">throwError</span>(returnError)
   }
-  if (cause !== undefined) throw error
-  this.throwError(error)
-} finally {
-  try {
-    this.session.append('turn/end', { turn, reason: turnEnds! })
-  } catch (error: unknown) {
-    this.throwError(error)
+  <span class="hljs-keyword">if</span> (cause !== <span class="hljs-literal">undefined</span>) <span class="hljs-keyword">throw</span> error
+  <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">throwError</span>(error)
+} <span class="hljs-keyword">finally</span> {
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">session</span>.<span class="hljs-title function_">append</span>(<span class="hljs-string">'turn/end'</span>, { turn, <span class="hljs-attr">reason</span>: turnEnds! })
+  } <span class="hljs-keyword">catch</span> (<span class="hljs-attr">error</span>: <span class="hljs-built_in">unknown</span>) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">throwError</span>(error)
   }
 }
 </code></pre>
 <p>三个要点：</p>
 <ol>
-<li><strong><code>abortedCancelCause</code> 只复制 <code>turn/end</code> 要记的字段</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L85-L108"><code>agent.ts:85-108</code></a>）。注释解释了原因：</li>
-</ol>
+<li><p><strong><code>abortedCancelCause</code> 只复制 <code>turn/end</code> 要记的字段</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L85-L108" target="_blank"><code>agent.ts:85-108</code></a>）。注释解释了原因：</p>
 <blockquote>
 <p>The live reason stays the caller's object, and <strong>Node's fetch assigns a <code>stack</code> onto it</strong> that <code>Session.append</code> would either log or reject as data JSON cannot hold.</p>
 </blockquote>
 <p>——<code>AbortSignal.reason</code> 会被 Node 的 fetch <strong>挂上一个 <code>stack</code> 属性</strong>（一个 Error 对象），而这是不可序列化的。所以记日志时必须<strong>拷贝成干净的纯数据</strong>。<strong>这是一个非常隐蔽的坑</strong>。</p>
-<ol start="2">
-<li>
-<p><strong>失败也要结构化</strong>：<code>LlmError</code> 保留它的 facts，其它任何错误被 <code>errorChain()</code> 拍平成文本并归到 <code>UNKNOWN</code> 码。</p>
 </li>
-<li>
-<p><strong>失败时先把认领的消息还回队列</strong>（<code>returnClaims()</code>），再记 <code>turn/end</code>。对应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L140"><code>agent-loop/README.md:140</code></a>：</p>
+<li><p><strong>失败也要结构化</strong>：<code>LlmError</code> 保留它的 facts，其它任何错误被 <code>errorChain()</code> 拍平成文本并归到 <code>UNKNOWN</code> 码。</p>
 </li>
-</ol>
+<li><p><strong>失败时先把认领的消息还回队列</strong>（<code>returnClaims()</code>），再记 <code>turn/end</code>。对应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L140" target="_blank"><code>agent-loop/README.md:140</code></a>：</p>
 <blockquote>
 <p>If a turn ends before <code>step/start</code> because of a failure or a Stop that keeps the queue, the inbox <strong>returns the entire claimed batch to the head of next-turn in claim order before the loop records <code>turn/end</code></strong>; the inbox decides from its own <code>clear()</code> and <code>claim()</code> calls, and the loop keeps no return state.</p>
 </blockquote>
 <p><strong>"the loop keeps no return state"</strong> —— 这个决策由收件箱自己根据 <code>clear()</code> / <code>claim()</code> 的历史做出，loop 不维护额外状态。这是"单一真源"的一个漂亮应用。</p>
-<h3 id="⑦-下一轮">⑦ 下一轮</h3>
-<pre><code class="language-ts">if (!this.inbox.hasPending) return false
-phase.abort = new AbortController()     // ← 新的取消信号
-phase.wakeRequested = false
-phase.step = 0
-return true
+</li>
+</ol>
+<h3 id="-下一轮">⑦ 下一轮</h3>
+<pre><code class="lang-ts"><span class="hljs-keyword">if</span> (!<span class="hljs-variable language_">this</span>.<span class="hljs-property">inbox</span>.<span class="hljs-property">hasPending</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+phase.<span class="hljs-property">abort</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">AbortController</span>()     <span class="hljs-comment">// ← 新的取消信号</span>
+phase.<span class="hljs-property">wakeRequested</span> = <span class="hljs-literal">false</span>
+phase.<span class="hljs-property">step</span> = <span class="hljs-number">0</span>
+<span class="hljs-keyword">return</span> <span class="hljs-literal">true</span>
 </code></pre>
 <p><strong>每个轮次换一个新的 <code>AbortController</code></strong>。注释点出原因：</p>
 <blockquote>
 <p>A fresh controller makes a latch set on the old one stale: the live driver claims the queue itself.</p>
 </blockquote>
-<hr />
+<hr>
 <h2 id="66-step重试循环与取消什么都不提交">6.6 <code>step()</code>：重试循环与"取消什么都不提交"</h2>
 <p>这是全章最需要精确理解的一段。<code>step()</code> 是一个 <code>while (true)</code>——<strong>它就是步骤内的重试循环</strong>。</p>
 <h3 id="关键时序">关键时序</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L431-L461"><code>agent.ts:431-461</code></a>：</p>
-<pre><code class="language-ts">while (true) {
-  const { config, preparedCall } = await this.prepareRequest(turn, step, decision.selection, signal)
-  const currentContext = this.loopCtx.systemPrompt.refreshContext(assembly, {...})
-  const sections = renderContextSections(currentContext)
-  const context = this.runtimeContext.project(sections)
-  signal.throwIfAborted()
-  const startsRequestSeries = firstAttempt &amp;&amp; decision.startsRequestSeries === true
-  let contextAdmitted = false
-  // A retry writes only the rebuild that an intervening compaction requires.
-  for (const { message, intent } of assembly.systemUpdates(!firstAttempt)) {
-    this.session.append('system/message', { turn, step, message }, intent)
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L431-L461" target="_blank"><code>agent.ts:431-461</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) {
+  <span class="hljs-keyword">const</span> { config, preparedCall } = <span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">prepareRequest</span>(turn, step, decision.<span class="hljs-property">selection</span>, signal)
+  <span class="hljs-keyword">const</span> currentContext = <span class="hljs-variable language_">this</span>.<span class="hljs-property">loopCtx</span>.<span class="hljs-property">systemPrompt</span>.<span class="hljs-title function_">refreshContext</span>(assembly, {...})
+  <span class="hljs-keyword">const</span> sections = <span class="hljs-title function_">renderContextSections</span>(currentContext)
+  <span class="hljs-keyword">const</span> context = <span class="hljs-variable language_">this</span>.<span class="hljs-property">runtimeContext</span>.<span class="hljs-title function_">project</span>(sections)
+  signal.<span class="hljs-title function_">throwIfAborted</span>()
+  <span class="hljs-keyword">const</span> startsRequestSeries = firstAttempt &amp;&amp; decision.<span class="hljs-property">startsRequestSeries</span> === <span class="hljs-literal">true</span>
+  <span class="hljs-keyword">let</span> contextAdmitted = <span class="hljs-literal">false</span>
+  <span class="hljs-comment">// A retry writes only the rebuild that an intervening compaction requires.</span>
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> { message, intent } <span class="hljs-keyword">of</span> assembly.<span class="hljs-title function_">systemUpdates</span>(!firstAttempt)) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">session</span>.<span class="hljs-title function_">append</span>(<span class="hljs-string">'system/message'</span>, { turn, step, message }, intent)
   }
-  if (firstAttempt) {
-    for (const message of decision.messages) { ... this.session.append('user/message', message, { surfaceOp: 'append' }) }
+  <span class="hljs-keyword">if</span> (firstAttempt) {
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> message <span class="hljs-keyword">of</span> decision.<span class="hljs-property">messages</span>) { ... <span class="hljs-variable language_">this</span>.<span class="hljs-property">session</span>.<span class="hljs-title function_">append</span>(<span class="hljs-string">'user/message'</span>, message, { <span class="hljs-attr">surfaceOp</span>: <span class="hljs-string">'append'</span> }) }
   }
   ...
-  const request = this.buildRequest(config, preparedCall, assembly.tools, { turn, step }, startsRequestSeries, signal)
+  <span class="hljs-keyword">const</span> request = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">buildRequest</span>(config, preparedCall, assembly.<span class="hljs-property">tools</span>, { turn, step }, startsRequestSeries, signal)
 </code></pre>
 <p><strong><code>prepareRequest</code> 内部包含 <code>agent/request</code> waterfall 和 <code>prepareCall()</code>——两个都是异步的。</strong> 而 <code>system/message</code> 和 <code>user/message</code> 的提交在它们<strong>之后</strong>、且是<strong>同步的</strong>。</p>
-<p>于是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L102"><code>agent/README.md:102</code></a> 那句话有了精确含义：</p>
+<p>于是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L102" target="_blank"><code>agent/README.md:102</code></a> 那句话有了精确含义：</p>
 <blockquote>
 <p>after assembly and <code>step/start</code>, the deprecated <code>agent/request</code> hook adjusts controls..., and <code>prepareCall()</code> binds the adapter <strong>before</strong> the loop commits the system prompt and user batch. <strong>Cancellation during either async phase commits neither.</strong></p>
 </blockquote>
 <p><strong>「两个异步阶段中的任何一个被取消，系统提示词和用户消息都不会提交」</strong> —— 这是"取消不留半成品"的实现方式：把不可回滚的写操作放在所有可能失败的异步操作之后，并保持同步。</p>
 <h3 id="重试保留什么不重复什么">重试保留什么、不重复什么</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L124"><code>agent-loop/README.md:124</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L124" target="_blank"><code>agent-loop/README.md:124</code></a>：</p>
 <blockquote>
 <p><strong>Retries reuse committed history without capturing tools again or repeating assembly, <code>agent/pre-step</code>, or user admission.</strong> After a logged compaction summary, the next attempt, including a retry, appends the rebuild that <code>systemUpdates()</code> returns from the same captured sections.</p>
 </blockquote>
@@ -552,8 +940,7 @@ return true
 <th>项目</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>❌</td>
 <td>工具捕获（<code>ToolStep.capture</code>）</td>
 </tr>
@@ -577,34 +964,33 @@ return true
 <td>✅</td>
 <td><code>systemUpdates(!firstAttempt)</code>（只写压缩必需的<strong>重建</strong>）</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><code>assembly.systemUpdates(!firstAttempt)</code> 的参数叫 <code>rebuild</code>——重试时只写"中间发生了压缩所以必须重建"的那部分。这就是为什么第一次尝试和重试传的布尔值不同。</p>
 <h3 id="流式执行与三种结算">流式执行与三种结算</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L470-L522"><code>agent.ts:470-522</code></a>。<code>live</code> 是 <code>AssistantStreamAttempt</code>，它同时做两件事：<strong>发实时帧</strong>和<strong>累积紧凑流</strong>。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L470-L522" target="_blank"><code>agent.ts:470-522</code></a>。<code>live</code> 是 <code>AssistantStreamAttempt</code>，它同时做两件事：<strong>发实时帧</strong>和<strong>累积紧凑流</strong>。</p>
 <p>捕获异常时的分支：</p>
-<pre><code class="language-ts">} catch (error: unknown) {
-  if (!started) throw error          // ← 还没开始发帧，直接抛，不结算
-  try {
-    if (signal.aborted) {
-      const content = live.interruptedBlocks()
-      if (content.length &gt; 0) {
-        live.settle('assistant/message', () =&gt; this.session.append('assistant/message', {
-          turn, step, message: createAssistantMessage({ content, source: {...} }),
-          interrupted: true,
-          ...live.usage === undefined ? {} : { usage: live.usage },
-          stream: live.stream,
-        }, { surfaceOp: 'append' }).seq)
-      } else {
-        live.settle('assistant/attempt', () =&gt; this.session.append('assistant/attempt', { turn, step, stream: live.stream }).seq)
+<pre><code class="lang-ts">} <span class="hljs-keyword">catch</span> (<span class="hljs-attr">error</span>: <span class="hljs-built_in">unknown</span>) {
+  <span class="hljs-keyword">if</span> (!started) <span class="hljs-keyword">throw</span> error          <span class="hljs-comment">// ← 还没开始发帧，直接抛，不结算</span>
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-keyword">if</span> (signal.<span class="hljs-property">aborted</span>) {
+      <span class="hljs-keyword">const</span> content = live.<span class="hljs-title function_">interruptedBlocks</span>()
+      <span class="hljs-keyword">if</span> (content.<span class="hljs-property">length</span> &gt; <span class="hljs-number">0</span>) {
+        live.<span class="hljs-title function_">settle</span>(<span class="hljs-string">'assistant/message'</span>, <span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">session</span>.<span class="hljs-title function_">append</span>(<span class="hljs-string">'assistant/message'</span>, {
+          turn, step, <span class="hljs-attr">message</span>: <span class="hljs-title function_">createAssistantMessage</span>({ content, <span class="hljs-attr">source</span>: {...} }),
+          <span class="hljs-attr">interrupted</span>: <span class="hljs-literal">true</span>,
+          ...live.<span class="hljs-property">usage</span> === <span class="hljs-literal">undefined</span> ? {} : { <span class="hljs-attr">usage</span>: live.<span class="hljs-property">usage</span> },
+          <span class="hljs-attr">stream</span>: live.<span class="hljs-property">stream</span>,
+        }, { <span class="hljs-attr">surfaceOp</span>: <span class="hljs-string">'append'</span> }).<span class="hljs-property">seq</span>)
+      } <span class="hljs-keyword">else</span> {
+        live.<span class="hljs-title function_">settle</span>(<span class="hljs-string">'assistant/attempt'</span>, <span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">session</span>.<span class="hljs-title function_">append</span>(<span class="hljs-string">'assistant/attempt'</span>, { turn, step, <span class="hljs-attr">stream</span>: live.<span class="hljs-property">stream</span> }).<span class="hljs-property">seq</span>)
       }
-    } else {
-      live.settle('assistant/attempt', () =&gt; this.session.append('assistant/attempt', { turn, step, stream: live.stream }).seq)
+    } <span class="hljs-keyword">else</span> {
+      live.<span class="hljs-title function_">settle</span>(<span class="hljs-string">'assistant/attempt'</span>, <span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">session</span>.<span class="hljs-title function_">append</span>(<span class="hljs-string">'assistant/attempt'</span>, { turn, step, <span class="hljs-attr">stream</span>: live.<span class="hljs-property">stream</span> }).<span class="hljs-property">seq</span>)
     }
-  } catch (settlementError: unknown) {
-    throw new AggregateError([error, settlementError], 'Assistant stream failed and its durable settlement was rejected', { cause: error })
+  } <span class="hljs-keyword">catch</span> (<span class="hljs-attr">settlementError</span>: <span class="hljs-built_in">unknown</span>) {
+    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">AggregateError</span>([error, settlementError], <span class="hljs-string">'Assistant stream failed and its durable settlement was rejected'</span>, { <span class="hljs-attr">cause</span>: error })
   }
-  throw error
+  <span class="hljs-keyword">throw</span> error
 }
 </code></pre>
 <p>这正是第 5 章 §5.8 那张表的实现：</p>
@@ -615,8 +1001,7 @@ return true
 <th>写什么</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>没开始过</strong>（<code>!started</code>）</td>
 <td>什么都不写——没有流可记</td>
 </tr>
@@ -632,11 +1017,10 @@ return true
 <td>非取消的错误</td>
 <td><code>assistant/attempt</code></td>
 </tr>
-</tbody>
-</table>
-<p>注意 <code>live.settle(...)</code> 接收的是一个<strong>闭包</strong>——它保证"发 committed end 帧"发生在<strong>日志 append 之后</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L462-L469"><code>agent.ts:462-469</code></a> 构造时传入的 publish 回调，配合 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L180-L186"><code>runtime-types.ts:180-186</code></a> 的 <code>outcome.committed.seq</code>）。</p>
+</tbody></table>
+<p>注意 <code>live.settle(...)</code> 接收的是一个<strong>闭包</strong>——它保证"发 committed end 帧"发生在<strong>日志 append 之后</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L462-L469" target="_blank"><code>agent.ts:462-469</code></a> 构造时传入的 publish 回调，配合 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L180-L186" target="_blank"><code>runtime-types.ts:180-186</code></a> 的 <code>outcome.committed.seq</code>）。</p>
 <h3 id="一个容易被忽略的时序事实实时帧不跑在持久化前面">一个容易被忽略的时序事实：实时帧不跑在持久化前面</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L124"><code>agent-loop/README.md:124</code></a> 里有一句很容易读漏的话：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L124" target="_blank"><code>agent-loop/README.md:124</code></a> 里有一句很容易读漏的话：</p>
 <blockquote>
 <p>Each model attempt emits one process-local <code>start</code>, emits every <code>chunk</code> <strong>only after the matching durable assistant-frame settlement</strong>, and emits exactly one terminal <code>end</code>; final assembly or message-append failure settles it as <strong><code>aborted</code></strong>, while <strong><code>committed</code> follows the durable <code>assistant/message</code></strong>.</p>
 </blockquote>
@@ -647,51 +1031,51 @@ return true
 </blockquote>
 <p>即：中断时必须把已经<strong>展示给用户</strong>的文本前缀写进历史——否则用户看到了、模型却不知道，下一轮请求就会出现"用户和模型对同一段对话的记忆不一致"。</p>
 <h3 id="终止帧与重试入口">终止帧与重试入口</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L523-L546"><code>agent.ts:523-546</code></a>：</p>
-<pre><code class="language-ts">const finish = live.finish
-if (finish.kind === 'error' || finish.kind === 'aborted') {
-  live.settle('assistant/attempt', () =&gt; this.session.append('assistant/attempt', { turn, step, stream: live.stream }).seq)
-  const action = await this.dispatch.waterfall(
-    'agent/request-error', { turn, step, provider: request.provider, failure: finish.failure, retryPolicy: preparedCall?.retryPolicy, signal },
-    () =&gt; Promise.resolve&lt;RequestErrorAction&gt;(undefined),
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L523-L546" target="_blank"><code>agent.ts:523-546</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> finish = live.<span class="hljs-property">finish</span>
+<span class="hljs-keyword">if</span> (finish.<span class="hljs-property">kind</span> === <span class="hljs-string">'error'</span> || finish.<span class="hljs-property">kind</span> === <span class="hljs-string">'aborted'</span>) {
+  live.<span class="hljs-title function_">settle</span>(<span class="hljs-string">'assistant/attempt'</span>, <span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">session</span>.<span class="hljs-title function_">append</span>(<span class="hljs-string">'assistant/attempt'</span>, { turn, step, <span class="hljs-attr">stream</span>: live.<span class="hljs-property">stream</span> }).<span class="hljs-property">seq</span>)
+  <span class="hljs-keyword">const</span> action = <span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">dispatch</span>.<span class="hljs-title function_">waterfall</span>(
+    <span class="hljs-string">'agent/request-error'</span>, { turn, step, <span class="hljs-attr">provider</span>: request.<span class="hljs-property">provider</span>, <span class="hljs-attr">failure</span>: finish.<span class="hljs-property">failure</span>, <span class="hljs-attr">retryPolicy</span>: preparedCall?.<span class="hljs-property">retryPolicy</span>, signal },
+    <span class="hljs-function">() =&gt;</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-property">resolve</span>&lt;<span class="hljs-title class_">RequestErrorAction</span>&gt;(<span class="hljs-literal">undefined</span>),
   )
-  signal.throwIfAborted()
-  if (action?.kind !== 'retry') {
-    throw LlmError.fromFailure(finish.failure)
+  signal.<span class="hljs-title function_">throwIfAborted</span>()
+  <span class="hljs-keyword">if</span> (action?.<span class="hljs-property">kind</span> !== <span class="hljs-string">'retry'</span>) {
+    <span class="hljs-keyword">throw</span> <span class="hljs-title class_">LlmError</span>.<span class="hljs-title function_">fromFailure</span>(finish.<span class="hljs-property">failure</span>)
   }
-  continue        // ← 回到 while(true) 顶部，重试
+  <span class="hljs-keyword">continue</span>        <span class="hljs-comment">// ← 回到 while(true) 顶部，重试</span>
 }
 </code></pre>
 <p><strong>先记 <code>assistant/attempt</code>，再问 <code>agent/request-error</code>。</strong> 顺序很重要：无论重试与否，这次失败的尝试都留下了持久记录。</p>
 <p><code>continue</code> 回到循环顶部 → 重新 <code>prepareRequest</code> → 重新走准入路径（但 <code>firstAttempt</code> 已是 false）。</p>
 <h3 id="成功路径与工具执行">成功路径与工具执行</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L548-L590"><code>agent.ts:548-590</code></a>：</p>
-<pre><code class="language-ts">const message = createAssistantMessage({ content: live.blocks(), source: {...} })
-live.settle('assistant/message', () =&gt; this.session.append('assistant/message', {
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L548-L590" target="_blank"><code>agent.ts:548-590</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> message = <span class="hljs-title function_">createAssistantMessage</span>({ <span class="hljs-attr">content</span>: live.<span class="hljs-title function_">blocks</span>(), <span class="hljs-attr">source</span>: {...} })
+live.<span class="hljs-title function_">settle</span>(<span class="hljs-string">'assistant/message'</span>, <span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">session</span>.<span class="hljs-title function_">append</span>(<span class="hljs-string">'assistant/message'</span>, {
   turn, step, message,
-  ...live.usage === undefined ? {} : { usage: live.usage },
-  stream: live.stream,
-}, { surfaceOp: 'append' }).seq)
-if (finish.kind === 'max-tokens') return { kind: 'max-tokens' }
+  ...live.<span class="hljs-property">usage</span> === <span class="hljs-literal">undefined</span> ? {} : { <span class="hljs-attr">usage</span>: live.<span class="hljs-property">usage</span> },
+  <span class="hljs-attr">stream</span>: live.<span class="hljs-property">stream</span>,
+}, { <span class="hljs-attr">surfaceOp</span>: <span class="hljs-string">'append'</span> }).<span class="hljs-property">seq</span>)
+<span class="hljs-keyword">if</span> (finish.<span class="hljs-property">kind</span> === <span class="hljs-string">'max-tokens'</span>) <span class="hljs-keyword">return</span> { <span class="hljs-attr">kind</span>: <span class="hljs-string">'max-tokens'</span> }
 
-const toolCalls = message.content.filter(block =&gt; block.type === 'tool-call')
-if (toolCalls.length === 0) return { kind: 'completed' }
-const maxParallelToolCalls = this.loopCtx.agentLoop.config.maxParallelToolCalls.get()
-try {
-  const result = await this.loopCtx.tools.execute({
-    calls: toolCalls, signal, agent: this, log: { turn, step },
-    maxParallelToolCalls, toolStep: decision.toolStep,
+<span class="hljs-keyword">const</span> toolCalls = message.<span class="hljs-property">content</span>.<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">block</span> =&gt;</span> block.<span class="hljs-property">type</span> === <span class="hljs-string">'tool-call'</span>)
+<span class="hljs-keyword">if</span> (toolCalls.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> { <span class="hljs-attr">kind</span>: <span class="hljs-string">'completed'</span> }
+<span class="hljs-keyword">const</span> maxParallelToolCalls = <span class="hljs-variable language_">this</span>.<span class="hljs-property">loopCtx</span>.<span class="hljs-property">agentLoop</span>.<span class="hljs-property">config</span>.<span class="hljs-property">maxParallelToolCalls</span>.<span class="hljs-title function_">get</span>()
+<span class="hljs-keyword">try</span> {
+  <span class="hljs-keyword">const</span> result = <span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">loopCtx</span>.<span class="hljs-property">tools</span>.<span class="hljs-title function_">execute</span>({
+    <span class="hljs-attr">calls</span>: toolCalls, signal, <span class="hljs-attr">agent</span>: <span class="hljs-variable language_">this</span>, <span class="hljs-attr">log</span>: { turn, step },
+    maxParallelToolCalls, <span class="hljs-attr">toolStep</span>: decision.<span class="hljs-property">toolStep</span>,
   })
-  for (const context of result.additionalContexts) {
-    this.inbox.splice('next-step', this.inbox.nextStep.length, 0, [context])
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> context <span class="hljs-keyword">of</span> result.<span class="hljs-property">additionalContexts</span>) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">inbox</span>.<span class="hljs-title function_">splice</span>(<span class="hljs-string">'next-step'</span>, <span class="hljs-variable language_">this</span>.<span class="hljs-property">inbox</span>.<span class="hljs-property">nextStep</span>.<span class="hljs-property">length</span>, <span class="hljs-number">0</span>, [context])
   }
-  return result.concluded ? { kind: 'completed' } : null
-} catch (error: unknown) {
-  if (!(error instanceof ToolBatchExecutionError)) throw error
-  for (const context of error.partial.additionalContexts) {
-    this.inbox.splice('next-step', this.inbox.nextStep.length, 0, [context])
+  <span class="hljs-keyword">return</span> result.<span class="hljs-property">concluded</span> ? { <span class="hljs-attr">kind</span>: <span class="hljs-string">'completed'</span> } : <span class="hljs-literal">null</span>
+} <span class="hljs-keyword">catch</span> (<span class="hljs-attr">error</span>: <span class="hljs-built_in">unknown</span>) {
+  <span class="hljs-keyword">if</span> (!(error <span class="hljs-keyword">instanceof</span> <span class="hljs-title class_">ToolBatchExecutionError</span>)) <span class="hljs-keyword">throw</span> error
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> context <span class="hljs-keyword">of</span> error.<span class="hljs-property">partial</span>.<span class="hljs-property">additionalContexts</span>) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">inbox</span>.<span class="hljs-title function_">splice</span>(<span class="hljs-string">'next-step'</span>, <span class="hljs-variable language_">this</span>.<span class="hljs-property">inbox</span>.<span class="hljs-property">nextStep</span>.<span class="hljs-property">length</span>, <span class="hljs-number">0</span>, [context])
   }
-  throw error.cause
+  <span class="hljs-keyword">throw</span> error.<span class="hljs-property">cause</span>
 }
 </code></pre>
 <p>三个返回值决定<strong>这一轮接下来怎么走</strong>：</p>
@@ -702,8 +1086,7 @@ try {
 <th>含义</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>{ kind: 'max-tokens' }</code></td>
 <td>到输出上限了</td>
 </tr>
@@ -715,22 +1098,23 @@ try {
 <td><strong><code>null</code></strong></td>
 <td><strong>模型欠着后续工作 → 再跑一个步骤</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>"轮次何时结束"的两个决定点</strong>：</p>
 <ol>
-<li><strong><code>agent/turn-stopping</code>（serial）</strong>——第 5 章/本节 §6.5 讲的"通过往收件箱塞数据表达异议"。</li>
-<li><strong>工具结果的 <code>concludesTurn</code></strong>——<code>result.concluded</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L406-L411"><code>runtime-types.ts:406-411</code></a>）：</li>
-</ol>
+<li><p><strong><code>agent/turn-stopping</code>（serial）</strong>——第 5 章/本节 §6.5 讲的"通过往收件箱塞数据表达异议"。</p>
+</li>
+<li><p><strong>工具结果的 <code>concludesTurn</code></strong>——<code>result.concluded</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L406-L411" target="_blank"><code>runtime-types.ts:406-411</code></a>）：</p>
 <blockquote>
 <p>The inverse control (stop a tool loop early) is <strong>data too</strong>: a tool result carrying <code>concludesTurn</code> ends the turn at its step.</p>
 </blockquote>
+</li>
+</ol>
 <p><strong>两者都是数据驱动的，不是顺序驱动的。</strong> 这是这个 loop 的一个重要性质：<strong>相同的数据必然得到相同的结果，无论插件以什么顺序注册</strong>。</p>
-<p>注意 <code>ToolBatchExecutionError</code> 的处理：即使批量工具执行失败了，<strong>已经产生的 <code>additionalContexts</code> 仍然会被排进收件箱</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L582-L584"><code>agent.ts:582-584</code></a>），然后才抛出真正的原因。部分成功的信息不丢。</p>
-<hr />
+<p>注意 <code>ToolBatchExecutionError</code> 的处理：即使批量工具执行失败了，<strong>已经产生的 <code>additionalContexts</code> 仍然会被排进收件箱</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/src/agent.ts#L582-L584" target="_blank"><code>agent.ts:582-584</code></a>），然后才抛出真正的原因。部分成功的信息不丢。</p>
+<hr>
 <h2 id="67-取消三个层次">6.7 取消：三个层次</h2>
 <h3 id="cancelcause-options"><code>cancel(cause, options)</code></h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L205-L213"><code>runtime-types.ts:205-213</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/runtime-types.ts#L205-L213" target="_blank"><code>runtime-types.ts:205-213</code></a>：</p>
 <blockquote>
 <p>Clear queued and steering work — <strong>unless <code>keepInbox</code></strong> — and abort the active turn or between-turn task. <strong>The first cause wins for that activity.</strong> With no active activity, cancellation is a no-op and <strong>does not arm later work</strong>.</p>
 </blockquote>
@@ -743,13 +1127,13 @@ try {
 </ol>
 <p>第 4 条很重要：取消不是"下一个轮次也不要跑"的意思。</p>
 <h3 id="取消时的未派发工具调用">取消时的未派发工具调用</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L134"><code>agent-loop/README.md:134</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L134" target="_blank"><code>agent-loop/README.md:134</code></a>：</p>
 <blockquote>
 <p><strong>Undispatched model tool calls after cancellation receive synthetic <code>tool/call</code> plus <code>ABORTED_BEFORE_DISPATCH</code> result pairs.</strong></p>
 </blockquote>
 <p>因为第 5 章的规则要求"每个 <code>tool/call</code> 必须有配对结果"，所以被取消但<strong>从未派发</strong>的调用也要补一对合成记录。</p>
 <h3 id="失败步骤的未回答调用">失败步骤的未回答调用</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L144"><code>agent-loop/README.md:144</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L144" target="_blank"><code>agent-loop/README.md:144</code></a>：</p>
 <blockquote>
 <p>A recorded <code>tool/call</code> without a committed result receives <code>TOOL_OUTCOME_UNKNOWN</code>; a request <strong>without a call record</strong> receives <code>TOOL_NOT_STARTED</code>.</p>
 </blockquote>
@@ -760,8 +1144,7 @@ try {
 <th>补的结果码</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>有 <code>tool/call</code> 记录但没有结果</td>
 <td><code>TOOL_OUTCOME_UNKNOWN</code></td>
 </tr>
@@ -769,60 +1152,59 @@ try {
 <td>连 <code>tool/call</code> 记录都没有</td>
 <td><code>TOOL_NOT_STARTED</code></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>区分这两种情况的理由是安全</strong>：前者表示"可能已经执行了"，后者表示"确定没开始"。<strong>不确定的操作不应该被自动重试。</strong></p>
-<hr />
+<hr>
 <h2 id="68-inbox用日志持久化队列">6.8 Inbox：用日志持久化队列</h2>
-<p>收件箱不是内存结构，而是<strong>从日志折叠出来的投影</strong>。两个事件（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/types.ts#L103-L122"><code>types.ts:103-122</code></a>）：</p>
-<pre><code class="language-ts">'agent/inbox/spliced': {
-  target: InboxTarget          // 'next-turn' | 'next-step'
-  start: number
-  removedCount?: number
-  inserted: UserMessage[]
-  outcome?: 'canceled'
+<p>收件箱不是内存结构，而是<strong>从日志折叠出来的投影</strong>。两个事件（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/src/types.ts#L103-L122" target="_blank"><code>types.ts:103-122</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-string">'agent/inbox/spliced'</span>: {
+  <span class="hljs-attr">target</span>: <span class="hljs-title class_">InboxTarget</span>          <span class="hljs-comment">// 'next-turn' | 'next-step'</span>
+  <span class="hljs-attr">start</span>: <span class="hljs-built_in">number</span>
+  <span class="hljs-attr">removedCount</span>?: <span class="hljs-built_in">number</span>
+  <span class="hljs-attr">inserted</span>: <span class="hljs-title class_">UserMessage</span>[]
+  <span class="hljs-attr">outcome</span>?: <span class="hljs-string">'canceled'</span>
 }
-'model/selection': ModelSelection
+<span class="hljs-string">'model/selection'</span>: <span class="hljs-title class_">ModelSelection</span>
 </code></pre>
 <p><strong>每一次队列变更都被记成一条 splice</strong>，所以队列在重启后可重建。</p>
 <h3 id="实时通知是刻意最小的">实时通知是刻意"最小"的</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L108"><code>agent/README.md:108</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L108" target="_blank"><code>agent/README.md:108</code></a>：</p>
 <blockquote>
 <p>Live notifications are <strong>deliberately per-message and minimal</strong>: <code>agent/inbox/inserted { message }</code>, <code>agent/inbox/claimed { message, turn }</code>, and <code>agent/inbox/discarded { message }</code>.</p>
 </blockquote>
 <p><strong>三个事件，每次一条消息</strong>，不广播整个队列状态。UI 通过这三个事件增量更新，冷启动时读投影。</p>
 <h3 id="读投影而不是读事件">读投影而不是读事件</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L138"><code>agent-loop/README.md:138</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L138" target="_blank"><code>agent-loop/README.md:138</code></a>：</p>
 <blockquote>
 <p>The <code>inbox</code> projection derives queues and claims from the <strong>same splices</strong>. The Host checkpoint stores the queues and claims for unopened steps. Those claims come from the current turn or <strong>from the most recent closed turn if it ended as interrupted</strong>.</p>
 </blockquote>
 <p><strong>崩溃恢复的关键</strong>：如果最后一个轮次以 <code>interrupted</code> 结束，那么它的认领（claims）会被恢复——因为那些消息"已经离开队列但从未被处理"。</p>
 <h3 id="返回认领的规则">返回认领的规则</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L140"><code>agent-loop/README.md:140</code></a> 还有一条：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent-loop/README.md#L140" target="_blank"><code>agent-loop/README.md:140</code></a> 还有一条：</p>
 <blockquote>
 <p>When a Session resumes after an interrupted turn, the inbox restores claims for an unopened step <strong>before <code>agent/created</code></strong>; a fork <strong>keeps its parent's queue but never restores a claim the parent's turn left unopened</strong>.</p>
 </blockquote>
 <p><strong>fork 复制队列但丢弃未开启步骤的认领</strong>——因为子会话不应该继承父会话"半途被中断的这一步"。</p>
-<hr />
+<hr>
 <h2 id="69-两个横切机制">6.9 两个横切机制</h2>
 <h3 id="initiator-scope不用传参就能定位-agent">initiator scope：不用传参就能定位 agent</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L98"><code>agent/README.md:98</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L98" target="_blank"><code>agent/README.md:98</code></a>：</p>
 <blockquote>
 <p>The second idea is the <strong>initiator scope</strong>: an <code>AsyncLocalStorage</code> chain that carries the exact live <code>Agent</code> through the asynchronous driver work it starts, so <strong>helpers below a driver can attribute their work without forwarding the agent through every call</strong>.</p>
 </blockquote>
 <p>每个 driver 的完整生命周期都跑在 <code>ctx.agents.withInitiator(agent, ...)</code> 里。<code>withoutInitiator()</code> 用于隐藏它（比如共享定时器）。</p>
-<p>但有一条硬边界（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L134"><code>agent/README.md:134</code></a>）：</p>
+<p>但有一条硬边界（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L134" target="_blank"><code>agent/README.md:134</code></a>）：</p>
 <blockquote>
 <p>The boundary is <strong>process-local attribution only</strong> — ambient presence is <strong>neither liveness proof nor authorization</strong>, and <strong>explicit identity stays authoritative</strong> at worker, process, persistence, and wire boundaries.</p>
 </blockquote>
 <p><strong>它是"归因"，不是"授权"。</strong> 跨进程/持久化/wire 边界时必须用显式身份。</p>
 <h3 id="agenthandle-是一个-capability">AgentHandle 是一个 capability</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L138"><code>agent/README.md:138</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/agent/README.md#L138" target="_blank"><code>agent/README.md:138</code></a>：</p>
 <blockquote>
 <p>The <code>AgentHandle</code> disposer is a <strong>capability</strong>: among consumers, <strong>only its holder can tear the agent down</strong>. The registered factory provider is a structural co-owner... <code>ctx.agents.get(id)</code> still returns a <strong>bare <code>Agent</code></strong> — the handle is exposed only to the consumer that created it.</p>
 </blockquote>
 <p><strong>拿到 <code>ctx.agents.get(id)</code> 只能读到 agent，不能销毁它。</strong> 只有创建者拿到的 handle 才能销毁。这是一个用类型/API 形状表达的权限模型，比运行时检查更难绕过。</p>
-<hr />
+<hr>
 <h2 id="610-扩展点与定制指引">6.10 扩展点与定制指引</h2>
 <table>
 <thead>
@@ -832,8 +1214,7 @@ try {
 <th>注意</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>拒绝或改写进入步骤的消息</td>
 <td><code>agent/pre-step</code>（waterfall）</td>
 <td>必须调 <code>next()</code>；<code>{ ...decision, messages }</code> 保留 <code>startsRequestSeries</code></td>
@@ -883,9 +1264,8 @@ try {
 <td>实现 <code>Agent</code>、注册新 <code>AgentFactory</code></td>
 <td>消费者只依赖 <code>dsh-agent</code>，无需改动</td>
 </tr>
-</tbody>
-</table>
-<hr />
+</tbody></table>
+<hr>
 <h2 id="611-本章自检">6.11 本章自检</h2>
 <ol>
 <li>为什么消费者依赖 <code>dsh-agent</code> 而不是 <code>dsh-agent-loop</code>？这样做的收益是什么？</li>
@@ -904,17 +1284,80 @@ try {
 <li>空闲时调用 <code>cancel()</code> 会怎样？这符合直觉吗？</li>
 <li><code>AgentHandle</code> 的"capability"设计挡住了什么？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="下一章">下一章</h2>
 <p>第 7 章讲<strong>工具系统</strong>——模型能做的所有事情都从这里出去。你会看到 <code>ToolDefinition</code> 的完整字段、schema DSL 怎么写、<strong>作用域注册表</strong>（shadowing / restriction / 按 agent 定制工具集）、<code>tools/*</code> 执行流水线的三个 waterfall 关卡，以及工具结果如何携带 UI 呈现信息。</p>
-</article>
-<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#61-两个包的分工接口与实现分离">6.1 两个包的分工：接口与实现分离</a></li><li><a href="#62-持久-vs-实时两套事件的边界">6.2 持久 vs 实时：两套事件的边界</a></li><li><a href="#63-agent-的-12-个事件">6.3 agent/* 的 12 个事件</a></li><li><a href="#64-驱动状态机">6.4 驱动状态机</a></li><li><a href="#65-turn一个轮次的完整生命周期">6.5 turn()：一个轮次的完整生命周期</a></li><li><a href="#66-step重试循环与取消什么都不提交">6.6 step()：重试循环与&quot;取消什么都不提交&quot;</a></li><li><a href="#67-取消三个层次">6.7 取消：三个层次</a></li><li><a href="#68-inbox用日志持久化队列">6.8 Inbox：用日志持久化队列</a></li><li><a href="#69-两个横切机制">6.9 两个横切机制</a></li><li><a href="#610-扩展点与定制指引">6.10 扩展点与定制指引</a></li><li><a href="#611-本章自检">6.11 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
-<div class="nav nav-next"><a href="07-tools.html"><span>下一章 →</span>第 7 章 Tool 系统：注册表、schema DSL 与执行流…</a></div>
-</main>
-<footer>
-  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
-     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
-     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
-</footer>
-</body>
+
+                                
+                                </section>
+                            
+    </div>
+    <div class="search-results">
+        <div class="has-results">
+            
+            <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+            <ul class="search-results-list"></ul>
+            
+        </div>
+        <div class="no-results">
+            
+            <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+            
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                
+            </div>
+
+            
+                
+                <a href="05-session.html" class="navigation navigation-prev " aria-label="Previous page: 第 5 章 Session：仅追加事件日志与模型历史投影">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+                
+                
+                <a href="07-tools.html" class="navigation navigation-next " aria-label="Next page: 第 7 章 Tool 系统：注册表、schema DSL 与执行流水线">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+                
+            
+        
+    </div>
+
+    
+    <script type="application/json" id="honkit-page-context">{"page":{"title":"第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期","level":"4.3","depth":1,"next":{"title":"第 7 章 Tool 系统：注册表、schema DSL 与执行流水线","level":"4.4","depth":1,"path":"07-tools.md","ref":"07-tools.md","articles":[]},"previous":{"title":"第 5 章 Session：仅追加事件日志与模型历史投影","level":"4.2","depth":1,"path":"05-session.md","ref":"05-session.md","articles":[]},"dir":"ltr"},"config":{"plugins":["-sharing","-livereload"],"styles":{"website":"styles/website.css"},"pluginsConfig":{"fontsettings":{"theme":"white","family":"sans","size":2},"highlight":{},"search":{},"lunr":{"maxIndexSize":1000000,"ignoreSpecialCharacters":false},"theme-default":{"styles":{"website":"styles/website.css","pdf":"styles/pdf.css","epub":"styles/epub.css","mobi":"styles/mobi.css","ebook":"styles/ebook.css","print":"styles/print.css"},"showLevel":false}},"theme":"default","author":"oBlank","markdown":{},"pdf":{"pageNumbers":true,"fontSize":12,"fontFamily":"Arial","paperSize":"a4","chapterMark":"pagebreak","pageBreaksBefore":"/","margin":{"right":62,"left":62,"top":56,"bottom":56},"embedFonts":false},"structure":{"langs":"LANGS.md","readme":"README.md","glossary":"GLOSSARY.md","summary":"SUMMARY.md"},"variables":{},"title":"DeepSeek Harness 源码逐章解读","language":"zh-hans","gitbook":"*","description":"19 章中文深读笔记，逐章拆解 DeepSeek Harness 的架构、原理与代码，含 file:line 源码锚点、数据流与定制指引。"},"file":{"path":"06-agent-loop.md","mtime":"2026-12-09T09:51:12.718Z","type":"markdown"},"gitbook":{"version":"8.1.0","time":"2026-12-09T09:51:13.025Z"},"basePath":".","book":{"language":""}}</script>
+</div>
+
+        
+    <noscript>
+        <link rel="stylesheet" href="gitbook/noscript.css">
+    </noscript>
+    
+    <script src="gitbook/boot.js"></script>
+    
+    <script src="gitbook/gitbook.js" defer></script>
+    <script src="gitbook/theme.js" defer></script>
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/lunr.min.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/search-lunr.js" defer></script>
+        
+    
+
+    </body>
 </html>
+

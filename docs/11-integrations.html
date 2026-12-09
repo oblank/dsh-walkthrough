@@ -1,27 +1,432 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>第 11 章 外部集成：MCP / skill / web / lsp / attachment / document</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
-<meta name="theme-color" content="#0969da">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="topbar">
-  <a class="home" href="index.html">目录</a>
-  <span class="crumb">第 11 章 外部集成：MCP / skill / web / lsp / attachment / document</span>
-</header>
-<main>
-<div class="nav nav-prev"><a href="10-delegation.html"><span>← 上一章</span>第 10 章 委派与并行：subagent / workflow …</a></div>
-<article>
-<h1 id="第-11-章-外部集成mcp-skill-web-lsp-attachment-document">第 11 章 外部集成：MCP / skill / web / lsp / attachment / document</h1>
+
+<!DOCTYPE HTML>
+<html lang="zh-hans" >
+    <head>
+        <meta charset="UTF-8">
+        <title>第 11 章 外部集成：MCP / skill / web / lsp / attachment / document · DeepSeek Harness 源码逐章解读</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="">
+        <meta name="generator" content="HonKit 8.1.0">
+        <meta name="author" content="oBlank">
+        
+        
+    
+    <link rel="stylesheet" href="gitbook/style.css">
+
+    
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-highlight/website.css">
+                
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
+                
+            
+        
+
+    
+
+    
+        
+        <link rel="stylesheet" href="styles/website.css">
+        
+    
+
+        
+    
+    
+    <meta name="HandheldFriendly" content="true"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="gitbook/images/apple-touch-icon-precomposed-152.png">
+    <link rel="shortcut icon" href="gitbook/images/favicon.ico" type="image/x-icon">
+
+    
+    <link rel="next" href="12-remote-execution.html" />
+    
+    
+    <link rel="prev" href="10-delegation.html" />
+    
+
+    </head>
+    <body>
+        
+<div class="book honkit-cloak font-size-2 font-family-1">
+    <div class="book-summary">
+        
+            
+<div id="book-search-input" role="search">
+    <input type="text" placeholder="输入并搜索" />
+</div>
+
+            
+                <nav role="navigation">
+                
+
+
+<ul class="summary">
+    
+    
+
+    
+
+    
+        
+        
+    
+        <li class="chapter " data-level="1.1" data-path="./">
+            
+                <a href="./">
+            
+                    
+                    前言
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">一 · 导论</li>
+        
+        
+    
+        <li class="chapter " data-level="2.1" data-path="01-repo-map.html">
+            
+                <a href="01-repo-map.html">
+            
+                    
+                    第 1 章 仓库地图与工程体系
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">二 · 框架底座</li>
+        
+        
+    
+        <li class="chapter " data-level="3.1" data-path="02-cordis.html">
+            
+                <a href="02-cordis.html">
+            
+                    
+                    第 2 章 Cordis 插件范式：Context / Service / Event / Effect
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="3.2" data-path="03-assembly.html">
+            
+                <a href="03-assembly.html">
+            
+                    
+                    第 3 章 Profile / Bundle / Patch：组装与启动
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">三 · 内核</li>
+        
+        
+    
+        <li class="chapter " data-level="4.1" data-path="04-llm.html">
+            
+                <a href="04-llm.html">
+            
+                    
+                    第 4 章 LLM 词汇表、流式线协议与适配器 seam
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.2" data-path="05-session.html">
+            
+                <a href="05-session.html">
+            
+                    
+                    第 5 章 Session：仅追加事件日志与模型历史投影
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.3" data-path="06-agent-loop.html">
+            
+                <a href="06-agent-loop.html">
+            
+                    
+                    第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.4" data-path="07-tools.html">
+            
+                <a href="07-tools.html">
+            
+                    
+                    第 7 章 Tool 系统：注册表、schema DSL 与执行流水线
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.5" data-path="08-system-prompt.html">
+            
+                <a href="08-system-prompt.html">
+            
+                    
+                    第 8 章 System Prompt 组装与上下文注入
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">四 · 能力 seam</li>
+        
+        
+    
+        <li class="chapter " data-level="5.1" data-path="09-execution-world.html">
+            
+                <a href="09-execution-world.html">
+            
+                    
+                    第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.2" data-path="10-delegation.html">
+            
+                <a href="10-delegation.html">
+            
+                    
+                    第 10 章 委派与并行：subagent / workflow / agent-team / jobs
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter active" data-level="5.3" data-path="11-integrations.html">
+            
+                <a href="11-integrations.html">
+            
+                    
+                    第 11 章 外部集成：MCP / skill / web / lsp / attachment / document
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.4" data-path="12-remote-execution.html">
+            
+                <a href="12-remote-execution.html">
+            
+                    
+                    第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">五 · 会话状态</li>
+        
+        
+    
+        <li class="chapter " data-level="6.1" data-path="13-persistence.html">
+            
+                <a href="13-persistence.html">
+            
+                    
+                    第 13 章 持久化与投影：persistence / session-projection / session-query
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.2" data-path="14-context-governance.html">
+            
+                <a href="14-context-governance.html">
+            
+                    
+                    第 14 章 上下文治理：compaction / token-meter / spill / session-title
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.3" data-path="15-goal-plan.html">
+            
+                <a href="15-goal-plan.html">
+            
+                    
+                    第 15 章 目标与计划：goal / todo / plan / schedule / deliverables
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">六 · 前端与定制</li>
+        
+        
+    
+        <li class="chapter " data-level="7.1" data-path="16-web.html">
+            
+                <a href="16-web.html">
+            
+                    
+                    第 16 章 Web 服务端与客户端：host / api / client
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.2" data-path="17-surfaces.html">
+            
+                <a href="17-surfaces.html">
+            
+                    
+                    第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.3" data-path="18-customize-1.html">
+            
+                <a href="18-customize-1.html">
+            
+                    
+                    第 18 章 定制实战一：加包、加工具、加适配器、加设置卡
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.4" data-path="19-customize-2.html">
+            
+                <a href="19-customize-2.html">
+            
+                    
+                    第 19 章 定制实战二：agent preset、自己的 bundle、以及验证
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+
+    <li class="divider"></li>
+
+    <li>
+        <a href="https://github.com/honkit/honkit" target="blank" class="gitbook-link">
+            本书使用 HonKit 发布
+        </a>
+    </li>
+</ul>
+
+
+                </nav>
+            
+        
+    </div>
+
+    <div class="book-body">
+        
+            <div class="body-inner">
+                
+                    
+
+<div class="book-header" role="navigation">
+    
+
+    <!-- Title -->
+    <h1>
+        <i class="fa fa-circle-o-notch fa-spin"></i>
+        <a href="." >第 11 章 外部集成：MCP / skill / web / lsp / attachment / document</a>
+    </h1>
+</div>
+
+
+
+
+                    <div class="page-wrapper" tabindex="-1" role="main">
+                        <div class="page-inner">
+                            
+<div id="book-search-results">
+    <div class="search-noresults">
+    
+                                <section class="normal markdown-section">
+                                
+                                <h1 id="第-11-章-外部集成mcp--skill--web--lsp--attachment--document">第 11 章 外部集成：MCP / skill / web / lsp / attachment / document</h1>
 <blockquote>
-<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp"><code>packages/mcp</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill"><code>packages/skill</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/web"><code>packages/web</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/lsp"><code>packages/lsp</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment"><code>packages/attachment</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/document"><code>packages/document</code></a>
-官方参考：各包 README · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/skills.zh.md"><code>docs/subsystems/skills.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/attachment.zh.md"><code>attachment.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/mcp.zh.md"><code>mcp.zh.md</code></a></p>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp" target="_blank"><code>packages/mcp</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill" target="_blank"><code>packages/skill</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/web" target="_blank"><code>packages/web</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/lsp" target="_blank"><code>packages/lsp</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment" target="_blank"><code>packages/attachment</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/document" target="_blank"><code>packages/document</code></a>
+官方参考：各包 README · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/skills.zh.md" target="_blank"><code>docs/subsystems/skills.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/attachment.zh.md" target="_blank"><code>attachment.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/mcp.zh.md" target="_blank"><code>mcp.zh.md</code></a></p>
 </blockquote>
 <h2 id="本章目标">本章目标</h2>
 <p>前几章讲的是 DSH 自己的机制。本章讲<strong>它怎么接外面</strong>。读完你能回答：</p>
@@ -35,7 +440,7 @@
 <li>附件为什么要"先全验证后全写"？<code>readImage</code> 为什么还要<strong>再校验一次</strong>？</li>
 <li>附件里"已经发布但不可达的对象"是什么？为什么 DSH 诚实承认它？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="111-六个集成面">11.1 六个集成面</h2>
 <table>
 <thead>
@@ -46,50 +451,48 @@
 <th>消费者</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp"><code>mcp</code></a></td>
+<tbody><tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp" target="_blank"><code>mcp</code></a></td>
 <td>注册到 <code>ctx.tools</code></td>
 <td>一个外部 MCP 服务器</td>
 <td>模型（工具）</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill"><code>skill</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill" target="_blank"><code>skill</code></a></td>
 <td><code>ctx.skills</code></td>
 <td>技能来源（本地文件、插件内嵌……）</td>
 <td>模型（<code>skill</code> 工具）+ 人类命令</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/web"><code>web</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/web" target="_blank"><code>web</code></a></td>
 <td><code>ctx.web</code></td>
 <td>搜索/抓取提供方</td>
 <td>模型（web 工具）</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/lsp"><code>lsp</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/lsp" target="_blank"><code>lsp</code></a></td>
 <td><code>ctx.lsp</code></td>
 <td>语言服务器</td>
 <td>模型（<code>lsp</code> 工具）</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment"><code>attachment</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment" target="_blank"><code>attachment</code></a></td>
 <td><code>ctx.attachments</code></td>
 <td>存储后端（本地内容寻址……）</td>
 <td><code>user/message</code> 里的图片/文件引用</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/document"><code>document</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/document" target="_blank"><code>document</code></a></td>
 <td><code>ctx.officeKit</code></td>
 <td>LibreOffice / Poppler 引擎</td>
 <td>模型（文档工具）+ Web 预览</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>六个面的骨架完全一致</strong>：一个 Service Definition（注册表）+ 若干 provider + 面向模型的消费者工具。这正是第 2 章那条 seam 定义（Definition / Provider / Consumer 三角色）的六次实例化。</p>
-<hr />
+<hr>
 <h2 id="112-mcp把外部工具变成原生工具">11.2 MCP：把外部工具变成原生工具</h2>
 <h3 id="命名空间一个约定解决两类冲突">命名空间：一个约定解决两类冲突</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L63-L70"><code>mcp-client/src/index.ts:63-70</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L63-L70" target="_blank"><code>mcp-client/src/index.ts:63-70</code></a>：</p>
 <blockquote>
 <p>Stable local namespace for this server's model-facing tool names (<code>mcp__&lt;serverName&gt;__&lt;rawName&gt;</code>). Must match <code>[A-Za-z0-9_-]{1,32}</code> and be <strong>unique among live mcp-client instances in the same registration scope</strong>.</p>
 </blockquote>
@@ -101,8 +504,7 @@
 <th>解决方式</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>两个 MCP 服务器有同名工具</td>
 <td>靠 <code>&lt;serverName&gt;</code> 前缀隔离</td>
 </tr>
@@ -110,19 +512,18 @@
 <td>MCP 工具和原生工具重名</td>
 <td>靠 <code>mcp__</code> 前缀隔离</td>
 </tr>
-</tbody>
-</table>
-<p>而"唯一性"的范围<strong>精确到注册作用域</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L52-L57"><code>index.ts:52-57</code></a>）：</p>
-<pre><code class="language-ts">/**
+</tbody></table>
+<p>而"唯一性"的范围<strong>精确到注册作用域</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L52-L57" target="_blank"><code>index.ts:52-57</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/**
  * Live `serverName` reservations per registration scope. Agent-scoped MCP
  * servers may reuse a namespace in another Agent, while global instances and
  * duplicates inside one Agent remain mutually exclusive.
- */
-const activeServerNames = new WeakMap&lt;object, Set&lt;string&gt;&gt;()
+ */</span>
+<span class="hljs-keyword">const</span> activeServerNames = <span class="hljs-keyword">new</span> <span class="hljs-title class_">WeakMap</span>&lt;<span class="hljs-built_in">object</span>, <span class="hljs-title class_">Set</span>&lt;<span class="hljs-built_in">string</span>&gt;&gt;()
 </code></pre>
 <p><strong>用 <code>WeakMap</code> 按作用域所有权分组</strong>——所以两个不同的 agent 可以各自挂一个叫 <code>github</code> 的 MCP 服务器，互不干扰。这正是第 2 章 Cordis scope 机制的应用。</p>
 <h3 id="两种传输">两种传输</h3>
-<p><code>Config</code> 是一个联合（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L136"><code>index.ts:136</code></a>）：</p>
+<p><code>Config</code> 是一个联合（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L136" target="_blank"><code>index.ts:136</code></a>）：</p>
 <table>
 <thead>
 <tr>
@@ -130,8 +531,7 @@ const activeServerNames = new WeakMap&lt;object, Set&lt;string&gt;&gt;()
 <th>用途</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>'stdio'</code></td>
 <td>起一个子进程，走标准输入输出</td>
 </tr>
@@ -139,19 +539,18 @@ const activeServerNames = new WeakMap&lt;object, Set&lt;string&gt;&gt;()
 <td><code>'streamable-http'</code></td>
 <td>连一个 HTTP/SSE 端点</td>
 </tr>
-</tbody>
-</table>
-<p><code>stdio</code> 的字段里有一条呼应第 9 章的（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L75-L76"><code>index.ts:75-76</code></a>）：</p>
-<pre><code class="language-ts">/** Extra env vars merged on top of scrubbed ambient env. */
-env: Record&lt;string, string&gt;
+</tbody></table>
+<p><code>stdio</code> 的字段里有一条呼应第 9 章的（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L75-L76" target="_blank"><code>index.ts:75-76</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/** Extra env vars merged on top of scrubbed ambient env. */</span>
+<span class="hljs-attr">env</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">string</span>&gt;
 </code></pre>
 <p><strong>"scrubbed ambient env"</strong> —— 用的就是第 9 章那个 <code>scrubbedParentEnv()</code>。<strong>MCP 子进程不会自动继承 <code>DEEPSEEK_API_KEY</code></strong>，想传必须显式写进 <code>env</code>。</p>
 <h3 id="eager-与-on-demand一个真实的扩展性问题"><code>eager</code> 与 <code>on-demand</code>：一个真实的扩展性问题</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L93-L96"><code>index.ts:93-96</code></a>：</p>
-<pre><code class="language-ts">/** `on-demand` lists the server's tools for agents to load instead of registering them (default `eager`). */
-toolLoading: 'eager' | 'on-demand'
-/** Maximum characters of each tool's summary in an on-demand server's prompt catalog (default 160). */
-catalogDescriptionMaxLength: number
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L93-L96" target="_blank"><code>index.ts:93-96</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/** `on-demand` lists the server's tools for agents to load instead of registering them (default `eager`). */</span>
+<span class="hljs-attr">toolLoading</span>: <span class="hljs-string">'eager'</span> | <span class="hljs-string">'on-demand'</span>
+<span class="hljs-comment">/** Maximum characters of each tool's summary in an on-demand server's prompt catalog (default 160). */</span>
+<span class="hljs-attr">catalogDescriptionMaxLength</span>: <span class="hljs-built_in">number</span>
 </code></pre>
 <table>
 <thead>
@@ -161,8 +560,7 @@ catalogDescriptionMaxLength: number
 <th>代价</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>eager</code></td>
 <td><strong>每个工具的完整 schema</strong></td>
 <td>每次请求都带全部 schema 的 token</td>
@@ -172,52 +570,51 @@ catalogDescriptionMaxLength: number
 <td><strong>一份摘要目录</strong>（每个工具 ≤160 字符）</td>
 <td>需要一次加载动作</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>这直接对应第 7 章那条 token 效应说明："Schema tokens repeat on every request"。<strong>一个装了 50 个工具的 MCP 服务器在 <code>eager</code> 模式下会让每次请求都背上 50 份 schema。</strong> <code>on-demand</code> 就是为这个场景准备的缓解手段——把"完整定义"换成一个"索引"。</p>
 <h3 id="安全相关的三条">安全相关的三条</h3>
-<p><strong>① 凭据模板（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L85-L86"><code>index.ts:85-86</code></a>）</strong>：</p>
-<pre><code class="language-ts">/** Resolve `${credential:…}` in transport strings at runtime and redact resolved values from diagnostics (default false). */
-expandTemplates: boolean
+<p><strong>① 凭据模板（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L85-L86" target="_blank"><code>index.ts:85-86</code></a>）</strong>：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/** Resolve `${credential:…}` in transport strings at runtime and redact resolved values from diagnostics (default false). */</span>
+<span class="hljs-attr">expandTemplates</span>: <span class="hljs-built_in">boolean</span>
 </code></pre>
 <p><strong>解析出来的值会从诊断信息里被抹掉</strong>——呼应第 9 章 §9.9 的 credentials 设计（只传引用、按操作解析、UI 安全视图）。</p>
-<p><strong>② OAuth 与 Authorization header 互斥（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L152-L154"><code>index.ts:152-154</code></a>）</strong>：</p>
-<pre><code class="language-ts">if (hasOAuthWithAuthorizationHeader(config)) {
-  throw new Error('MCP OAuth and an Authorization header cannot be configured together')
+<p><strong>② OAuth 与 Authorization header 互斥（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L152-L154" target="_blank"><code>index.ts:152-154</code></a>）</strong>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">if</span> (<span class="hljs-title function_">hasOAuthWithAuthorizationHeader</span>(config)) {
+  <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">'MCP OAuth and an Authorization header cannot be configured together'</span>)
 }
 </code></pre>
 <p><strong>两个凭据来源同时配置是配置错误，直接拒绝</strong>——而不是让其中一个悄悄生效。</p>
-<p><strong>③ 服务器指令的字节上限（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L89-L90"><code>index.ts:89-90</code></a>）</strong>：</p>
-<pre><code class="language-ts">/** Maximum UTF-8 bytes of attributed server instructions (default 32768). */
-maxInstructionBytes?: number
+<p><strong>③ 服务器指令的字节上限（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L89-L90" target="_blank"><code>index.ts:89-90</code></a>）</strong>：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/** Maximum UTF-8 bytes of attributed server instructions (default 32768). */</span>
+<span class="hljs-attr">maxInstructionBytes</span>?: <span class="hljs-built_in">number</span>
 </code></pre>
 <p>MCP 服务器可以附带"指令"文本，这些会进模型上下文。<strong>给它一个 32KB 上限</strong>，防止一个服务器把提示词撑爆。（第 8 章那套"有界 + 如实报告"的模式又一次出现。）</p>
 <h3 id="一个-cordis-细节">一个 Cordis 细节</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L143-L151"><code>index.ts:143-151</code></a>：</p>
-<pre><code class="language-ts">/**
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L143-L151" target="_blank"><code>index.ts:143-151</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/**
  * Connect one MCP server and publish its initial tool generation before activation.
  * This entry remains explicitly `async`: Cordis treats a prototype-bearing
  * ordinary function as a constructor, whose returned Promise is not startup work.
- */
-export async function apply(ctx: Context, config: Config): Promise&lt;void&gt; {
+ */</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">apply</span>(<span class="hljs-params"><span class="hljs-attr">ctx</span>: <span class="hljs-title class_">Context</span>, <span class="hljs-attr">config</span>: <span class="hljs-title class_">Config</span></span>): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-built_in">void</span>&gt; {
 </code></pre>
-<p><strong>为什么必须显式写 <code>async</code>？</strong> 因为 Cordis 判定"这是不是构造函数"靠的是<strong>有没有 <code>prototype</code></strong>（第 2 章 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/utils.ts#L83-L90"><code>utils.ts:83-90</code></a> 的 <code>isConstructor</code>）。一个普通函数有 <code>prototype</code>，Cordis 会用 <code>new</code> 调用它——这时返回的 Promise <strong>不会被当成启动工作</strong>，于是"连接失败"就不会阻止插件激活。</p>
+<p><strong>为什么必须显式写 <code>async</code>？</strong> 因为 Cordis 判定"这是不是构造函数"靠的是<strong>有没有 <code>prototype</code></strong>（第 2 章 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/utils.ts#L83-L90" target="_blank"><code>utils.ts:83-90</code></a> 的 <code>isConstructor</code>）。一个普通函数有 <code>prototype</code>，Cordis 会用 <code>new</code> 调用它——这时返回的 Promise <strong>不会被当成启动工作</strong>，于是"连接失败"就不会阻止插件激活。</p>
 <p><strong>加 <code>async</code> 去掉 <code>prototype</code>，插件才会被当作函数插件调用并 await 它的返回值。</strong> 这是一个非常容易踩的坑，代码里专门写了两行注释。</p>
 <h3 id="加载期-fail-loud">加载期 fail loud</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L158-L161"><code>index.ts:158-161</code></a>：</p>
-<pre><code class="language-ts">// Fail loud at load: reconnect misconfiguration (including programmatic
-// construction that bypassed Schemastery) rejects THIS instance before any
-// effect registers.
-const reconnect = resolveReconnectPolicy(config.reconnect, `mcp-client(${config.serverName}): reconnect`)
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L158-L161" target="_blank"><code>index.ts:158-161</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">// Fail loud at load: reconnect misconfiguration (including programmatic</span>
+<span class="hljs-comment">// construction that bypassed Schemastery) rejects THIS instance before any</span>
+<span class="hljs-comment">// effect registers.</span>
+<span class="hljs-keyword">const</span> reconnect = <span class="hljs-title function_">resolveReconnectPolicy</span>(config.<span class="hljs-property">reconnect</span>, <span class="hljs-string">`mcp-client(<span class="hljs-subst">${config.serverName}</span>): reconnect`</span>)
 </code></pre>
 <p>两条信息：</p>
 <ol>
 <li><strong>配置错误在加载时拒绝，且在任何 effect 注册之前</strong>——不会留下半个插件。</li>
 <li><strong>连"绕过 Schemastery 的程序化构造"也覆盖</strong>——因为运行时校验不能只依赖 schema 层。</li>
 </ol>
-<p><code>failOnStartupError</code> 则是更激进的选项（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L87-L88"><code>index.ts:87-88</code></a>）：<strong>首次连接或工具同步失败就判定插件激活失败</strong>。默认为 false，意味着"服务器暂时连不上"不会让整个 profile 起不来。</p>
+<p><code>failOnStartupError</code> 则是更激进的选项（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-client/src/index.ts#L87-L88" target="_blank"><code>index.ts:87-88</code></a>）：<strong>首次连接或工具同步失败就判定插件激活失败</strong>。默认为 false，意味着"服务器暂时连不上"不会让整个 profile 起不来。</p>
 <h3 id="mcp-manager-vs-mcp-client"><code>mcp-manager</code> vs <code>mcp-client</code></h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-manager/README.md#L30-L33"><code>mcp-manager/README.md:30-33</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/mcp/mcp-manager/README.md#L30-L33" target="_blank"><code>mcp-manager/README.md:30-33</code></a>：</p>
 <table>
 <thead>
 <tr>
@@ -225,8 +622,7 @@ const reconnect = resolveReconnectPolicy(config.reconnect, `mcp-client(${config.
 <th>何时用</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>mcp-client</code> 直接作为 <code>cordis.yml</code> 行</td>
 <td>部署把服务器<strong>固定在组合里</strong>，或服务器属于<strong>某一个 agent preset</strong></td>
 </tr>
@@ -234,19 +630,18 @@ const reconnect = resolveReconnectPolicy(config.reconnect, `mcp-client(${config.
 <td><code>mcp-manager</code></td>
 <td>服务器集合<strong>运行时变化</strong>（设置编辑增删改）</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>而且 manager <strong>只管全局面</strong>："the manager governs the global plane only"。</p>
-<hr />
+<hr>
 <h2 id="113-skill分层注册表没有-ttl">11.3 <code>skill</code>：分层注册表，没有 TTL</h2>
 <h3 id="职责分离">职责分离</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L82"><code>skill/README.md:82</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L82" target="_blank"><code>skill/README.md:82</code></a>：</p>
 <blockquote>
 <p>The package is built on one separation: <strong>the registry owns merging, winning resolution, and validation</strong>, while <strong>providers own where skills come from</strong>. A provider is a borrowed same-process object with a <code>list()</code> that returns candidates and a <code>get()</code> that loads a body; <strong>the registry never inspects skill content beyond validating its semantic fields</strong>.</p>
 </blockquote>
 <p><strong>注册表不碰内容</strong>——只校验语义字段（名字、描述、调用布尔、provider 归属）。</p>
 <h3 id="分层与胜出">分层与胜出</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L84"><code>README.md:84</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L84" target="_blank"><code>README.md:84</code></a>：</p>
 <blockquote>
 <p>The registry is <strong>host + per-scope layered</strong>, <strong>the shape the tools registry established</strong>: a registration is filed into the layer of its calling context's scope... A read merges the global layer with the viewing scope's chain; <strong>the nearest layer wins a duplicate name outright</strong>, and <strong>within one layer duplicates resolve by rank, provider registration order, then provider-local order</strong>.</p>
 </blockquote>
@@ -259,7 +654,7 @@ const reconnect = resolveReconnectPolicy(config.reconnect, `mcp-client(${config.
 </ol>
 <p>每一步都是<strong>确定性的</strong>，所以同名冲突的结果不依赖时机。</p>
 <h3 id="四种调用策略">四种调用策略</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L57-L62"><code>README.md:57-62</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L57-L62" target="_blank"><code>README.md:57-62</code></a>：</p>
 <table>
 <thead>
 <tr>
@@ -269,8 +664,7 @@ const reconnect = resolveReconnectPolicy(config.reconnect, `mcp-client(${config.
 <th>用户命令</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>✅</td>
 <td>✅</td>
 <td>包含</td>
@@ -294,15 +688,14 @@ const reconnect = resolveReconnectPolicy(config.reconnect, `mcp-client(${config.
 <td>排除</td>
 <td>排除</td>
 </tr>
-</tbody>
-</table>
-<p>注释说明了为什么要保留全部四种（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L55"><code>README.md:55</code></a>）：</p>
+</tbody></table>
+<p>注释说明了为什么要保留全部四种（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L55" target="_blank"><code>README.md:55</code></a>）：</p>
 <blockquote>
 <p>The registry keeps <strong>all four combinations</strong>, so <strong>one discovery result can serve both surfaces without conflating their catalogs</strong>.</p>
 </blockquote>
 <p><strong>一次发现服务两个表面，但不混淆它们的目录。</strong> 模型看到的目录和用户在斜杠命令里看到的目录是<strong>同一份数据的两个视图</strong>——但各自过滤。</p>
 <h3 id="没有-ttl失效靠显式信号">没有 TTL：失效靠显式信号</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L102"><code>README.md:102</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L102" target="_blank"><code>README.md:102</code></a>：</p>
 <blockquote>
 <p>The registry has <strong>no TTL</strong>: only a provider calling its registration-scoped <code>invalidate()</code>, or a runtime registration or disposal, clears completed catalogs. Each invalidation <strong>bumps a revision</strong>, clears the cache, and emits the <strong>unfiltered</strong> <code>skills/change</code> event.</p>
 </blockquote>
@@ -311,13 +704,13 @@ const reconnect = resolveReconnectPolicy(config.reconnect, `mcp-client(${config.
 <li>provider 主动调 <code>invalidate()</code>；</li>
 <li>或者运行时注册/销毁触发。</li>
 </ul>
-<p>而且 <code>invalidate()</code> 有一条防串扰的约束（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L102"><code>README.md:102</code></a>）：</p>
+<p>而且 <code>invalidate()</code> 有一条防串扰的约束（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L102" target="_blank"><code>README.md:102</code></a>）：</p>
 <blockquote>
 <p><code>invalidate()</code> takes effect <strong>only while the exact registration that received it is still active</strong>, so <strong>a late callback cannot disturb a replacement provider with the same name</strong>.</p>
 </blockquote>
 <p><strong>晚到的回调不能让同名的替代 provider 失效</strong>——这是第 2 章 Cordis effect 生命周期绑定的直接应用。</p>
 <h3 id="定义从不缓存">定义从不缓存</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L98"><code>README.md:98</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L98" target="_blank"><code>README.md:98</code></a>：</p>
 <blockquote>
 <p>Definitions are <strong>never cached</strong> — <strong>every load asks the provider for the current body</strong>.</p>
 </blockquote>
@@ -328,7 +721,7 @@ const reconnect = resolveReconnectPolicy(config.reconnect, `mcp-client(${config.
 </blockquote>
 <p><strong>如果加载回来的技能名字和选中候选不一致</strong>（典型情况：文件在发现和加载之间被改了名），就<strong>作废整个目录缓存</strong>，下次重新发现。</p>
 <h3 id="缓存的两个边界">缓存的两个边界</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L94"><code>README.md:94</code></a> 有两处很细的规则：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L94" target="_blank"><code>README.md:94</code></a> 有两处很细的规则：</p>
 <p><strong>① 带 <code>environment</code> 的查找从不进缓存</strong>：</p>
 <blockquote>
 <p>a lookup that names an <code>environment</code> — the non-local tool environment whose filesystem holds <code>cwd</code> — <strong>is never served from or stored in that cache, because no provider watches another machine's files</strong>.</p>
@@ -339,15 +732,15 @@ const reconnect = resolveReconnectPolicy(config.reconnect, `mcp-client(${config.
 <p>an in-flight collection <strong>retries once</strong> when a provider or runtime mutation bumps the revision mid-read, and <strong>a second change returns the latest candidates as an incomplete, uncached observation</strong>.</p>
 </blockquote>
 <p><strong>重试一次，第二次就放弃并把结果标记为"不完整、未缓存"</strong>。这个模式（第 10 章的 <code>TEAM_TASK_PERSISTENCE_UNCONFIRMED</code> 也是同一思路）体现了 DSH 的一贯做法：<strong>与其猜一个可能错的答案，不如把"不确定"如实交出去。</strong></p>
-<h3 id="不完整观察-确认不存在">不完整观察 ≠ 确认不存在</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L66"><code>README.md:66</code></a>：</p>
+<h3 id="不完整观察--确认不存在">不完整观察 ≠ 确认不存在</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/skill/skill/README.md#L66" target="_blank"><code>README.md:66</code></a>：</p>
 <blockquote>
 <p>A provider that fails discovery is <strong>logged and skipped</strong>, and the observation is reported <strong>incomplete</strong> so consumers can <strong>distinguish failed discovery from confirmed absence</strong>; an explicit incomplete observation still contributes its candidates.</p>
 </blockquote>
 <p><strong>"我发现失败了"和"我确认它不存在"是两件事。</strong> 前者不能当成后者——否则一个暂时挂掉的 provider 会让模型以为"这些技能根本没有"。</p>
-<hr />
+<hr>
 <h2 id="114-web七条选择规则没有隐藏优先级">11.4 <code>web</code>：七条选择规则，没有隐藏优先级</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/web/web/src/index.ts#L91-L103"><code>web/src/index.ts:91-103</code></a> 把选择语义完整列成了一张表：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/web/web/src/index.ts#L91-L103" target="_blank"><code>web/src/index.ts:91-103</code></a> 把选择语义完整列成了一张表：</p>
 <blockquote>
 <p>Selection semantics (<strong>resolved at execution time, never order-dependent</strong>):</p>
 <ul>
@@ -363,26 +756,26 @@ const reconnect = resolveReconnectPolicy(config.reconnect, `mcp-client(${config.
 <p>三个值得注意的设计点：</p>
 <p><strong>①「已配置但不可用」不等于「已配置但没注册」</strong>——两个不同的码。前者是"provider 在，但它现在不能干活"（比如缺凭据）；后者是"provider 根本没装"。<strong>排查方向完全不同。</strong></p>
 <p><strong>② 多个可用 provider 且没配置时，报歧义而不是随便挑一个。</strong> 这和第 7 章 <code>restrict</code> 的 allow 必须已继承、第 8 章 <code>complete</code> 段多于一个就报错是同一个取向：<strong>配置歧义必须显式解决，不能静默猜。</strong></p>
-<p><strong>③ DeepSeek 路由偏好</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/web/web/src/index.ts#L57-L67"><code>index.ts:57-67</code></a>）：</p>
-<pre><code class="language-ts">const DEEPSEEK_MODEL_ROUTES: ReadonlySet&lt;string&gt; = new Set(['deepseek-official', 'deepseek-account'])
-/** Search provider preferred for a model request on a DeepSeek model route while none is configured: DeepSeek
- * Messages search, which DeepSeek serves without a per-search charge. */
-const DEEPSEEK_ROUTE_SEARCH_PROVIDER = 'deepseek-official'
+<p><strong>③ DeepSeek 路由偏好</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/web/web/src/index.ts#L57-L67" target="_blank"><code>index.ts:57-67</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> <span class="hljs-attr">DEEPSEEK_MODEL_ROUTES</span>: <span class="hljs-title class_">ReadonlySet</span>&lt;<span class="hljs-built_in">string</span>&gt; = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>([<span class="hljs-string">'deepseek-official'</span>, <span class="hljs-string">'deepseek-account'</span>])
+<span class="hljs-comment">/** Search provider preferred for a model request on a DeepSeek model route while none is configured: DeepSeek
+ * Messages search, which DeepSeek serves without a per-search charge. */</span>
+<span class="hljs-keyword">const</span> <span class="hljs-variable constant_">DEEPSEEK_ROUTE_SEARCH_PROVIDER</span> = <span class="hljs-string">'deepseek-official'</span>
 </code></pre>
 <p><strong>在 DeepSeek 模型路由上默认用 DeepSeek 自己的搜索</strong>，理由写得很直白：<strong>"without a per-search charge"</strong>。这是一个把成本考虑固化进默认值的例子——但<strong>只在没有显式配置时生效</strong>。</p>
 <h3 id="为什么强调不是隐藏优先级链">为什么强调"不是隐藏优先级链"</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/web/web/src/index.ts#L105-L113"><code>index.ts:105-113</code></a>：</p>
-<pre><code class="language-ts">/**
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/web/web/src/index.ts#L105-L113" target="_blank"><code>index.ts:105-113</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/**
  * Provider selection config. Operational env overrides feed the SAME fields:
  * `$DSH_WEB_SEARCH_PROVIDER` / `$DSH_WEB_FETCH_PROVIDER` are equivalent to
  * `searchProvider` / `fetchProvider` and are NOT a hidden priority chain.
- */
-static Config = z.object({
-  searchProvider: z.string().volatile(),
-  fetchProvider: z.string().volatile(),
+ */</span>
+<span class="hljs-keyword">static</span> <span class="hljs-title class_">Config</span> = z.<span class="hljs-title function_">object</span>({
+  <span class="hljs-attr">searchProvider</span>: z.<span class="hljs-title function_">string</span>().<span class="hljs-title function_">volatile</span>(),
+  <span class="hljs-attr">fetchProvider</span>: z.<span class="hljs-title function_">string</span>().<span class="hljs-title function_">volatile</span>(),
 })
 </code></pre>
-<p>以及类注释里同一条（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/web/web/src/index.ts#L73-L75"><code>index.ts:73-75</code></a>）：</p>
+<p>以及类注释里同一条（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/web/web/src/index.ts#L73-L75" target="_blank"><code>index.ts:73-75</code></a>）：</p>
 <blockquote>
 <p>Each operation reads the current value, so a settings change applies to the next search or fetch <strong>without remounting the service</strong>. <strong>Operational overrides such as environment variables must feed these same fields rather than introduce a hidden priority chain.</strong></p>
 </blockquote>
@@ -394,8 +787,7 @@ static Config = z.object({
 <th>后果</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>环境变量当作额外优先级层</td>
 <td>用户改了设置却不生效，<strong>因为环境变量在上面</strong>；排查时看不到</td>
 </tr>
@@ -403,48 +795,47 @@ static Config = z.object({
 <td>环境变量写同一字段（DSH 的选择）</td>
 <td>谁最后写谁生效，<strong>行为只有一个来源</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>"隐藏优先级链"是最难排查的一类配置 bug</strong>——DSH 明确禁止它。</p>
 <p>注意 <code>z.string().volatile()</code>：<code>volatile</code> 表示这个值<strong>运行时可变</strong>——所以"改设置即时生效，不用重挂服务"。</p>
-<hr />
+<hr>
 <h2 id="115-lsp全或无的扩展名路由表">11.5 <code>lsp</code>：全或无的扩展名路由表</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/lsp/lsp/src/index.ts#L101-L148"><code>lsp/src/index.ts:101-148</code></a>。注册一个语言服务器 provider 要经过<strong>五道校验</strong>，然后才做一次原子变更：</p>
-<pre><code class="language-ts">registerProvider(provider: LspProvider): () =&gt; void {
-  // Validate and conflict-check everything BEFORE any mutation: an invalid or conflicting
-  // registration must publish nothing (fail-loud, all-or-nothing).
-  const id = provider.id
-  if (id.trim() === '') throw new LspError('...', 'LSP_INVALID_PROVIDER')
-  if (this.providerIds.has(id)) throw new LspError('...', 'LSP_CONFLICT')
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/lsp/lsp/src/index.ts#L101-L148" target="_blank"><code>lsp/src/index.ts:101-148</code></a>。注册一个语言服务器 provider 要经过<strong>五道校验</strong>，然后才做一次原子变更：</p>
+<pre><code class="lang-ts"><span class="hljs-title function_">registerProvider</span>(<span class="hljs-attr">provider</span>: <span class="hljs-title class_">LspProvider</span>): <span class="hljs-function">() =&gt;</span> <span class="hljs-built_in">void</span> {
+  <span class="hljs-comment">// Validate and conflict-check everything BEFORE any mutation: an invalid or conflicting</span>
+  <span class="hljs-comment">// registration must publish nothing (fail-loud, all-or-nothing).</span>
+  <span class="hljs-keyword">const</span> id = provider.<span class="hljs-property">id</span>
+  <span class="hljs-keyword">if</span> (id.<span class="hljs-title function_">trim</span>() === <span class="hljs-string">''</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LspError</span>(<span class="hljs-string">'...'</span>, <span class="hljs-string">'LSP_INVALID_PROVIDER'</span>)
+  <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-property">providerIds</span>.<span class="hljs-title function_">has</span>(id)) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LspError</span>(<span class="hljs-string">'...'</span>, <span class="hljs-string">'LSP_CONFLICT'</span>)
 
-  const entries = Object.entries(provider.extensionToLanguage)
-  if (entries.length === 0) throw new LspError('...', 'LSP_INVALID_PROVIDER')
+  <span class="hljs-keyword">const</span> entries = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">entries</span>(provider.<span class="hljs-property">extensionToLanguage</span>)
+  <span class="hljs-keyword">if</span> (entries.<span class="hljs-property">length</span> === <span class="hljs-number">0</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LspError</span>(<span class="hljs-string">'...'</span>, <span class="hljs-string">'LSP_INVALID_PROVIDER'</span>)
 
-  const pending = new Map&lt;string, Route&gt;()
-  for (const [rawExt, languageId] of entries) {
-    const ext = normalizeExtension(rawExt)
-    if (!EXTENSION_PATTERN.test(ext)) throw new LspError('...', 'LSP_INVALID_PROVIDER')
-    if (languageId.trim() === '') throw new LspError('...', 'LSP_INVALID_PROVIDER')
-    if (pending.has(ext)) throw new LspError('...', 'LSP_INVALID_PROVIDER')      // ← provider 内重复
-    pending.set(ext, { provider, languageId })
+  <span class="hljs-keyword">const</span> pending = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-title class_">Route</span>&gt;()
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [rawExt, languageId] <span class="hljs-keyword">of</span> entries) {
+    <span class="hljs-keyword">const</span> ext = <span class="hljs-title function_">normalizeExtension</span>(rawExt)
+    <span class="hljs-keyword">if</span> (!<span class="hljs-variable constant_">EXTENSION_PATTERN</span>.<span class="hljs-title function_">test</span>(ext)) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LspError</span>(<span class="hljs-string">'...'</span>, <span class="hljs-string">'LSP_INVALID_PROVIDER'</span>)
+    <span class="hljs-keyword">if</span> (languageId.<span class="hljs-title function_">trim</span>() === <span class="hljs-string">''</span>) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LspError</span>(<span class="hljs-string">'...'</span>, <span class="hljs-string">'LSP_INVALID_PROVIDER'</span>)
+    <span class="hljs-keyword">if</span> (pending.<span class="hljs-title function_">has</span>(ext)) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LspError</span>(<span class="hljs-string">'...'</span>, <span class="hljs-string">'LSP_INVALID_PROVIDER'</span>)      <span class="hljs-comment">// ← provider 内重复</span>
+    pending.<span class="hljs-title function_">set</span>(ext, { provider, languageId })
   }
-  for (const ext of pending.keys()) {
-    if (this.routes.has(ext)) throw new LspError('...', 'LSP_CONFLICT')          // ← 跨 provider 冲突
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> ext <span class="hljs-keyword">of</span> pending.<span class="hljs-title function_">keys</span>()) {
+    <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-property">routes</span>.<span class="hljs-title function_">has</span>(ext)) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">LspError</span>(<span class="hljs-string">'...'</span>, <span class="hljs-string">'LSP_CONFLICT'</span>)          <span class="hljs-comment">// ← 跨 provider 冲突</span>
   }
 
-  // All checks passed: reserve id and every extension in one lifecycle controller so disposal
-  // releases them together.
-  const dispose = this.ctx.effect(function* (this: Lsp) { ... }, 'lsp.registerProvider()')
+  <span class="hljs-comment">// All checks passed: reserve id and every extension in one lifecycle controller so disposal</span>
+  <span class="hljs-comment">// releases them together.</span>
+  <span class="hljs-keyword">const</span> dispose = <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>.<span class="hljs-title function_">effect</span>(<span class="hljs-keyword">function</span>* (<span class="hljs-attr">this</span>: <span class="hljs-title class_">Lsp</span>) { ... }, <span class="hljs-string">'lsp.registerProvider()'</span>)
 </code></pre>
 <p><strong>"must publish nothing (fail-loud, all-or-nothing)"</strong> —— 一个 provider 映射 30 个扩展名，第 30 个冲突了，前 29 个也<strong>不能</strong>注册进去。否则状态就是半坏的。</p>
-<p>扩展名归一化（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/lsp/lsp/src/index.ts#L71-L78"><code>index.ts:71-78</code></a>）：</p>
-<pre><code class="language-ts">export function finalExtension(filePath: string): string {
-  const lastSlash = Math.max(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\'))
-  const base = lastSlash &gt;= 0 ? filePath.slice(lastSlash + 1) : filePath
-  const dot = base.lastIndexOf('.')
-  // dot &lt;= 0 covers both &quot;no dot&quot; (-1) and a leading-dot dotfile (0): neither has an extension.
-  if (dot &lt;= 0) return ''
-  return base.slice(dot).toLowerCase()
+<p>扩展名归一化（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/lsp/lsp/src/index.ts#L71-L78" target="_blank"><code>index.ts:71-78</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">finalExtension</span>(<span class="hljs-params"><span class="hljs-attr">filePath</span>: <span class="hljs-built_in">string</span></span>): <span class="hljs-built_in">string</span> {
+  <span class="hljs-keyword">const</span> lastSlash = <span class="hljs-title class_">Math</span>.<span class="hljs-title function_">max</span>(filePath.<span class="hljs-title function_">lastIndexOf</span>(<span class="hljs-string">'/'</span>), filePath.<span class="hljs-title function_">lastIndexOf</span>(<span class="hljs-string">'\\'</span>))
+  <span class="hljs-keyword">const</span> base = lastSlash &gt;= <span class="hljs-number">0</span> ? filePath.<span class="hljs-title function_">slice</span>(lastSlash + <span class="hljs-number">1</span>) : filePath
+  <span class="hljs-keyword">const</span> dot = base.<span class="hljs-title function_">lastIndexOf</span>(<span class="hljs-string">'.'</span>)
+  <span class="hljs-comment">// dot &lt;= 0 covers both "no dot" (-1) and a leading-dot dotfile (0): neither has an extension.</span>
+  <span class="hljs-keyword">if</span> (dot &lt;= <span class="hljs-number">0</span>) <span class="hljs-keyword">return</span> <span class="hljs-string">''</span>
+  <span class="hljs-keyword">return</span> base.<span class="hljs-title function_">slice</span>(dot).<span class="hljs-title function_">toLowerCase</span>()
 }
 </code></pre>
 <p>三个细节：</p>
@@ -454,35 +845,35 @@ static Config = z.object({
 <li><strong><code>.bashrc</code> → <code>''</code></strong>（注释解释了 <code>dot &lt;= 0</code> 同时覆盖"没有点"和"点在最前"两种情况）。</li>
 <li><strong>同时按 <code>/</code> 和 <code>\</code> 切</strong>——"a caller's path separator does not change the result"。</li>
 </ul>
-<p><code>EXTENSION_PATTERN = /^\.[^./\\]+$/</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/lsp/lsp/src/index.ts#L81"><code>index.ts:81</code></a>）再从反面挡住"扩展名里还带斜杠"这种畸形输入。</p>
-<p>而 id 和全部扩展名在<strong>一个 <code>ctx.effect</code> 生命周期控制器</strong>里预留（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/lsp/lsp/src/index.ts#L141-L148"><code>index.ts:141-148</code></a>），disposal 一起释放——这样"路由表里有路由但 provider 已经没了"这种状态不可能出现。</p>
-<hr />
-<h2 id="116-attachment耐久身份-先验证后写-只读投影">11.6 <code>attachment</code>：耐久身份 + 先验证后写 + 只读投影</h2>
+<p><code>EXTENSION_PATTERN = /^\.[^./\\]+$/</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/lsp/lsp/src/index.ts#L81" target="_blank"><code>index.ts:81</code></a>）再从反面挡住"扩展名里还带斜杠"这种畸形输入。</p>
+<p>而 id 和全部扩展名在<strong>一个 <code>ctx.effect</code> 生命周期控制器</strong>里预留（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/lsp/lsp/src/index.ts#L141-L148" target="_blank"><code>index.ts:141-148</code></a>），disposal 一起释放——这样"路由表里有路由但 provider 已经没了"这种状态不可能出现。</p>
+<hr>
+<h2 id="116-attachment耐久身份--先验证后写--只读投影">11.6 <code>attachment</code>：耐久身份 + 先验证后写 + 只读投影</h2>
 <p>这个包是第 4 章 <code>ImageBlock</code> / <code>FileBlock</code> 设计的另一半。</p>
 <h3 id="先全验证后全写">先全验证，后全写</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment/attachment/src/index.ts#L93-L123"><code>attachment/src/index.ts:93-123</code></a>：</p>
-<pre><code class="language-ts">/**
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment/attachment/src/index.ts#L93-L123" target="_blank"><code>attachment/src/index.ts:93-123</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/**
  * Validate one ordered image batch before committing any member.
  * **Validation failures start no writes**; storage failures return **no partial
  * references**, although already published content-addressed objects may stay
  * unreachable until a future retention policy collects them.
- */
-protected validateImageBatch(inputs: readonly SaveImageAttachment[]): void {
-  const limits = this.imageLimits
-  assertMessageImages(limits, inputs.length, inputs.reduce((sum, input) =&gt; sum + input.data.byteLength, 0))
-  for (const input of inputs) {
-    if (!limits.mediaTypes.includes(input.mediaType)) {
-      throw new AttachmentError(`Image type ${input.mediaType} is not accepted by this deployment.`, 'UNSUPPORTED_IMAGE_TYPE')
+ */</span>
+<span class="hljs-keyword">protected</span> <span class="hljs-title function_">validateImageBatch</span>(<span class="hljs-attr">inputs</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-title class_">SaveImageAttachment</span>[]): <span class="hljs-built_in">void</span> {
+  <span class="hljs-keyword">const</span> limits = <span class="hljs-variable language_">this</span>.<span class="hljs-property">imageLimits</span>
+  <span class="hljs-title function_">assertMessageImages</span>(limits, inputs.<span class="hljs-property">length</span>, inputs.<span class="hljs-title function_">reduce</span>(<span class="hljs-function">(<span class="hljs-params">sum, input</span>) =&gt;</span> sum + input.<span class="hljs-property">data</span>.<span class="hljs-property">byteLength</span>, <span class="hljs-number">0</span>))
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> input <span class="hljs-keyword">of</span> inputs) {
+    <span class="hljs-keyword">if</span> (!limits.<span class="hljs-property">mediaTypes</span>.<span class="hljs-title function_">includes</span>(input.<span class="hljs-property">mediaType</span>)) {
+      <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">AttachmentError</span>(<span class="hljs-string">`Image type <span class="hljs-subst">${input.mediaType}</span> is not accepted by this deployment.`</span>, <span class="hljs-string">'UNSUPPORTED_IMAGE_TYPE'</span>)
     }
   }
 }
 
-async saveImages(inputs: readonly SaveImageAttachment[]): Promise&lt;readonly ImageAttachmentRef[]&gt; {
-  this.validateImageBatch(inputs)                    // ① 批量限制（数量 + 总字节 + 类型）
-  for (const input of inputs) await this.validateImage(input)   // ② 逐个完全解码
-  const refs: ImageAttachmentRef[] = []
-  for (const input of inputs) refs.push(await this.saveImage(input))  // ③ 才开始写
-  return refs
+<span class="hljs-keyword">async</span> <span class="hljs-title function_">saveImages</span>(<span class="hljs-attr">inputs</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-title class_">SaveImageAttachment</span>[]): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-keyword">readonly</span> <span class="hljs-title class_">ImageAttachmentRef</span>[]&gt; {
+  <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">validateImageBatch</span>(inputs)                    <span class="hljs-comment">// ① 批量限制（数量 + 总字节 + 类型）</span>
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> input <span class="hljs-keyword">of</span> inputs) <span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">validateImage</span>(input)   <span class="hljs-comment">// ② 逐个完全解码</span>
+  <span class="hljs-keyword">const</span> <span class="hljs-attr">refs</span>: <span class="hljs-title class_">ImageAttachmentRef</span>[] = []
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> input <span class="hljs-keyword">of</span> inputs) refs.<span class="hljs-title function_">push</span>(<span class="hljs-keyword">await</span> <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">saveImage</span>(input))  <span class="hljs-comment">// ③ 才开始写</span>
+  <span class="hljs-keyword">return</span> refs
 }
 </code></pre>
 <p><strong>三段式</strong>：批量限制 → 逐个解码验证 → 才写。注释点出了两个失败语义的差别：</p>
@@ -493,8 +884,7 @@ async saveImages(inputs: readonly SaveImageAttachment[]): Promise&lt;readonly Im
 <th>结果</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>验证失败</strong></td>
 <td><strong>一次写都没发生</strong></td>
 </tr>
@@ -502,67 +892,66 @@ async saveImages(inputs: readonly SaveImageAttachment[]): Promise&lt;readonly Im
 <td><strong>存储失败</strong></td>
 <td>不返回部分引用（但已发布的内容寻址对象可能暂时不可达）</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>第二句是<strong>诚实的</strong>：内容寻址存储天然可能留下"写进去了但没人引用"的对象。DSH 不假装回滚了它们，而是说明"等将来的保留策略回收"。</p>
 <h3 id="批量限制的两个维度">批量限制的两个维度</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment/attachment/src/index.ts#L66-L74"><code>attachment/src/index.ts:66-74</code></a>：</p>
-<pre><code class="language-ts">function assertMessageImages(limits: ImageAttachmentLimits, count: number, bytes: number): void {
-  if (count &gt; limits.maxImagesPerMessage) {
-    throw new AttachmentError('Image batch exceeds the configured image-count limit.', 'TOO_MANY_IMAGES')
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment/attachment/src/index.ts#L66-L74" target="_blank"><code>attachment/src/index.ts:66-74</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">function</span> <span class="hljs-title function_">assertMessageImages</span>(<span class="hljs-params"><span class="hljs-attr">limits</span>: <span class="hljs-title class_">ImageAttachmentLimits</span>, <span class="hljs-attr">count</span>: <span class="hljs-built_in">number</span>, <span class="hljs-attr">bytes</span>: <span class="hljs-built_in">number</span></span>): <span class="hljs-built_in">void</span> {
+  <span class="hljs-keyword">if</span> (count &gt; limits.<span class="hljs-property">maxImagesPerMessage</span>) {
+    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">AttachmentError</span>(<span class="hljs-string">'Image batch exceeds the configured image-count limit.'</span>, <span class="hljs-string">'TOO_MANY_IMAGES'</span>)
   }
-  if (bytes &gt; limits.maxMessageImageBytes) {
-    throw new AttachmentError('Image batch exceeds the configured aggregate image-byte limit.', 'IMAGES_TOO_LARGE')
+  <span class="hljs-keyword">if</span> (bytes &gt; limits.<span class="hljs-property">maxMessageImageBytes</span>) {
+    <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">AttachmentError</span>(<span class="hljs-string">'Image batch exceeds the configured aggregate image-byte limit.'</span>, <span class="hljs-string">'IMAGES_TOO_LARGE'</span>)
   }
 }
 </code></pre>
 <p><strong>条数和总字节都要限</strong>。只限条数挡不住"一张 100MB 的图"；只限字节挡不住"一万张 1KB 的图"。</p>
-<h3 id="admitpromptcontent编码字节-耐久引用"><code>admitPromptContent</code>：编码字节 → 耐久引用</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment/attachment/src/index.ts#L135-L157"><code>attachment/src/index.ts:135-157</code></a>。这个方法做的是<strong>准入转换</strong>：</p>
-<pre><code class="language-ts">async admitPromptContent(content: readonly AttachmentAdmissionPart[]): Promise&lt;AdmittedPromptContentPart[]&gt; {
-  const encoded = content.filter(isEncodedImage)
-  const stored = content.filter(isStoredImage)
-  // Each upload passed the limits alone; the encoded batch below checks only itself.
-  if (stored.length &gt; 0) {
-    assertMessageImages(this.imageLimits, encoded.length + stored.length, ...)
+<h3 id="admitpromptcontent编码字节--耐久引用"><code>admitPromptContent</code>：编码字节 → 耐久引用</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment/attachment/src/index.ts#L135-L157" target="_blank"><code>attachment/src/index.ts:135-157</code></a>。这个方法做的是<strong>准入转换</strong>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">async</span> <span class="hljs-title function_">admitPromptContent</span>(<span class="hljs-attr">content</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-title class_">AttachmentAdmissionPart</span>[]): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">AdmittedPromptContentPart</span>[]&gt; {
+  <span class="hljs-keyword">const</span> encoded = content.<span class="hljs-title function_">filter</span>(isEncodedImage)
+  <span class="hljs-keyword">const</span> stored = content.<span class="hljs-title function_">filter</span>(isStoredImage)
+  <span class="hljs-comment">// Each upload passed the limits alone; the encoded batch below checks only itself.</span>
+  <span class="hljs-keyword">if</span> (stored.<span class="hljs-property">length</span> &gt; <span class="hljs-number">0</span>) {
+    <span class="hljs-title function_">assertMessageImages</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">imageLimits</span>, encoded.<span class="hljs-property">length</span> + stored.<span class="hljs-property">length</span>, ...)
   }
-  const refs = encoded.length === 0 ? [] : await admitEncodedImages(this, encoded)
-  let next = 0
-  return content.map((part) =&gt; {
-    if (part.type === 'text') return { type: 'text', text: part.text }
-    if (part.type === 'file') return { type: 'file', attachment: part.attachment }
-    if ('attachment' in part) return { type: 'image', attachment: part.attachment }   // 已存储的原样过
-    return { type: 'image', attachment: refs[next++] as ImageAttachmentRef }          // 编码的换成引用
+  <span class="hljs-keyword">const</span> refs = encoded.<span class="hljs-property">length</span> === <span class="hljs-number">0</span> ? [] : <span class="hljs-keyword">await</span> <span class="hljs-title function_">admitEncodedImages</span>(<span class="hljs-variable language_">this</span>, encoded)
+  <span class="hljs-keyword">let</span> next = <span class="hljs-number">0</span>
+  <span class="hljs-keyword">return</span> content.<span class="hljs-title function_">map</span>(<span class="hljs-function">(<span class="hljs-params">part</span>) =&gt;</span> {
+    <span class="hljs-keyword">if</span> (part.<span class="hljs-property">type</span> === <span class="hljs-string">'text'</span>) <span class="hljs-keyword">return</span> { <span class="hljs-attr">type</span>: <span class="hljs-string">'text'</span>, <span class="hljs-attr">text</span>: part.<span class="hljs-property">text</span> }
+    <span class="hljs-keyword">if</span> (part.<span class="hljs-property">type</span> === <span class="hljs-string">'file'</span>) <span class="hljs-keyword">return</span> { <span class="hljs-attr">type</span>: <span class="hljs-string">'file'</span>, <span class="hljs-attr">attachment</span>: part.<span class="hljs-property">attachment</span> }
+    <span class="hljs-keyword">if</span> (<span class="hljs-string">'attachment'</span> <span class="hljs-keyword">in</span> part) <span class="hljs-keyword">return</span> { <span class="hljs-attr">type</span>: <span class="hljs-string">'image'</span>, <span class="hljs-attr">attachment</span>: part.<span class="hljs-property">attachment</span> }   <span class="hljs-comment">// 已存储的原样过</span>
+    <span class="hljs-keyword">return</span> { <span class="hljs-attr">type</span>: <span class="hljs-string">'image'</span>, <span class="hljs-attr">attachment</span>: refs[next++] <span class="hljs-keyword">as</span> <span class="hljs-title class_">ImageAttachmentRef</span> }          <span class="hljs-comment">// 编码的换成引用</span>
   })
 }
 </code></pre>
 <p>关键点：<strong>输入里可能有三种东西</strong>——纯文本、文件引用、图片（又分"已存储的引用"和"刚上传的编码字节"）。方法把<strong>编码字节换成耐久引用</strong>，其它原样通过。</p>
-<p>而"已存储的图片计它当初那次上传的字节"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment/attachment/src/index.ts#L128-L130"><code>index.ts:128-130</code></a>）：</p>
+<p>而"已存储的图片计它当初那次上传的字节"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment/attachment/src/index.ts#L128-L130" target="_blank"><code>index.ts:128-130</code></a>）：</p>
 <blockquote>
 <p>Every image part counts toward <code>maxImagesPerMessage</code> and <code>maxMessageImageBytes</code>; <strong>a stored image counts the bytes of the upload that stored it</strong>.</p>
 </blockquote>
 <p><strong>所以限制是针对"这条消息总共有多少图"，而不是"这次新增了多少字节"。</strong> 否则一条消息可以反复引用同一张大图绕过限制。</p>
 <h3 id="readimage读出来还要再校验"><code>readImage</code>：读出来还要再校验</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment/attachment/src/index.ts#L188-L195"><code>attachment/src/index.ts:188-195</code></a>：</p>
-<pre><code class="language-ts">/**
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment/attachment/src/index.ts#L188-L195" target="_blank"><code>attachment/src/index.ts:188-195</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/**
  * Read one image and **verify its ID, format, byte length, and dimensions against the supplied reference**.
- * @param ref - supplied image reference; name and originalDimensions are preserved **without file verification**.
- * @returns the verified bytes and normalized attachment reference.
- */
-abstract readImage(ref: ImageAttachmentRef, signal?: AbortSignal): Promise&lt;StoredImageAttachment&gt;
+ * <span class="hljs-doctag">@param</span> <span class="hljs-variable">ref</span> - supplied image reference; name and originalDimensions are preserved **without file verification**.
+ * <span class="hljs-doctag">@returns</span> the verified bytes and normalized attachment reference.
+ */</span>
+<span class="hljs-keyword">abstract</span> <span class="hljs-title function_">readImage</span>(<span class="hljs-attr">ref</span>: <span class="hljs-title class_">ImageAttachmentRef</span>, <span class="hljs-attr">signal</span>?: <span class="hljs-title class_">AbortSignal</span>): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">StoredImageAttachment</span>&gt;
 </code></pre>
 <p><strong>校验四个属性</strong>：ID、格式、字节长度、尺寸。</p>
 <p>为什么读出来还要校验？因为<strong>引用是持久数据</strong>——它来自会话日志，可能被篡改、可能来自另一个不兼容的版本、也可能指向被外部替换过的文件。<strong>内容寻址的 ID 就是校验和</strong>，所以"读到的字节算出来的 ID 是否等于引用里的 ID"是一个免费的完整性检查。</p>
 <p>而 <code>name</code> 和 <code>originalDimensions</code> 明确标注 <strong>"without file verification"</strong>——它们只是显示元数据，不参与完整性判断。</p>
 <h3 id="归一化与原始尺寸都保留">归一化与原始尺寸都保留</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment/attachment/src/index.ts#L178-L186"><code>attachment/src/index.ts:178-186</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/attachment/attachment/src/index.ts#L178-L186" target="_blank"><code>attachment/src/index.ts:178-186</code></a>：</p>
 <blockquote>
 <p>The returned reference describes the persisted normalized image. <strong>When normalization reduces the raster, its <code>originalDimensions</code> records the orientation-applied input dimensions.</strong></p>
 </blockquote>
 <p><strong>存储的是归一化后的图，但原始尺寸（应用方向后）也记下来</strong>。这样 UI 可以在不读全图的情况下知道"这张图原本多大"。</p>
-<hr />
-<h2 id="117-document-office-kit">11.7 <code>document</code> / <code>office-kit</code></h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/document/office-kit/README.md"><code>office-kit/README.md</code></a> 提供了六个方法：</p>
+<hr>
+<h2 id="117-document--office-kit">11.7 <code>document</code> / <code>office-kit</code></h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/document/office-kit/README.md" target="_blank"><code>office-kit/README.md</code></a> 提供了六个方法：</p>
 <table>
 <thead>
 <tr>
@@ -570,8 +959,7 @@ abstract readImage(ref: ImageAttachmentRef, signal?: AbortSignal): Promise&lt;St
 <th>操作</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>convert()</code></td>
 <td>Office → PDF（预览用）</td>
 </tr>
@@ -595,21 +983,20 @@ abstract readImage(ref: ImageAttachmentRef, signal?: AbortSignal): Promise&lt;St
 <td><code>openDocument()</code></td>
 <td>在转换队列和缓存之外打开交互式原生文档</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>三条设计细节：</p>
-<p><strong>① 版本守卫</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/document/office-kit/README.md#L39-L40"><code>office-kit/README.md</code></a>）：</p>
+<p><strong>① 版本守卫</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/document/office-kit/README.md#L39-L40" target="_blank"><code>office-kit/README.md</code></a>）：</p>
 <blockquote>
 <p>Callers submit authorized source identity, <strong>version</strong>, optional byte size, a deferred bounded read, and input extension... <strong>A changed source version rejects the operation.</strong></p>
 </blockquote>
 <p>和第 9 章 <code>FS_STALE_VERSION</code>、第 10 章 <code>expectedRevision</code> 同一个模式：<strong>乐观并发</strong>。</p>
 <p><strong>② "延迟的有界读取"（deferred bounded read）</strong> —— 调用方交出的不是字节，而是<strong>一个"按需且有界"的读取动作</strong>。这样引擎真正需要时才读，且读的量有上限。</p>
-<p><strong>③ 缺失字体是一等公民</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/document/office-kit/README.md#L21-L22"><code>office-kit/README.md</code></a>）：</p>
+<p><strong>③ 缺失字体是一等公民</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/document/office-kit/README.md#L21-L22" target="_blank"><code>office-kit/README.md</code></a>）：</p>
 <blockquote>
 <p><strong>OOXML operations return missing-font names</strong>; binary Office operations return an empty list.</p>
 </blockquote>
 <p><strong>渲染结果里带着"缺哪些字体"</strong> ——因为缺字体是文档渲染最常见的质量事故，把它作为结果的一部分交出去，比让用户盯着一个排版错乱 PDF 猜要好。</p>
-<hr />
+<hr>
 <h2 id="118-扩展点与定制指引">11.8 扩展点与定制指引</h2>
 <table>
 <thead>
@@ -619,8 +1006,7 @@ abstract readImage(ref: ImageAttachmentRef, signal?: AbortSignal): Promise&lt;St
 <th>注意</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>接一个 MCP 服务器</td>
 <td><code>dsh-mcp-client</code> 行（固定）或 <code>dsh-mcp-manager</code>（运行时可变）</td>
 <td>命名空间 <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>；scope 内唯一</td>
@@ -670,9 +1056,8 @@ abstract readImage(ref: ImageAttachmentRef, signal?: AbortSignal): Promise&lt;St
 <td>见 <code>office-kit</code> 的 <code>discoverRuntime()</code></td>
 <td>没有对应平台引擎的 target <strong>不安装引擎包</strong></td>
 </tr>
-</tbody>
-</table>
-<hr />
+</tbody></table>
+<hr>
 <h2 id="119-本章自检">11.9 本章自检</h2>
 <ol>
 <li><code>mcp__&lt;serverName&gt;__&lt;rawName&gt;</code> 的命名解决了哪两类冲突？唯一性检查的范围是什么？</li>
@@ -691,17 +1076,80 @@ abstract readImage(ref: ImageAttachmentRef, signal?: AbortSignal): Promise&lt;St
 <li><code>readImage</code> 为什么要校验 ID/格式/长度/尺寸？<code>name</code> 为什么不校验？</li>
 <li>为什么"已存储的图片"要按它当初上传的字节计入本条消息的限制？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="下一章">下一章</h2>
 <p>第 12 章讲<strong>持久终端与远程环境</strong>：<code>terminal</code> / <code>ssh</code> / <code>environment</code> / <code>ptc-runtime</code>。你会看到持久 PTY 的所有权模型、SSH 如何把 fs/subprocess/sandbox 三个 provider 一起搬到远端（第 9 章那条主张的实证）、以及 PTC 模式怎么把"工具调用"变成"写代码"。</p>
-</article>
-<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#111-六个集成面">11.1 六个集成面</a></li><li><a href="#112-mcp把外部工具变成原生工具">11.2 MCP：把外部工具变成原生工具</a></li><li><a href="#113-skill分层注册表没有-ttl">11.3 skill：分层注册表，没有 TTL</a></li><li><a href="#114-web七条选择规则没有隐藏优先级">11.4 web：七条选择规则，没有隐藏优先级</a></li><li><a href="#115-lsp全或无的扩展名路由表">11.5 lsp：全或无的扩展名路由表</a></li><li><a href="#116-attachment耐久身份-先验证后写-只读投影">11.6 attachment：耐久身份 + 先验证后写 + 只读投影</a></li><li><a href="#117-document-office-kit">11.7 document / office-kit</a></li><li><a href="#118-扩展点与定制指引">11.8 扩展点与定制指引</a></li><li><a href="#119-本章自检">11.9 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
-<div class="nav nav-next"><a href="12-remote-execution.html"><span>下一章 →</span>第 12 章 持久终端与远程环境：terminal / ssh /…</a></div>
-</main>
-<footer>
-  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
-     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
-     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
-</footer>
-</body>
+
+                                
+                                </section>
+                            
+    </div>
+    <div class="search-results">
+        <div class="has-results">
+            
+            <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+            <ul class="search-results-list"></ul>
+            
+        </div>
+        <div class="no-results">
+            
+            <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+            
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                
+            </div>
+
+            
+                
+                <a href="10-delegation.html" class="navigation navigation-prev " aria-label="Previous page: 第 10 章 委派与并行：subagent / workflow / agent-team / jobs">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+                
+                
+                <a href="12-remote-execution.html" class="navigation navigation-next " aria-label="Next page: 第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+                
+            
+        
+    </div>
+
+    
+    <script type="application/json" id="honkit-page-context">{"page":{"title":"第 11 章 外部集成：MCP / skill / web / lsp / attachment / document","level":"5.3","depth":1,"next":{"title":"第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime","level":"5.4","depth":1,"path":"12-remote-execution.md","ref":"12-remote-execution.md","articles":[]},"previous":{"title":"第 10 章 委派与并行：subagent / workflow / agent-team / jobs","level":"5.2","depth":1,"path":"10-delegation.md","ref":"10-delegation.md","articles":[]},"dir":"ltr"},"config":{"plugins":["-sharing","-livereload"],"styles":{"website":"styles/website.css"},"pluginsConfig":{"fontsettings":{"theme":"white","family":"sans","size":2},"highlight":{},"search":{},"lunr":{"maxIndexSize":1000000,"ignoreSpecialCharacters":false},"theme-default":{"styles":{"website":"styles/website.css","pdf":"styles/pdf.css","epub":"styles/epub.css","mobi":"styles/mobi.css","ebook":"styles/ebook.css","print":"styles/print.css"},"showLevel":false}},"theme":"default","author":"oBlank","markdown":{},"pdf":{"pageNumbers":true,"fontSize":12,"fontFamily":"Arial","paperSize":"a4","chapterMark":"pagebreak","pageBreaksBefore":"/","margin":{"right":62,"left":62,"top":56,"bottom":56},"embedFonts":false},"structure":{"langs":"LANGS.md","readme":"README.md","glossary":"GLOSSARY.md","summary":"SUMMARY.md"},"variables":{},"title":"DeepSeek Harness 源码逐章解读","language":"zh-hans","gitbook":"*","description":"19 章中文深读笔记，逐章拆解 DeepSeek Harness 的架构、原理与代码，含 file:line 源码锚点、数据流与定制指引。"},"file":{"path":"11-integrations.md","mtime":"2026-12-09T09:51:12.720Z","type":"markdown"},"gitbook":{"version":"8.1.0","time":"2026-12-09T09:51:13.025Z"},"basePath":".","book":{"language":""}}</script>
+</div>
+
+        
+    <noscript>
+        <link rel="stylesheet" href="gitbook/noscript.css">
+    </noscript>
+    
+    <script src="gitbook/boot.js"></script>
+    
+    <script src="gitbook/gitbook.js" defer></script>
+    <script src="gitbook/theme.js" defer></script>
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/lunr.min.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/search-lunr.js" defer></script>
+        
+    
+
+    </body>
 </html>
+

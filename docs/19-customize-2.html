@@ -1,27 +1,430 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>第 19 章 定制实战二：agent preset、自己的 bundle、以及验证</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
-<meta name="theme-color" content="#0969da">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="topbar">
-  <a class="home" href="index.html">目录</a>
-  <span class="crumb">第 19 章 定制实战二：agent preset、自己的 bundle、以及验证</span>
-</header>
-<main>
-<div class="nav nav-prev"><a href="18-customize-1.html"><span>← 上一章</span>第 18 章 定制实战一：加包、加工具、加适配器、加设置卡</a></div>
-<article>
-<h1 id="第-19-章-定制实战二agent-preset自己的-bundle以及验证">第 19 章 定制实战二：agent preset、自己的 bundle、以及验证</h1>
+
+<!DOCTYPE HTML>
+<html lang="zh-hans" >
+    <head>
+        <meta charset="UTF-8">
+        <title>第 19 章 定制实战二：agent preset、自己的 bundle、以及验证 · DeepSeek Harness 源码逐章解读</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="">
+        <meta name="generator" content="HonKit 8.1.0">
+        <meta name="author" content="oBlank">
+        
+        
+    
+    <link rel="stylesheet" href="gitbook/style.css">
+
+    
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-highlight/website.css">
+                
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
+                
+            
+        
+
+    
+
+    
+        
+        <link rel="stylesheet" href="styles/website.css">
+        
+    
+
+        
+    
+    
+    <meta name="HandheldFriendly" content="true"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="gitbook/images/apple-touch-icon-precomposed-152.png">
+    <link rel="shortcut icon" href="gitbook/images/favicon.ico" type="image/x-icon">
+
+    
+    
+    <link rel="prev" href="18-customize-1.html" />
+    
+
+    </head>
+    <body>
+        
+<div class="book honkit-cloak font-size-2 font-family-1">
+    <div class="book-summary">
+        
+            
+<div id="book-search-input" role="search">
+    <input type="text" placeholder="输入并搜索" />
+</div>
+
+            
+                <nav role="navigation">
+                
+
+
+<ul class="summary">
+    
+    
+
+    
+
+    
+        
+        
+    
+        <li class="chapter " data-level="1.1" data-path="./">
+            
+                <a href="./">
+            
+                    
+                    前言
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">一 · 导论</li>
+        
+        
+    
+        <li class="chapter " data-level="2.1" data-path="01-repo-map.html">
+            
+                <a href="01-repo-map.html">
+            
+                    
+                    第 1 章 仓库地图与工程体系
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">二 · 框架底座</li>
+        
+        
+    
+        <li class="chapter " data-level="3.1" data-path="02-cordis.html">
+            
+                <a href="02-cordis.html">
+            
+                    
+                    第 2 章 Cordis 插件范式：Context / Service / Event / Effect
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="3.2" data-path="03-assembly.html">
+            
+                <a href="03-assembly.html">
+            
+                    
+                    第 3 章 Profile / Bundle / Patch：组装与启动
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">三 · 内核</li>
+        
+        
+    
+        <li class="chapter " data-level="4.1" data-path="04-llm.html">
+            
+                <a href="04-llm.html">
+            
+                    
+                    第 4 章 LLM 词汇表、流式线协议与适配器 seam
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.2" data-path="05-session.html">
+            
+                <a href="05-session.html">
+            
+                    
+                    第 5 章 Session：仅追加事件日志与模型历史投影
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.3" data-path="06-agent-loop.html">
+            
+                <a href="06-agent-loop.html">
+            
+                    
+                    第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.4" data-path="07-tools.html">
+            
+                <a href="07-tools.html">
+            
+                    
+                    第 7 章 Tool 系统：注册表、schema DSL 与执行流水线
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.5" data-path="08-system-prompt.html">
+            
+                <a href="08-system-prompt.html">
+            
+                    
+                    第 8 章 System Prompt 组装与上下文注入
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">四 · 能力 seam</li>
+        
+        
+    
+        <li class="chapter " data-level="5.1" data-path="09-execution-world.html">
+            
+                <a href="09-execution-world.html">
+            
+                    
+                    第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.2" data-path="10-delegation.html">
+            
+                <a href="10-delegation.html">
+            
+                    
+                    第 10 章 委派与并行：subagent / workflow / agent-team / jobs
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.3" data-path="11-integrations.html">
+            
+                <a href="11-integrations.html">
+            
+                    
+                    第 11 章 外部集成：MCP / skill / web / lsp / attachment / document
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.4" data-path="12-remote-execution.html">
+            
+                <a href="12-remote-execution.html">
+            
+                    
+                    第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">五 · 会话状态</li>
+        
+        
+    
+        <li class="chapter " data-level="6.1" data-path="13-persistence.html">
+            
+                <a href="13-persistence.html">
+            
+                    
+                    第 13 章 持久化与投影：persistence / session-projection / session-query
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.2" data-path="14-context-governance.html">
+            
+                <a href="14-context-governance.html">
+            
+                    
+                    第 14 章 上下文治理：compaction / token-meter / spill / session-title
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.3" data-path="15-goal-plan.html">
+            
+                <a href="15-goal-plan.html">
+            
+                    
+                    第 15 章 目标与计划：goal / todo / plan / schedule / deliverables
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">六 · 前端与定制</li>
+        
+        
+    
+        <li class="chapter " data-level="7.1" data-path="16-web.html">
+            
+                <a href="16-web.html">
+            
+                    
+                    第 16 章 Web 服务端与客户端：host / api / client
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.2" data-path="17-surfaces.html">
+            
+                <a href="17-surfaces.html">
+            
+                    
+                    第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.3" data-path="18-customize-1.html">
+            
+                <a href="18-customize-1.html">
+            
+                    
+                    第 18 章 定制实战一：加包、加工具、加适配器、加设置卡
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter active" data-level="7.4" data-path="19-customize-2.html">
+            
+                <a href="19-customize-2.html">
+            
+                    
+                    第 19 章 定制实战二：agent preset、自己的 bundle、以及验证
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+
+    <li class="divider"></li>
+
+    <li>
+        <a href="https://github.com/honkit/honkit" target="blank" class="gitbook-link">
+            本书使用 HonKit 发布
+        </a>
+    </li>
+</ul>
+
+
+                </nav>
+            
+        
+    </div>
+
+    <div class="book-body">
+        
+            <div class="body-inner">
+                
+                    
+
+<div class="book-header" role="navigation">
+    
+
+    <!-- Title -->
+    <h1>
+        <i class="fa fa-circle-o-notch fa-spin"></i>
+        <a href="." >第 19 章 定制实战二：agent preset、自己的 bundle、以及验证</a>
+    </h1>
+</div>
+
+
+
+
+                    <div class="page-wrapper" tabindex="-1" role="main">
+                        <div class="page-inner">
+                            
+<div id="book-search-results">
+    <div class="search-noresults">
+    
+                                <section class="normal markdown-section">
+                                
+                                <h1 id="第-19-章-定制实战二agent-preset自己的-bundle以及验证">第 19 章 定制实战二：agent preset、自己的 bundle、以及验证</h1>
 <blockquote>
-<p>权威来源：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md"><code>docs/user/develop/basic/publish.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset"><code>packages/preset/</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook"><code>docs/cookbook/</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/scripts"><code>scripts/</code></a>
-相关：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset-registry/README.md"><code>agent-preset-registry</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset/README.md"><code>agent-preset</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md"><code>packages/client/AGENTS.md</code></a>（新插件包清单）</p>
+<p>权威来源：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md" target="_blank"><code>docs/user/develop/basic/publish.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset" target="_blank"><code>packages/preset/</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cookbook" target="_blank"><code>docs/cookbook/</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/scripts" target="_blank"><code>scripts/</code></a>
+相关：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset-registry/README.md" target="_blank"><code>agent-preset-registry</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset/README.md" target="_blank"><code>agent-preset</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/client/AGENTS.md" target="_blank"><code>packages/client/AGENTS.md</code></a>（新插件包清单）</p>
 </blockquote>
 <h2 id="本章目标">本章目标</h2>
 <p>最后一章。读完你能：</p>
@@ -32,7 +435,7 @@
 <li>知道改完之后<strong>该跑哪些门禁</strong>，以及那些门禁<strong>具体在防什么</strong>。</li>
 <li>用一句话概括 DSH 整套扩展模型。</li>
 </ol>
-<hr />
+<hr>
 <h2 id="191-三层一套语言">19.1 三层，一套语言</h2>
 <p>回到第 3 章那张图，加上 preset：</p>
 <pre><code>profile          ← 进程装哪些插件（$DSH_HOME/profiles/&lt;n&gt;/）
@@ -43,23 +446,23 @@
 <blockquote>
 <p><code>preset</code> patch 在目标声明的 <code>config.plugins</code> 内应用这些操作，<strong>沿用相同的层优先级</strong>。</p>
 </blockquote>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset/README.md#L12"><code>agent-preset/README.md:12</code></a> 一句话说清了它的本质：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset/README.md#L12" target="_blank"><code>agent-preset/README.md:12</code></a> 一句话说清了它的本质：</p>
 <blockquote>
 <p><strong>Define an Agent's child plugins in ordinary Cordis YAML.</strong> Declare several presets and let sessions select one. <strong>Definitions load eagerly, and edits affect subsequently created Agents.</strong></p>
 </blockquote>
 <p>「<strong>在普通的 Cordis YAML 里定义 agent 的子插件</strong>」—— 没有新的 DSL，没有新的加载器。</p>
 <h3 id="最小形态">最小形态</h3>
-<pre><code class="language-yaml">- id: agent-preset-registry
-  name: '@deepseek-ai/dsh-agent-preset-registry'
-  config:
-    default: standard
-- id: preset-standard
-  name: '@deepseek-ai/dsh-agent-preset'
-  config:
-    id: standard
-    plugins: []
+<pre><code class="lang-yaml"><span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">agent-preset-registry</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">'@deepseek-ai/dsh-agent-preset-registry'</span>
+  <span class="hljs-attr">config:</span>
+    <span class="hljs-attr">default:</span> <span class="hljs-string">standard</span>
+<span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">preset-standard</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">'@deepseek-ai/dsh-agent-preset'</span>
+  <span class="hljs-attr">config:</span>
+    <span class="hljs-attr">id:</span> <span class="hljs-string">standard</span>
+    <span class="hljs-attr">plugins:</span> []
 </code></pre>
-<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset-registry/README.md#L30-L40"><code>agent-preset-registry/README.md:30-40</code></a>】</p>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset-registry/README.md#L30-L40" target="_blank"><code>agent-preset-registry/README.md:30-40</code></a>】</p>
 <table>
 <thead>
 <tr>
@@ -67,8 +470,7 @@
 <th>含义</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>config.id</code></td>
 <td><strong>preset 身份</strong>（被会话保存的就是这个）</td>
 </tr>
@@ -80,38 +482,37 @@
 <td><code>name</code> / <code>description</code> / <code>order</code></td>
 <td>展示元信息</td>
 </tr>
-</tbody>
-</table>
-<p>而声明行自己的 <code>id</code> 有另一个用途【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset/README.md#L30"><code>agent-preset/README.md:30</code></a>】：</p>
+</tbody></table>
+<p>而声明行自己的 <code>id</code> 有另一个用途【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset/README.md#L30" target="_blank"><code>agent-preset/README.md:30</code></a>】：</p>
 <blockquote>
 <p>The declaration row's <code>id</code> addresses <strong>Loader edits</strong>; <code>config.id</code> is <strong>the preset identity saved by sessions</strong>. Child entry IDs may be omitted and assigned by Loader.</p>
 </blockquote>
 <p><strong>两个 id 各管一件事</strong>：外层（<code>id: preset-standard</code>）是<strong>给 patch 定位用的</strong>；内层（<code>config.id: standard</code>）是<strong>会话保存的身份</strong>。</p>
 <h3 id="一个真实的-preset">一个真实的 preset</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/web-app/presets/standard.patch.yml"><code>packages/bundle/web-app/presets/standard.patch.yml</code></a> 的开头：</p>
-<pre><code class="language-yaml"># Agent preset standard: one `@deepseek-ai/dsh-agent-preset` declaration inserted
-# after the web patch. Edits saved from the Web editor override this row's
-# `config.plugins` by id from the profile patch.
-- insert:
-    - id: preset-standard
-      name: '@deepseek-ai/dsh-agent-preset'
-      config:
-        id: standard
-        order: 1
-        plugins:
-          - id: persona
-            name: '@deepseek-ai/dsh-persona'
-            config:
-              prefix: You are a coding agent powered by the {{model}} model.
-          - id: agent-instructions
-            name: '@deepseek-ai/dsh-agent-instructions'
-            config:
-              maxBytes: 65536
-          - id: tool-bash
-            name: '@deepseek-ai/dsh-tool-bash'
-            disabled: !!js process.platform === 'win32'
-          - id: tool-fs
-            name: '@deepseek-ai/dsh-tool-fs'
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/web-app/presets/standard.patch.yml" target="_blank"><code>packages/bundle/web-app/presets/standard.patch.yml</code></a> 的开头：</p>
+<pre><code class="lang-yaml"><span class="hljs-comment"># Agent preset standard: one `@deepseek-ai/dsh-agent-preset` declaration inserted</span>
+<span class="hljs-comment"># after the web patch. Edits saved from the Web editor override this row's</span>
+<span class="hljs-comment"># `config.plugins` by id from the profile patch.</span>
+<span class="hljs-bullet">-</span> <span class="hljs-attr">insert:</span>
+    <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">preset-standard</span>
+      <span class="hljs-attr">name:</span> <span class="hljs-string">'@deepseek-ai/dsh-agent-preset'</span>
+      <span class="hljs-attr">config:</span>
+        <span class="hljs-attr">id:</span> <span class="hljs-string">standard</span>
+        <span class="hljs-attr">order:</span> <span class="hljs-number">1</span>
+        <span class="hljs-attr">plugins:</span>
+          <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">persona</span>
+            <span class="hljs-attr">name:</span> <span class="hljs-string">'@deepseek-ai/dsh-persona'</span>
+            <span class="hljs-attr">config:</span>
+              <span class="hljs-attr">prefix:</span> <span class="hljs-string">You</span> <span class="hljs-string">are</span> <span class="hljs-string">a</span> <span class="hljs-string">coding</span> <span class="hljs-string">agent</span> <span class="hljs-string">powered</span> <span class="hljs-string">by</span> <span class="hljs-string">the</span> {{<span class="hljs-string">model</span>}} <span class="hljs-string">model.</span>
+          <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">agent-instructions</span>
+            <span class="hljs-attr">name:</span> <span class="hljs-string">'@deepseek-ai/dsh-agent-instructions'</span>
+            <span class="hljs-attr">config:</span>
+              <span class="hljs-attr">maxBytes:</span> <span class="hljs-number">65536</span>
+          <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">tool-bash</span>
+            <span class="hljs-attr">name:</span> <span class="hljs-string">'@deepseek-ai/dsh-tool-bash'</span>
+            <span class="hljs-attr">disabled:</span> <span class="hljs-type">!!js</span> <span class="hljs-string">process.platform</span> <span class="hljs-string">===</span> <span class="hljs-string">'win32'</span>
+          <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">tool-fs</span>
+            <span class="hljs-attr">name:</span> <span class="hljs-string">'@deepseek-ai/dsh-tool-fs'</span>
 </code></pre>
 <p><strong>注意内层也有 <code>id</code> 和 <code>disabled</code></strong> —— 完全一样的能力。</p>
 <p>而注释里那句点出了<strong>编辑是怎么回写的</strong>：</p>
@@ -120,41 +521,41 @@
 </blockquote>
 <p><strong>你在 Web 的 preset 编辑器里改的东西，会作为一条 <code>id: preset-standard</code> + <code>config.plugins</code> 的 patch 写进你的 profile patch 层。</strong> 所以：<strong>UI 编辑和手写 patch 是同一个机制的两种入口</strong>。</p>
 <h3 id="隔离必须共享一个-cordisgroup-realm">隔离：必须共享一个 <code>cordis:group</code> realm</h3>
-<p>这是 preset 机制里最重要的约束【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset-registry/README.md#L58"><code>agent-preset-registry/README.md:58</code></a>】：</p>
+<p>这是 preset 机制里最重要的约束【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset-registry/README.md#L58" target="_blank"><code>agent-preset-registry/README.md:58</code></a>】：</p>
 <blockquote>
 <p><strong>A preset service provider and its consumers must share one <code>cordis:group</code> isolation realm.</strong> <strong>Entry-local isolation does not propagate through the Agent registration scope</strong>: ordinary Context lookup outside the group, including <code>agent.ctx</code>, <strong>still selects the Host realm</strong>. <code>agentPresets.serviceFor()</code> explicitly inspects the retained composition; it <strong>does not change ordinary service lookup</strong>.</p>
 </blockquote>
 <p><strong>"条目级隔离不会穿过 Agent 注册作用域传播"</strong> —— 所以如果你想让 preset 里的插件用一份<strong>不同于 Host</strong> 的服务实现，<strong>必须把它们放进同一个 <code>cordis:group</code> realm 里</strong>，光靠 preset 自己的隔离是不够的。</p>
-<p>第 3 章讲过 <code>cordis:group</code> 为什么是个 builtin（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/index.ts#L782-L787"><code>app-boot/src/index.ts:782-787</code></a>）：</p>
+<p>第 3 章讲过 <code>cordis:group</code> 为什么是个 builtin（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/index.ts#L782-L787" target="_blank"><code>app-boot/src/index.ts:782-787</code></a>）：</p>
 <blockquote>
 <p><code>cordis:group</code> alongside it: <strong>a group row is how a composition gives one <code>isolate</code> realm to a provider and its consumers together</strong>, and <strong>an agent preset living outside this workspace cannot resolve <code>@deepseek-ai/cordis-plugin-group</code> by name</strong>.</p>
 </blockquote>
 <p><strong>"预设在工作区之外时无法按名字解析 group 插件"</strong> —— 所以它是内建的。</p>
 <h3 id="修订与激活审计">修订与激活审计</h3>
 <p>两道保护：</p>
-<p><strong>① 修订保留</strong>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset-registry/README.md#L56"><code>agent-preset-registry/README.md:56</code></a>】：</p>
+<p><strong>① 修订保留</strong>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset-registry/README.md#L56" target="_blank"><code>agent-preset-registry/README.md:56</code></a>】：</p>
 <blockquote>
 <p>Each declaration eagerly creates a registry-owned scope and an in-memory Loader tree. <strong>Updating or removing a declaration retires its previous revision. Agents, children and temporary historical reads retain references; releasing the final reference disposes the retired tree.</strong></p>
 </blockquote>
 <p><strong>改一个 preset 不会立刻销毁旧版本</strong> —— 正在用它的 agent 继续用，引用归零才销毁。这和第 2 章 Cordis 的 fiber 生命周期是同一套逻辑，只是提升到了"preset 修订"这一层。</p>
-<p><strong>② 激活审计</strong>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset-registry/README.md#L60"><code>:60</code></a>】：</p>
+<p><strong>② 激活审计</strong>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset-registry/README.md#L60" target="_blank"><code>:60</code></a>】：</p>
 <blockquote>
 <p>Activation auditing checks <strong>imports, missing services and globally leaked services</strong>. Import failures, activation failures and leaks <strong>reject the mount</strong>. A row waiting for a Host service <strong>stays mounted</strong>, and <strong>every read and binding re-audits it after the Host Loader tree settles, so startup order does not decide the outcome</strong>. Failure <strong>prevents new bindings to that definition</strong>.</p>
 </blockquote>
 <p>三类问题会被拒绝：<strong>import 失败、激活失败、全局泄漏的服务</strong>。</p>
 <p>而"<strong>等待 Host 服务的行保持挂载</strong>，每次读取和绑定都会在 Host Loader 树稳定后重新审计" —— <strong>所以启动顺序不决定结果</strong>。这和第 3 章那个 <code>lead</code>-style 的 no 顺序依赖是同一个取向。</p>
 <h3 id="一个明确的边界">一个明确的边界</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset-registry/README.md#L48"><code>agent-preset-registry/README.md:48</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset-registry/README.md#L48" target="_blank"><code>agent-preset-registry/README.md:48</code></a>：</p>
 <blockquote>
 <p><strong>The registry writes no declarations.</strong> The <code>read</code> Remote renders one declaration's child list back as entry-list YAML (<code>!!js</code> conditions included) <strong>so a client can show what a preset composes</strong>; <strong>nothing accepts YAML back</strong>. <strong>A new preset or an override of a shipped one is a bundle patch</strong>: an <code>insert</code> of a <code>@deepseek-ai/dsh-agent-preset</code> row, or a patch keyed by that row's id, <strong>installed into the profile with <code>plugin_manager</code></strong>.</p>
 </blockquote>
 <p><strong>注册表只读不写 YAML。</strong> 它能<strong>渲染出</strong> YAML 给客户端展示（连 <code>!!js</code> 条件都在），但<strong>不接受 YAML 回来</strong>。要新增或覆盖 preset，走的是 bundle patch + <code>plugin_manager</code> 安装。</p>
 <p><strong>"能看不能吃"</strong> —— 读出来的表示是给人看的，不是回写格式。</p>
-<hr />
+<hr>
 <h2 id="192-写自己的-bundle">19.2 写自己的 bundle</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md"><code>publish.zh.md</code></a> 是完整的实操教程。本节抓要点。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md" target="_blank"><code>publish.zh.md</code></a> 是完整的实操教程。本节抓要点。</p>
 <h3 id="两个概念两种-manifest">两个概念，两种 manifest</h3>
-<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L12"><code>publish.zh.md:12</code></a>】：</p>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L12" target="_blank"><code>publish.zh.md:12</code></a>】：</p>
 <table>
 <thead>
 <tr>
@@ -163,8 +564,7 @@
 <th>回答</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>组合包（bundle）</strong></td>
 <td><code>dsh.bundle</code></td>
 <td><strong>"这个包贡献什么？"</strong> —— 一个 patch 文件</td>
@@ -174,8 +574,7 @@
 <td><code>dsh.profile</code></td>
 <td><strong>"这套配置由哪些组合包按什么顺序组成？"</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <blockquote>
 <p><strong>组合包是你编写并分发的东西；profile 是用户用 <code>dsh --profile &lt;name&gt;</code> 启动的东西。没有东西同时是两者。</strong></p>
 </blockquote>
@@ -185,35 +584,35 @@
 ├── cordis.patch.yml   # the layer applied when a profile lists this bundle
 └── index.js           # plugin modules the patch rows reference
 </code></pre>
-<pre><code class="language-json">{
-  &quot;name&quot;: &quot;dsh-hello-plugin&quot;,
-  &quot;version&quot;: &quot;0.1.0&quot;,
-  &quot;type&quot;: &quot;module&quot;,
-  &quot;main&quot;: &quot;index.js&quot;,
-  &quot;files&quot;: [&quot;index.js&quot;, &quot;cordis.patch.yml&quot;],
-  &quot;dsh&quot;: { &quot;bundle&quot;: { &quot;patch&quot;: &quot;./cordis.patch.yml&quot; } }
+<pre><code class="lang-json">{
+  <span class="hljs-string">"name"</span>: <span class="hljs-string">"dsh-hello-plugin"</span>,
+  <span class="hljs-string">"version"</span>: <span class="hljs-string">"0.1.0"</span>,
+  <span class="hljs-string">"type"</span>: <span class="hljs-string">"module"</span>,
+  <span class="hljs-string">"main"</span>: <span class="hljs-string">"index.js"</span>,
+  <span class="hljs-string">"files"</span>: [<span class="hljs-string">"index.js"</span>, <span class="hljs-string">"cordis.patch.yml"</span>],
+  <span class="hljs-string">"dsh"</span>: { <span class="hljs-string">"bundle"</span>: { <span class="hljs-string">"patch"</span>: <span class="hljs-string">"./cordis.patch.yml"</span> } }
 }
 </code></pre>
-<pre><code class="language-yaml">- insert:
-    - id: hello
-      name: dsh-hello-plugin     # ← 按包名引用，不是相对路径
+<pre><code class="lang-yaml"><span class="hljs-bullet">-</span> <span class="hljs-attr">insert:</span>
+    <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">hello</span>
+      <span class="hljs-attr">name:</span> <span class="hljs-string">dsh-hello-plugin</span>     <span class="hljs-comment"># ← 按包名引用，不是相对路径</span>
 </code></pre>
-<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L34-L62"><code>:34-62</code></a>】</p>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L34-L62" target="_blank"><code>:34-62</code></a>】</p>
 <p><strong><code>patch</code> 也接受有序文件列表</strong>（<code>["./base.patch.yml", "./web.patch.yml"]</code>），按顺序作为<strong>同一层</strong>应用，<strong>每个文件里的相对插件路径相对于该文件解析</strong>。</p>
 <h3 id="没有-dshbundle-的包也能装">没有 <code>dsh.bundle</code> 的包也能装</h3>
-<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L64"><code>:64</code></a>】：</p>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L64" target="_blank"><code>:64</code></a>】：</p>
 <blockquote>
 <p>没有 <code>dsh.bundle</code> 声明的包<strong>仍然可以安装，但只作为普通依赖</strong>：<code>dsh plugin</code> 会<strong>打印警告</strong>，且<strong>不激活任何层</strong>。<strong>如果一个库供插件包 import，而不是供用户启用，就使用这种包格式。</strong></p>
 </blockquote>
 <p><strong>"库"和"层"是两种包</strong>，而且区分方式很自然：有没有 <code>dsh.bundle</code>。警告而不是报错，是因为"装一个纯库"是合法需求。</p>
 <h3 id="版本兼容声明">版本兼容声明</h3>
-<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L66"><code>:66</code></a>】：</p>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L66" target="_blank"><code>:66</code></a>】：</p>
 <blockquote>
 <p>使用 <code>engines.dsh</code> SemVer 范围声明组合包支持的 DSH 版本，例如 <code>"engines": { "dsh": "&gt;=0.2.0 &lt;0.3.0" }</code>。<strong>安装和 profile 启动会拒绝当前运行的 DSH 不满足该范围的组合包</strong>；没有 <code>engines.dsh</code> 时，改为检查其 <code>@deepseek-ai/dsh*</code> peer 依赖范围。</p>
 </blockquote>
-<p><strong>这条直接对应第 3 章 <code>loadProfileDirectory</code> 里那个 <code>evaluatePluginCompatibility</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/profile.ts#L801-L802"><code>profile.ts:801-802</code></a>）——不兼容的 bundle 会被<strong>跳过并报告原因</strong>而不是静默加载。</p>
+<p><strong>这条直接对应第 3 章 <code>loadProfileDirectory</code> 里那个 <code>evaluatePluginCompatibility</code></strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/profile.ts#L801-L802" target="_blank"><code>profile.ts:801-802</code></a>）——不兼容的 bundle 会被<strong>跳过并报告原因</strong>而不是静默加载。</p>
 <h3 id="两条给组合包作者的推论">两条给组合包作者的推论</h3>
-<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L131-L134"><code>:131-134</code></a>】：</p>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L131-L134" target="_blank"><code>:131-134</code></a>】：</p>
 <blockquote>
 <p>后应用的层按行胜出，且 <strong>patch 会替换目标行的整个 <code>config</code> 值，而不是深度合并各键</strong>。这给组合包作者带来两个推论：</p>
 <ul>
@@ -223,16 +622,16 @@
 </blockquote>
 <p>第二条是一条<strong>设计建议</strong>：既然用户总能覆盖你，那就把"大概率被保留的"设为默认值，把"用户肯定会改的"留给 schema 要求显式填写。</p>
 <h3 id="让-bundle-持有自己的命令行">让 bundle 持有自己的命令行</h3>
-<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L138-L159"><code>:138-159</code></a>】：</p>
-<pre><code class="language-yaml">- id: hello-startup
-  name: 'dsh-hello-plugin/startup'
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L138-L159" target="_blank"><code>:138-159</code></a>】：</p>
+<pre><code class="lang-yaml"><span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">hello-startup</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">'dsh-hello-plugin/startup'</span>
 </code></pre>
-<p>该插件 <code>inject = ['cmdlineArgs']</code>，用 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/cmdline"><code>@deepseek-ai/dsh-cmdline</code></a> 的 <code>parseCmdline</code> 解析，然后提供自己的服务。受这些参数配置的行再注入它：</p>
-<pre><code class="language-yaml">- id: my-app
-  name: '@example/my-app'
-  inject: [myAppStartup]
-  config:
-    port: !!js ctx.myAppStartup.port ?? 8080
+<p>该插件 <code>inject = ['cmdlineArgs']</code>，用 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/cmdline" target="_blank"><code>@deepseek-ai/dsh-cmdline</code></a> 的 <code>parseCmdline</code> 解析，然后提供自己的服务。受这些参数配置的行再注入它：</p>
+<pre><code class="lang-yaml"><span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">my-app</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">'@example/my-app'</span>
+  <span class="hljs-attr">inject:</span> [<span class="hljs-string">myAppStartup</span>]
+  <span class="hljs-attr">config:</span>
+    <span class="hljs-attr">port:</span> <span class="hljs-type">!!js</span> <span class="hljs-string">ctx.myAppStartup.port</span> <span class="hljs-string">??</span> <span class="hljs-number">8080</span>
 </code></pre>
 <p><strong>"添加应用专属 flag 无需修改启动器"</strong> —— 这正是第 3 章讲的 <code>provideCmdline</code> 的设计目的（"App flags are not the launcher's business"）。</p>
 <p>而 <code>--help</code> 的行为在最后一句：</p>
@@ -241,16 +640,18 @@
 </blockquote>
 <p>第 3 章讲过 <code>dsh --profile web --help</code> <strong>不起服务器</strong>——这里是同一个机制在自定义 bundle 上的复现。</p>
 <h3 id="从-github-安装构建脚本这道坎">从 GitHub 安装：构建脚本这道坎</h3>
-<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L161-L186"><code>:161-186</code></a>】这一段非常重要，因为它涉及<strong>安装时执行代码</strong>：</p>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L161-L186" target="_blank"><code>:161-186</code></a>】这一段非常重要，因为它涉及<strong>安装时执行代码</strong>：</p>
 <blockquote>
 <p>但 git 安装拉取的是<strong>源码，不是构建产物</strong>：<strong>没有任何环节运行你的 <code>build</code> 脚本</strong>，因此 TypeScript 包到手时没有 <code>lib/</code> 输出，加载会失败。必须两边各做一件事：</p>
 <ul>
-<li><strong>作者</strong>提供一个 <code>prepare</code> 脚本（pnpm 在 git 安装后运行），且<strong>必须自包含</strong>：不能假设仅开发环境才有的上下文，例如旁边有一份 monorepo checkout。</li>
-<li><strong>用户</strong>为构建授权。<strong>pnpm ≥10 在得到显式允许之前拒绝运行 git 依赖的 <code>prepare</code> 脚本</strong>，所以第一次 <code>add</code> 会失败；<code>dsh</code> 会指出修法——把 pnpm 打印的确切包键复制进该 profile 的 <code>pnpm-workspace.yaml</code>：</li>
+<li><p><strong>作者</strong>提供一个 <code>prepare</code> 脚本（pnpm 在 git 安装后运行），且<strong>必须自包含</strong>：不能假设仅开发环境才有的上下文，例如旁边有一份 monorepo checkout。</p>
+</li>
+<li><p><strong>用户</strong>为构建授权。<strong>pnpm ≥10 在得到显式允许之前拒绝运行 git 依赖的 <code>prepare</code> 脚本</strong>，所以第一次 <code>add</code> 会失败；<code>dsh</code> 会指出修法——把 pnpm 打印的确切包键复制进该 profile 的 <code>pnpm-workspace.yaml</code>：</p>
+<pre><code class="lang-yaml"><span class="hljs-attr">allowBuilds:</span>
+  <span class="hljs-attr">dsh-hello-plugin:</span> <span class="hljs-literal">true</span>
+</code></pre>
+</li>
 </ul>
-<p><code>yaml
-  allowBuilds:
-    dsh-hello-plugin: true</code></p>
 </blockquote>
 <p>而那条安全提醒值得逐字引用：</p>
 <blockquote>
@@ -258,7 +659,7 @@
 </blockquote>
 <p><strong>"不在任何沙箱之内"</strong> —— 这条把风险说破了：沙箱约束的是 agent 跑的命令，<strong>不包括你在终端里授权的安装脚本</strong>。</p>
 <p>不想让用户做这个授权，就分发构建产物：<strong>发布到 npm</strong>（<code>pnpm publish</code> 时构建好 <code>lib/</code>）或<strong>交付 tarball</strong>（<code>pnpm pack</code>）。</p>
-<hr />
+<hr>
 <h2 id="193-哪些门禁管你的事">19.3 哪些门禁管你的事</h2>
 <p>第 1 章说过 <code>scripts/</code> 有 <strong>97 个 <code>verify-*.ts</code></strong>。它们不是均匀分布的——<strong>加一个插件包真正会碰到的是一小部分</strong>。按"你会怎么触发它"分四组：</p>
 <h3 id="第一组改完立刻要跑的快">第一组：改完立刻要跑的（快）</h3>
@@ -269,8 +670,7 @@
 <th>检查什么</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>pnpm run constraints</code></td>
 <td><code>package.json</code> 不变式（version 一致、peer 镜像、<code>files</code> 覆盖）、workspace 布局</td>
 </tr>
@@ -286,8 +686,7 @@
 <td><code>pnpm run test:gui</code></td>
 <td><strong>GUI 改动的内循环</strong>（第 16 章：<em>"run it as freely as a typecheck"</em>）</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="第二组注册结构相关的">第二组：注册/结构相关的</h3>
 <table>
 <thead>
@@ -296,8 +695,7 @@
 <th>防什么</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>pnpm run verify-package-meta</code></td>
 <td>locale 元信息字段、资源 exports、发布文件覆盖</td>
 </tr>
@@ -321,8 +719,7 @@
 <td><code>pnpm run verify-client-domain-graph</code></td>
 <td>UI 包的域分层（<code>contract/</code> 是唯一共享 API，域目录不互相 import）</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>其中 <code>verify-plugin-entry-exports</code> 和 <code>verify-cordis-config</code> 是加包时最容易忘的</strong>：前者管导出形式，后者管"你写的行名能不能被解析到"。</p>
 <h3 id="第三组文档相关的doc-sync">第三组：文档相关的（<code>doc-sync</code>）</h3>
 <p><code>pnpm run doc-sync</code> 是<strong>生成物新鲜度</strong>的聚合。加包会碰到的：</p>
@@ -333,10 +730,9 @@
 <th>生成什么</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>gen-plugin-packages</code></td>
-<td>插件包清单（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset/README.md#L12"><code>agent-preset/README.md</code></a> 提到 <code>doc-sync</code> 会检查它新鲜）</td>
+<td>插件包清单（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset/agent-preset/README.md#L12" target="_blank"><code>agent-preset/README.md</code></a> 提到 <code>doc-sync</code> 会检查它新鲜）</td>
 </tr>
 <tr>
 <td><code>verify-tool-catalog</code></td>
@@ -362,9 +758,8 @@
 <td><code>pnpm run check:i18n</code></td>
 <td>locale JSON 元信息与 UI 字典完整性</td>
 </tr>
-</tbody>
-</table>
-<p><strong>一条最实用的</strong>：<code>verify-tool-catalog</code> 有个<strong>完整性看门</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/scripts/gen-tool-catalog.ts"><code>gen-tool-catalog.ts</code></a>）：</p>
+</tbody></table>
+<p><strong>一条最实用的</strong>：<code>verify-tool-catalog</code> 有个<strong>完整性看门</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/scripts/gen-tool-catalog.ts" target="_blank"><code>gen-tool-catalog.ts</code></a>）：</p>
 <blockquote>
 <p>A completeness guard <strong>globs <code>packages/*/tool-*</code></strong> and <strong>fails if any package is missing from the generator's boot manifest</strong>, so <strong>a new tool cannot be silently undocumented</strong>.</p>
 </blockquote>
@@ -375,9 +770,9 @@
 </blockquote>
 <p><strong>"粘贴内容无法隐藏加载器接受的字段"</strong> —— 这句话说明这个门禁防的不是"格式对不对"，而是<strong>"文档是否完整到没有暗箱"</strong>。</p>
 <h3 id="第四组提交前挑最小的">第四组：提交前挑最小的</h3>
-<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md"><code>AGENTS.md</code></a>】：</p>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md" target="_blank"><code>AGENTS.md</code></a>】：</p>
 <blockquote>
-<p>Before pushing, follow <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/skills/dsh-pre-push-checks/SKILL.md">dsh-pre-push-checks</a>; <strong>report only commands run</strong>.</p>
+<p>Before pushing, follow <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/skills/dsh-pre-push-checks/SKILL.md" target="_blank">dsh-pre-push-checks</a>; <strong>report only commands run</strong>.</p>
 </blockquote>
 <p>而且明确说了<strong>不要反射性地跑全量</strong>：</p>
 <blockquote>
@@ -385,34 +780,34 @@
 </blockquote>
 <h3 id="两条特别值得记的门禁纪律">两条特别值得记的门禁纪律</h3>
 <p><strong>① <code>test:coverage</code> 才是覆盖率门禁，不是 <code>test</code></strong></p>
-<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md"><code>AGENTS.md</code></a>】：</p>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md" target="_blank"><code>AGENTS.md</code></a>】：</p>
 <blockquote>
 <p><code>test:coverage</code>, not <code>test</code>, is the CI coverage gate.</p>
 </blockquote>
 <p>而且覆盖率要求很硬（第 16 章）：<strong>Client 源码包在逐文件 100% 的门禁里</strong>，真正不可达的防御分支要带<strong>带理由</strong>的 <code>/* v8 ignore -- &lt;reason&gt; */</code>，<strong>不允许裸 ignore</strong>。</p>
 <p><strong>② 改循环/会话生命周期要同步两个 SDK</strong></p>
-<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md"><code>AGENTS.md</code></a>】：</p>
+<p>【<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md" target="_blank"><code>AGENTS.md</code></a>】：</p>
 <blockquote>
 <p><strong>Both SDKs project the loop.</strong> Agent-loop, session-lifecycle, and <code>SessionEventMap</code> changes <strong>update the TypeScript and Python SDK expected outputs in the same PR</strong>; <strong><code>pnpm run test</code> covers neither</strong>.</p>
 </blockquote>
-<hr />
+<hr>
 <h2 id="194-一句话概括整套扩展模型">19.4 一句话概括整套扩展模型</h2>
 <p>把 19 章串起来，DSH 的扩展模型可以压成三句话：</p>
 <p><strong>① 一切贡献都是 effect，所以一切都能撤销。</strong></p>
-<pre><code class="language-ts">ctx.tools.register(...)          // 返回 disposer
-ctx.systemPrompt.section(...)    // 返回 disposer
-ctx.llm.registerAdapter(...)     // 返回 handle
-ctx.on('event', ...)             // 随 fiber 撤销
+<pre><code class="lang-ts">ctx.<span class="hljs-property">tools</span>.<span class="hljs-title function_">register</span>(...)          <span class="hljs-comment">// 返回 disposer</span>
+ctx.<span class="hljs-property">systemPrompt</span>.<span class="hljs-title function_">section</span>(...)    <span class="hljs-comment">// 返回 disposer</span>
+ctx.<span class="hljs-property">llm</span>.<span class="hljs-title function_">registerAdapter</span>(...)     <span class="hljs-comment">// 返回 handle</span>
+ctx.<span class="hljs-title function_">on</span>(<span class="hljs-string">'event'</span>, ...)             <span class="hljs-comment">// 随 fiber 撤销</span>
 </code></pre>
 <p><strong>你不需要为热重载写任何代码</strong>（第 18 章那条：<em>"每个注册都是一个 ctx.effect → HMR 直接生效"</em>）。</p>
 <p><strong>② 一切行为都在文档化扩展点上，所以循环不用改。</strong></p>
-<p>第 18 章那张"功能 → 机制"映射表的开头就是这句宣言：<strong>"没有任何一行修改循环本身。"</strong> 而 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 把它写成了硬规则：</p>
+<p>第 18 章那张"功能 → 机制"映射表的开头就是这句宣言：<strong>"没有任何一行修改循环本身。"</strong> 而 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions" target="_blank"><code>AGENTS.md</code></a> 把它写成了硬规则：</p>
 <blockquote>
 <p><strong>Plugins, not loop changes</strong>: new behavior goes on documented extension points; <strong>changing <code>agent-loop</code> requires updating docs/architecture.md</strong>.</p>
 </blockquote>
 <p><strong>③ 一切约定尽可能由机器检查，所以约定不会腐化。</strong></p>
 <p>97 个 <code>verify-*</code> 覆盖了：类型等价、导出形式、依赖区段、目录新鲜度、文档章节结构、i18n 完整性、甚至"新工具不可能没文档"。</p>
-<hr />
+<hr>
 <h2 id="195-从零到发布一条完整路径">19.5 从零到发布：一条完整路径</h2>
 <p>假设你要做一个"团队内部代码规范检查"的能力：</p>
 <table>
@@ -423,8 +818,7 @@ ctx.on('event', ...)             // 随 fiber 撤销
 <th>参考章节</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>1</td>
 <td>判断这是工具、seam、还是 preset 组合</td>
 <td>7 / 2 / 19</td>
@@ -447,12 +841,12 @@ ctx.on('event', ...)             // 随 fiber 撤销
 <tr>
 <td>5</td>
 <td>写 <code>cordis.patch.yml</code> 声明自己的行</td>
-<td><a href="#192-写自己的-bundle">19.2</a></td>
+<td><a href="#192-%E5%86%99%E8%87%AA%E5%B7%B1%E7%9A%84-bundle">19.2</a></td>
 </tr>
 <tr>
 <td>6</td>
 <td>声明 <code>engines.dsh</code></td>
-<td><a href="#192-写自己的-bundle">19.2</a></td>
+<td><a href="#192-%E5%86%99%E8%87%AA%E5%B7%B1%E7%9A%84-bundle">19.2</a></td>
 </tr>
 <tr>
 <td>7</td>
@@ -462,26 +856,25 @@ ctx.on('event', ...)             // 随 fiber 撤销
 <tr>
 <td>8</td>
 <td>打包安装：<code>dsh plugin --profile demo add ./my-plugin</code></td>
-<td><a href="#192-写自己的-bundle">19.2</a></td>
+<td><a href="#192-%E5%86%99%E8%87%AA%E5%B7%B1%E7%9A%84-bundle">19.2</a></td>
 </tr>
 <tr>
 <td>9</td>
 <td>想按会话定制：写一个 preset 行</td>
-<td><a href="#191-三层一套语言">19.1</a></td>
+<td><a href="#191-%E4%B8%89%E5%B1%82%E4%B8%80%E5%A5%97%E8%AF%AD%E8%A8%80">19.1</a></td>
 </tr>
 <tr>
 <td>10</td>
 <td>跑 <code>doc-sync</code>、<code>test:coverage</code>、必要时 <code>test:web</code></td>
-<td><a href="#193-哪些门禁管你的事">19.3</a></td>
+<td><a href="#193-%E5%93%AA%E4%BA%9B%E9%97%A8%E7%A6%81%E7%AE%A1%E4%BD%A0%E7%9A%84%E4%BA%8B">19.3</a></td>
 </tr>
-</tbody>
-</table>
-<p><strong>第 7 步那个顺序值得单独强调</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L111-L116"><code>publish.zh.md:111-116</code></a>）：</p>
-<pre><code class="language-sh">dsh --profile demo --dump-config   # 先只看合成结果，不启动
-dsh --profile demo                 # 再启动
+</tbody></table>
+<p><strong>第 7 步那个顺序值得单独强调</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/user/develop/basic/publish.zh.md#L111-L116" target="_blank"><code>publish.zh.md:111-116</code></a>）：</p>
+<pre><code class="lang-sh">dsh --profile demo --dump-config   <span class="hljs-comment"># 先只看合成结果，不启动</span>
+dsh --profile demo                 <span class="hljs-comment"># 再启动</span>
 </code></pre>
 <p><strong>先 dump 再启动</strong> —— 因为 <code>--dump-config</code> 会告出"你的层有没有被加载、顺序对不对"，而启动只能告诉你"成了或没成"。</p>
-<hr />
+<hr>
 <h2 id="196-最后一组自检">19.6 最后一组自检</h2>
 <ol>
 <li>profile / bundle / preset 三者的层级关系？它们用的 patch 语言一样吗？</li>
@@ -505,7 +898,7 @@ dsh --profile demo                 # 再启动
 <li>用三句话概括 DSH 的扩展模型。</li>
 <li>为什么应该"先 <code>--dump-config</code> 再启动"？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="全部-19-章回顾">全部 19 章回顾</h2>
 <table>
 <thead>
@@ -515,8 +908,7 @@ dsh --profile demo                 # 再启动
 <th>一句话</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>一 · 导论</td>
 <td><a href="01-repo-map.html">1</a></td>
 <td>435 个包、双 TypeScript 聚合、97 个门禁</td>
@@ -611,21 +1003,79 @@ dsh --profile demo                 # 再启动
 <td><a href="19-customize-2.html">19</a></td>
 <td>三层一套语言；bundle 分发；97 个门禁各管什么</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>如果只记一句话</strong>：</p>
 <blockquote>
 <p>DSH 没有内核，只有一棵插件树；树上的每个贡献都是可撤销的副作用，每个行为都挂在文档化的扩展点上，每条约定都尽量交给机器检查。</p>
 </blockquote>
 <p>这就是"Everything is a plugin"的完整含义，也是你定制它的全部依据。</p>
-</article>
-<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#191-三层一套语言">19.1 三层，一套语言</a></li><li><a href="#192-写自己的-bundle">19.2 写自己的 bundle</a></li><li><a href="#193-哪些门禁管你的事">19.3 哪些门禁管你的事</a></li><li><a href="#194-一句话概括整套扩展模型">19.4 一句话概括整套扩展模型</a></li><li><a href="#195-从零到发布一条完整路径">19.5 从零到发布：一条完整路径</a></li><li><a href="#196-最后一组自检">19.6 最后一组自检</a></li><li><a href="#全部-19-章回顾">全部 19 章回顾</a></li></ol></details></nav>
 
-</main>
-<footer>
-  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
-     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
-     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
-</footer>
-</body>
+                                
+                                </section>
+                            
+    </div>
+    <div class="search-results">
+        <div class="has-results">
+            
+            <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+            <ul class="search-results-list"></ul>
+            
+        </div>
+        <div class="no-results">
+            
+            <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+            
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                
+            </div>
+
+            
+                
+                <a href="18-customize-1.html" class="navigation navigation-prev navigation-unique" aria-label="Previous page: 第 18 章 定制实战一：加包、加工具、加适配器、加设置卡">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+                
+                
+            
+        
+    </div>
+
+    
+    <script type="application/json" id="honkit-page-context">{"page":{"title":"第 19 章 定制实战二：agent preset、自己的 bundle、以及验证","level":"7.4","depth":1,"previous":{"title":"第 18 章 定制实战一：加包、加工具、加适配器、加设置卡","level":"7.3","depth":1,"path":"18-customize-1.md","ref":"18-customize-1.md","articles":[]},"dir":"ltr"},"config":{"plugins":["-sharing","-livereload"],"styles":{"website":"styles/website.css"},"pluginsConfig":{"fontsettings":{"theme":"white","family":"sans","size":2},"highlight":{},"search":{},"lunr":{"maxIndexSize":1000000,"ignoreSpecialCharacters":false},"theme-default":{"styles":{"website":"styles/website.css","pdf":"styles/pdf.css","epub":"styles/epub.css","mobi":"styles/mobi.css","ebook":"styles/ebook.css","print":"styles/print.css"},"showLevel":false}},"theme":"default","author":"oBlank","markdown":{},"pdf":{"pageNumbers":true,"fontSize":12,"fontFamily":"Arial","paperSize":"a4","chapterMark":"pagebreak","pageBreaksBefore":"/","margin":{"right":62,"left":62,"top":56,"bottom":56},"embedFonts":false},"structure":{"langs":"LANGS.md","readme":"README.md","glossary":"GLOSSARY.md","summary":"SUMMARY.md"},"variables":{},"title":"DeepSeek Harness 源码逐章解读","language":"zh-hans","gitbook":"*","description":"19 章中文深读笔记，逐章拆解 DeepSeek Harness 的架构、原理与代码，含 file:line 源码锚点、数据流与定制指引。"},"file":{"path":"19-customize-2.md","mtime":"2026-12-09T09:51:12.724Z","type":"markdown"},"gitbook":{"version":"8.1.0","time":"2026-12-09T09:51:13.025Z"},"basePath":".","book":{"language":""}}</script>
+</div>
+
+        
+    <noscript>
+        <link rel="stylesheet" href="gitbook/noscript.css">
+    </noscript>
+    
+    <script src="gitbook/boot.js"></script>
+    
+    <script src="gitbook/gitbook.js" defer></script>
+    <script src="gitbook/theme.js" defer></script>
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/lunr.min.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/search-lunr.js" defer></script>
+        
+    
+
+    </body>
 </html>
+

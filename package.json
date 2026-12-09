@@ -1,0 +1,15 @@
+{
+  "name": "dsh-walkthrough",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DeepSeek Harness 源码逐章解读 —— GitBook 结构文档站（HonKit 构建）",
+  "scripts": {
+    "build": "python3 build.py"
+  },
+  "devDependencies": {
+    "honkit": "^8.1.0"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  }
+}

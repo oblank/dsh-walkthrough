@@ -1,27 +1,432 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>第 13 章 持久化与投影：persistence / session-projection / session-query</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
-<meta name="theme-color" content="#0969da">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="topbar">
-  <a class="home" href="index.html">目录</a>
-  <span class="crumb">第 13 章 持久化与投影：persistence / session-projection / session-query</span>
-</header>
-<main>
-<div class="nav nav-prev"><a href="12-remote-execution.html"><span>← 上一章</span>第 12 章 持久终端与远程环境：terminal / ssh /…</a></div>
-<article>
-<h1 id="第-13-章-持久化与投影persistence-session-projection-session-query">第 13 章 持久化与投影：persistence / session-projection / session-query</h1>
+
+<!DOCTYPE HTML>
+<html lang="zh-hans" >
+    <head>
+        <meta charset="UTF-8">
+        <title>第 13 章 持久化与投影：persistence / session-projection / session-query · DeepSeek Harness 源码逐章解读</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="">
+        <meta name="generator" content="HonKit 8.1.0">
+        <meta name="author" content="oBlank">
+        
+        
+    
+    <link rel="stylesheet" href="gitbook/style.css">
+
+    
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-highlight/website.css">
+                
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
+                
+            
+        
+
+    
+
+    
+        
+        <link rel="stylesheet" href="styles/website.css">
+        
+    
+
+        
+    
+    
+    <meta name="HandheldFriendly" content="true"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="gitbook/images/apple-touch-icon-precomposed-152.png">
+    <link rel="shortcut icon" href="gitbook/images/favicon.ico" type="image/x-icon">
+
+    
+    <link rel="next" href="14-context-governance.html" />
+    
+    
+    <link rel="prev" href="12-remote-execution.html" />
+    
+
+    </head>
+    <body>
+        
+<div class="book honkit-cloak font-size-2 font-family-1">
+    <div class="book-summary">
+        
+            
+<div id="book-search-input" role="search">
+    <input type="text" placeholder="输入并搜索" />
+</div>
+
+            
+                <nav role="navigation">
+                
+
+
+<ul class="summary">
+    
+    
+
+    
+
+    
+        
+        
+    
+        <li class="chapter " data-level="1.1" data-path="./">
+            
+                <a href="./">
+            
+                    
+                    前言
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">一 · 导论</li>
+        
+        
+    
+        <li class="chapter " data-level="2.1" data-path="01-repo-map.html">
+            
+                <a href="01-repo-map.html">
+            
+                    
+                    第 1 章 仓库地图与工程体系
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">二 · 框架底座</li>
+        
+        
+    
+        <li class="chapter " data-level="3.1" data-path="02-cordis.html">
+            
+                <a href="02-cordis.html">
+            
+                    
+                    第 2 章 Cordis 插件范式：Context / Service / Event / Effect
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="3.2" data-path="03-assembly.html">
+            
+                <a href="03-assembly.html">
+            
+                    
+                    第 3 章 Profile / Bundle / Patch：组装与启动
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">三 · 内核</li>
+        
+        
+    
+        <li class="chapter " data-level="4.1" data-path="04-llm.html">
+            
+                <a href="04-llm.html">
+            
+                    
+                    第 4 章 LLM 词汇表、流式线协议与适配器 seam
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.2" data-path="05-session.html">
+            
+                <a href="05-session.html">
+            
+                    
+                    第 5 章 Session：仅追加事件日志与模型历史投影
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.3" data-path="06-agent-loop.html">
+            
+                <a href="06-agent-loop.html">
+            
+                    
+                    第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.4" data-path="07-tools.html">
+            
+                <a href="07-tools.html">
+            
+                    
+                    第 7 章 Tool 系统：注册表、schema DSL 与执行流水线
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.5" data-path="08-system-prompt.html">
+            
+                <a href="08-system-prompt.html">
+            
+                    
+                    第 8 章 System Prompt 组装与上下文注入
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">四 · 能力 seam</li>
+        
+        
+    
+        <li class="chapter " data-level="5.1" data-path="09-execution-world.html">
+            
+                <a href="09-execution-world.html">
+            
+                    
+                    第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.2" data-path="10-delegation.html">
+            
+                <a href="10-delegation.html">
+            
+                    
+                    第 10 章 委派与并行：subagent / workflow / agent-team / jobs
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.3" data-path="11-integrations.html">
+            
+                <a href="11-integrations.html">
+            
+                    
+                    第 11 章 外部集成：MCP / skill / web / lsp / attachment / document
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.4" data-path="12-remote-execution.html">
+            
+                <a href="12-remote-execution.html">
+            
+                    
+                    第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">五 · 会话状态</li>
+        
+        
+    
+        <li class="chapter active" data-level="6.1" data-path="13-persistence.html">
+            
+                <a href="13-persistence.html">
+            
+                    
+                    第 13 章 持久化与投影：persistence / session-projection / session-query
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.2" data-path="14-context-governance.html">
+            
+                <a href="14-context-governance.html">
+            
+                    
+                    第 14 章 上下文治理：compaction / token-meter / spill / session-title
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.3" data-path="15-goal-plan.html">
+            
+                <a href="15-goal-plan.html">
+            
+                    
+                    第 15 章 目标与计划：goal / todo / plan / schedule / deliverables
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">六 · 前端与定制</li>
+        
+        
+    
+        <li class="chapter " data-level="7.1" data-path="16-web.html">
+            
+                <a href="16-web.html">
+            
+                    
+                    第 16 章 Web 服务端与客户端：host / api / client
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.2" data-path="17-surfaces.html">
+            
+                <a href="17-surfaces.html">
+            
+                    
+                    第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.3" data-path="18-customize-1.html">
+            
+                <a href="18-customize-1.html">
+            
+                    
+                    第 18 章 定制实战一：加包、加工具、加适配器、加设置卡
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.4" data-path="19-customize-2.html">
+            
+                <a href="19-customize-2.html">
+            
+                    
+                    第 19 章 定制实战二：agent preset、自己的 bundle、以及验证
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+
+    <li class="divider"></li>
+
+    <li>
+        <a href="https://github.com/honkit/honkit" target="blank" class="gitbook-link">
+            本书使用 HonKit 发布
+        </a>
+    </li>
+</ul>
+
+
+                </nav>
+            
+        
+    </div>
+
+    <div class="book-body">
+        
+            <div class="body-inner">
+                
+                    
+
+<div class="book-header" role="navigation">
+    
+
+    <!-- Title -->
+    <h1>
+        <i class="fa fa-circle-o-notch fa-spin"></i>
+        <a href="." >第 13 章 持久化与投影：persistence / session-projection / session-query</a>
+    </h1>
+</div>
+
+
+
+
+                    <div class="page-wrapper" tabindex="-1" role="main">
+                        <div class="page-inner">
+                            
+<div id="book-search-results">
+    <div class="search-noresults">
+    
+                                <section class="normal markdown-section">
+                                
+                                <h1 id="第-13-章-持久化与投影persistence--session-projection--session-query">第 13 章 持久化与投影：persistence / session-projection / session-query</h1>
 <blockquote>
-<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session"><code>packages/session/</code></a>（27 个包）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session-query"><code>packages/session-query/</code></a>（4 个包）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/storage"><code>packages/storage/</code></a>
-官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/persistence.zh.md"><code>docs/subsystems/persistence.zh.md</code></a>（435 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session-projection.zh.md"><code>session-projection.zh.md</code></a> · 各包 README</p>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session" target="_blank"><code>packages/session/</code></a>（27 个包）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session-query" target="_blank"><code>packages/session-query/</code></a>（4 个包）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/storage" target="_blank"><code>packages/storage/</code></a>
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/persistence.zh.md" target="_blank"><code>docs/subsystems/persistence.zh.md</code></a>（435 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/session-projection.zh.md" target="_blank"><code>session-projection.zh.md</code></a> · 各包 README</p>
 </blockquote>
 <h2 id="本章目标">本章目标</h2>
 <p>第 5 章讲了"仅追加的<strong>逻辑</strong>模型"，第 8 章用到了一个叫 <code>systemSections</code> 的折叠。本章补齐两件事：<strong>日志在磁盘上长什么样</strong>，以及<strong>那个折叠背后的通用机制</strong>。读完你能回答：</p>
@@ -34,7 +439,7 @@
 <li>为什么 <code>init</code> <strong>不能</strong>从 <code>firstLiveSeq</code> 或 <code>session/end-seed</code> 推断 fork 切点？</li>
 <li>状态事件为什么必须携带<strong>完整的新状态</strong>，而绝不能是增量？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="131-三个子系统的分工">13.1 三个子系统的分工</h2>
 <table>
 <thead>
@@ -44,29 +449,27 @@
 <th>解决什么</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence"><code>session-persistence</code></a></td>
+<tbody><tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence" target="_blank"><code>session-persistence</code></a></td>
 <td><code>ctx.sessionPersistence</code></td>
 <td><strong>日志落盘</strong>：写入、读取、耐久屏障、格式迁移</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection"><code>session-projection</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection" target="_blank"><code>session-projection</code></a></td>
 <td><code>ctx.sessionProjections</code></td>
 <td><strong>从日志派生当前值</strong>：给客户端和 Host 读的折叠</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session-query/session-query"><code>session-query</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session-query/session-query" target="_blank"><code>session-query</code></a></td>
 <td><code>ctx.sessionQuery</code></td>
 <td><strong>检索</strong>：列表、过滤、读取、全文搜索、关系追踪</td>
 </tr>
-</tbody>
-</table>
-<p>还有一个仓储层（<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/storage"><code>packages/storage</code></a>）服务<strong>非会话</strong>的持久化（设置、凭据、插件市场索引……）。会话数据不走它——因为会话有"仅追加 + 格式版本 + fork 前缀共享"这些特殊需求。</p>
-<hr />
+</tbody></table>
+<p>还有一个仓储层（<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/storage" target="_blank"><code>packages/storage</code></a>）服务<strong>非会话</strong>的持久化（设置、凭据、插件市场索引……）。会话数据不走它——因为会话有"仅追加 + 格式版本 + fork 前缀共享"这些特殊需求。</p>
+<hr>
 <h2 id="132-persistence5-个方法与-4-条共有语义">13.2 <code>persistence</code>：5 个方法与 4 条共有语义</h2>
 <h3 id="服务接口">服务接口</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts"><code>session-persistence/src/index.ts</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts" target="_blank"><code>session-persistence/src/index.ts</code></a>：</p>
 <table>
 <thead>
 <tr>
@@ -75,38 +478,36 @@
 <th>作用</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>create(header, options?)</code></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L180">180</a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L180" target="_blank">180</a></td>
 <td>建会话并取得<strong>写所有权</strong></td>
 </tr>
 <tr>
-<td><code>open(id, 'read'\|'write', options?)</code></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L197">197</a></td>
+<td><code>open(id, 'read'|'write', options?)</code></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L197" target="_blank">197</a></td>
 <td>打开已有会话</td>
 </tr>
 <tr>
 <td><code>flush()</code></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L210">210</a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L210" target="_blank">210</a></td>
 <td><strong>一次性 flush 本实例所有写句柄</strong></td>
 </tr>
 <tr>
 <td><code>stat(id)</code></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L226">226</a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L226" target="_blank">226</a></td>
 <td><strong>不读事件日志、不取所有权</strong>地观察</td>
 </tr>
 <tr>
 <td><code>list()</code></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L233">233</a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L233" target="_blank">233</a></td>
 <td>列出本进程可见的会话</td>
 </tr>
-</tbody>
-</table>
-<p><code>SessionHandle</code> 只有两个抽象成员（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/handle.ts#L97-L116"><code>handle.ts:97,116</code></a>）：<code>append(events)</code> 和 <code>close()</code>。</p>
-<p><strong>导出不在这个 seam 里</strong>——那属于独立的 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session-query/session-log-export"><code>session-log-export</code></a> 包。</p>
+</tbody></table>
+<p><code>SessionHandle</code> 只有两个抽象成员（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/handle.ts#L97-L116" target="_blank"><code>handle.ts:97,116</code></a>）：<code>append(events)</code> 和 <code>close()</code>。</p>
+<p><strong>导出不在这个 seam 里</strong>——那属于独立的 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session-query/session-log-export" target="_blank"><code>session-log-export</code></a> 包。</p>
 <h3 id="四条共有语义">四条共有语义</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L140-L159"><code>index.ts:140-159</code></a> 的类 JSDoc：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L140-L159" target="_blank"><code>index.ts:140-159</code></a> 的类 JSDoc：</p>
 <blockquote>
 <p>Storage semantics shared by every backend: events are <strong>contiguous from seq 0 and never rewritten</strong>; a <strong>torn physical tail is never returned to a reader</strong> and is <strong>truncated by the write path before its first append</strong>; reads <strong>validate current-format records only and refuse unknown vocabulary fail-closed</strong>. <strong><code>append</code> persists best-effort; <code>flush</code> — per handle or service-wide — is the durability barrier.</strong></p>
 </blockquote>
@@ -117,8 +518,7 @@
 <th>含义</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>从 seq 0 连续、<strong>永不重写</strong></td>
 <td>第 5 章那条不变式的物理版</td>
 </tr>
@@ -134,17 +534,16 @@
 <td><strong><code>append</code> 尽力而为，<code>flush</code> 才是屏障</strong></td>
 <td>异步缓冲 vs 耐久边界</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>第 4 条值得展开。<code>append</code> 是"进了内存队列"，<code>flush</code> 才是"落盘了"。这对应第 5 章 <code>session/flush</code> 事件是 <code>parallel</code> 模式且必须全部 await 的设计——<strong>耐久性检查点是一个显式动作，不是 append 的副作用</strong>。</p>
 <h3 id="可见性本进程-vs-其他进程">可见性：本进程 vs 其他进程</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L150-L155"><code>index.ts:150-155</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L150-L155" target="_blank"><code>index.ts:150-155</code></a>：</p>
 <blockquote>
 <p><strong>Visibility</strong>: a created session is observable through <code>stat</code>/<code>list</code>/<code>open</code> <strong>in this process from the moment <code>create</code> resolves</strong>, <strong>even while a backend defers physical materialization</strong> (a pure optimization); <strong>other processes see the session only once it materializes, and a session that never materialized before a crash never existed</strong>. <code>SessionHandle.flush</code> forces materialization.</p>
 </blockquote>
 <p><strong>这是"懒物化"的完整语义</strong>：本进程立刻能看到，其他进程要等真正落盘。而最后一句很关键——<strong>崩溃前从未物化的会话等于从未存在过</strong>。这不是 bug，是明确的语义。</p>
 <h3 id="stat-的-revision-契约"><code>stat</code> 的 <code>revision</code> 契约</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L212-L225"><code>index.ts:212-225</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence/src/index.ts#L212-L225" target="_blank"><code>index.ts:212-225</code></a>：</p>
 <blockquote>
 <p>The snapshot's <code>revision</code> is an <strong>opaque change token comparable only against revisions from the same service instance and session id: equal revisions may be treated as an unchanged log; unequal revisions promise nothing</strong>. <strong>Write-ownership churn does not change a revision.</strong> It exists for derived read-model caches keyed off <code>stat</code>/<code>list</code>; it plays <strong>no part</strong> in open, read, or resume.</p>
 </blockquote>
@@ -155,11 +554,11 @@
 <li><strong>写所有权的变更不算变化</strong>——因为那不影响日志内容。</li>
 </ol>
 <p><strong>这是一个刻意弱化的契约</strong>：它只承诺单向的"相等意味着没变"，把"不等"的解释权留给后端。</p>
-<hr />
+<hr>
 <h2 id="133-物理布局版本化文件名">13.3 物理布局：版本化文件名</h2>
 <h3 id="目录结构">目录结构</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L61-L73"><code>session-persistence-jsonl/README.md:61-73</code></a>：</p>
-<pre><code class="language-text">&lt;root&gt;/
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L61-L73" target="_blank"><code>session-persistence-jsonl/README.md:61-73</code></a>：</p>
+<pre><code class="lang-text">&lt;root&gt;/
   --&lt;normalized-cwd&gt;--/          # readable project directory (or _no-cwd/)
     &lt;encoded-id&gt;/                # session-owned directory
       session.jsonl.zstd         # released v0, compressed root
@@ -172,28 +571,28 @@
       session.v3.jsonl           # released v3/current, raw root; later versions use vN
 </code></pre>
 <p>三个设计点：</p>
-<p><strong>① cwd 目录只是为了"可导航"。</strong> 注释（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L75"><code>README.md:75</code></a>）：</p>
+<p><strong>① cwd 目录只是为了"可导航"。</strong> 注释（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L75" target="_blank"><code>README.md:75</code></a>）：</p>
 <blockquote>
 <p>The normalized cwd keeps the project directory <strong>readable for navigation</strong>; cwd strings that normalize alike <strong>share</strong> a project directory while session ids still select distinct session directories.</p>
 </blockquote>
 <p><strong>归一化后相同的 cwd 共用一个项目目录</strong>——这不是冲突，因为会话目录名是 id 编码。</p>
-<p><strong>② session id 被单射转义成一个安全路径段</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L75"><code>README.md:75</code></a>）：</p>
+<p><strong>② session id 被单射转义成一个安全路径段</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L75" target="_blank"><code>README.md:75</code></a>）：</p>
 <blockquote>
 <p>Session ids are <strong>injectively escaped</strong> to one safe path segment before use (<strong>no traversal, no collision</strong>).</p>
 </blockquote>
 <p><strong>"单射"是关键</strong>——不同 id 必须映射到不同目录（无碰撞），且不能包含路径穿越。</p>
-<p><strong>③ 文件名带版本号。</strong> 注释（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L59"><code>README.md:59</code></a>）：</p>
+<p><strong>③ 文件名带版本号。</strong> 注释（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L59" target="_blank"><code>README.md:59</code></a>）：</p>
 <blockquote>
 <p>Every canonical generation <strong>starts with a physical header whose version equals its filename</strong>.</p>
 </blockquote>
 <p><strong>文件名即版本</strong>——所以一个只认识 v3 的旧构建看到 <code>session.v4.jsonl.zstd</code> 时，能立刻知道"这是我不认识的版本"，而不需要读文件内容再猜。</p>
-<p>运行时选择规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L75"><code>README.md:75</code></a>）：</p>
+<p>运行时选择规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L75" target="_blank"><code>README.md:75</code></a>）：</p>
 <blockquote>
 <p>Runtime operations select the <strong>numerically highest canonical generation</strong>, and format-refusal diagnostics <strong>name that absolute path</strong> so an operator can find the raw log a build refused to interpret.</p>
 </blockquote>
 <p><strong>"报错时给出绝对路径"</strong> —— 加上文件名里的版本号，运维能立刻知道"哪个文件、哪个版本"。</p>
 <h3 id="编码独立-zstd-帧的拼接">编码：独立 zstd 帧的拼接</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L113"><code>README.md:113</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L113" target="_blank"><code>README.md:113</code></a>：</p>
 <blockquote>
 <p>The default artifact is a standard concatenation of <strong>independent Zstandard frames</strong>: <strong>one checksummed frame containing only the header line</strong>, then <strong>one checksummed frame per durable append batch</strong>, using Node's built-in Zstandard API at its <strong>default compression level (no level knob)</strong>.</p>
 </blockquote>
@@ -205,8 +604,7 @@
 <th>好处</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>每批一个帧</strong></td>
 <td>追加不需要重压缩整个文件</td>
 </tr>
@@ -216,28 +614,27 @@
 </tr>
 <tr>
 <td><strong>header 单独一帧</strong></td>
-<td><code>list</code>/<code>stat</code> <strong>只读第一帧</strong>就能拿到头部（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L113"><code>README.md:113</code></a>："Listing reads and validates only the header frame"）</td>
+<td><code>list</code>/<code>stat</code> <strong>只读第一帧</strong>就能拿到头部（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L113" target="_blank"><code>README.md:113</code></a>："Listing reads and validates only the header frame"）</td>
 </tr>
 <tr>
 <td><strong>没有压缩级别旋钮</strong></td>
 <td>少一个"部署相关的可调项"</td>
 </tr>
-</tbody>
-</table>
-<p>最后一条呼应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 的 "No hardcoded tunables in plugins"——<strong>反过来，也不该有无意义的旋钮</strong>。压缩级别改变不了产品行为，只需要一个合理默认。</p>
+</tbody></table>
+<p>最后一条呼应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions" target="_blank"><code>AGENTS.md</code></a> 的 "No hardcoded tunables in plugins"——<strong>反过来，也不该有无意义的旋钮</strong>。压缩级别改变不了产品行为，只需要一个合理默认。</p>
 <p><code>compression: 'none'</code> 则写"同样的逻辑行但不做帧压缩"，这样外部工具能直接读。</p>
 <h3 id="sourceeventseqs-的压缩存储"><code>sourceEventSeqs</code> 的压缩存储</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L113"><code>README.md:113</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L113" target="_blank"><code>README.md:113</code></a>：</p>
 <blockquote>
 <p><code>sourceEventSeqs</code> uses a <strong>lossless storage representation</strong> in which <strong>consecutive runs of at least three sequence numbers become <code>[start, end]</code> pairs</strong>, any other list stays verbatim, and reading expands the exact in-memory array.</p>
 </blockquote>
-<p>这就是第 5 章提到的 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/seq-ranges.ts"><code>seq-ranges.ts</code></a> 的用途：<code>[1,2,3,5,6,9]</code> → <code>[[1,3],5,6,9]</code>。</p>
+<p>这就是第 5 章提到的 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/session/src/seq-ranges.ts" target="_blank"><code>seq-ranges.ts</code></a> 的用途：<code>[1,2,3,5,6,9]</code> → <code>[[1,3],5,6,9]</code>。</p>
 <p><strong>为什么这个值得单独做？</strong> 因为压缩会替换掉几十上百个连续的 surface 节点，<code>sourceEventSeqs</code> 会变成一个很长的连续序列。<strong>用区间表示把 O(n) 的列表变成 O(1) 的、个位数的区间。</strong></p>
 <p>而"<strong>至少三个</strong>连续才合并"是个成本判断：把两个连续数变成 <code>[a,a+1]</code> 反而更长。</p>
-<hr />
+<hr>
 <h2 id="134-耐久性与崩溃语义">13.4 耐久性与崩溃语义</h2>
 <h3 id="懒物化create-什么都不写">懒物化：<code>create</code> 什么都不写</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L79"><code>README.md:79</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L79" target="_blank"><code>README.md:79</code></a>：</p>
 <blockquote>
 <p>A session is materialized <strong>lazily</strong>: <strong><code>create(header)</code> writes nothing</strong> and returns the owned write handle, and the handle's <strong>first <code>append</code> writes and <code>fsync</code>s the encoded header and first batch through a no-overwrite publish</strong> — so a <strong>created-but-never-appended session leaves nothing on disk</strong> unless its owner calls <code>handle.flush()</code>, which publishes one header frame without an event.</p>
 </blockquote>
@@ -249,8 +646,7 @@
 <th>磁盘结果</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>create</code> 后什么都没做</td>
 <td><strong>什么都没有</strong></td>
 </tr>
@@ -262,10 +658,9 @@
 <td><code>create</code> 后调 <code>flush</code></td>
 <td><strong>只有头部帧，没有事件</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="每批都-fsync">每批都 fsync</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L79"><code>README.md:79</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L79" target="_blank"><code>README.md:79</code></a>：</p>
 <blockquote>
 <p>Each subsequent batch appends lines or one compressed frame and <strong><code>fsync</code>s before the append resolves</strong>; <strong>a caught write or sync failure rolls the file back to its prior length</strong>. <strong>Committed events are never rewritten.</strong></p>
 </blockquote>
@@ -276,7 +671,7 @@
 <li><strong>已提交的事件永不重写</strong>。</li>
 </ol>
 <h3 id="崩溃之后的三种尾部">崩溃之后的三种尾部</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L79"><code>README.md:79</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L79" target="_blank"><code>README.md:79</code></a>：</p>
 <blockquote>
 <p>After a crash, the stored log <strong>keeps its interrupted final turn</strong> — every record in the committed prefix survives, and <strong>the resuming reader appends synthetic closers through its write handle</strong>. <strong>An incomplete final raw line is discarded. A torn final Zstandard frame contributes only its complete decoded JSONL records; a write handle truncates the torn bytes and durably rewrites those recovered records before its first new batch.</strong> <strong>Checksum, decompression, or structural failure in a complete committed frame rejects as corruption.</strong></p>
 </blockquote>
@@ -288,8 +683,7 @@
 <th>处理</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>不完整的原始行</strong></td>
 <td><strong>丢弃</strong></td>
 </tr>
@@ -301,11 +695,10 @@
 <td><strong>完整帧里的 checksum/解压/结构失败</strong></td>
 <td><strong>判定为损坏，拒绝</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>为什么"撕裂"和"损坏"待遇不同？</strong> 因为<strong>撕裂是崩溃的正常后果</strong>（写到一半断电），而<strong>完整帧里的 checksum 失败不是</strong>——它意味着数据被改过或损坏了，而不是没写完。<strong>前者可以恢复，后者必须报警。</strong></p>
 <p>而"恢复的记录要先持久重写再开始新批次"是一个很重要的一致性动作：如果直接往撕裂帧后面追加，新的帧会和撕裂字节混在一起，下次读就更难分辨了。</p>
-<p>有一条硬约束（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L81"><code>README.md:81</code></a>）：</p>
+<p>有一条硬约束（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L81" target="_blank"><code>README.md:81</code></a>）：</p>
 <blockquote>
 <p>The current-generation scanner applies the current codec owner's <strong>structural admission checks before recoverable-tail handling</strong>. <strong>Retired required PTC tags and <code>request/header.header.system</code> refuse the file even after an earlier malformed row; recovery never truncates them as ordinary damaged tail data.</strong></p>
 </blockquote>
@@ -313,10 +706,10 @@
 <p><strong>这是一条防"用恢复机制掩盖语义问题"的规则。</strong></p>
 <h3 id="恢复是追加不是改写">恢复是追加，不是改写</h3>
 <p>注意"the resuming reader <strong>appends synthetic closers</strong> through its write handle"——<strong>恢复动作是追加收尾事件</strong>，正是第 5 章 <code>interrupted</code> / <code>forked</code> 那两个 <code>TurnEndReason</code> 的用法。<strong>崩溃前的记录原样保留。</strong></p>
-<hr />
+<hr>
 <h2 id="135-格式迁移相邻链只前进">13.5 格式迁移：相邻链，只前进</h2>
 <h3 id="四个迁移包">四个迁移包</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session"><code>packages/session/</code></a> 里有四个格式包，每个只管一步：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session" target="_blank"><code>packages/session/</code></a> 里有四个格式包，每个只管一步：</p>
 <table>
 <thead>
 <tr>
@@ -325,36 +718,34 @@
 <th>说明</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-format-v0-to-v1"><code>session-format-v0-to-v1</code></a></td>
+<tbody><tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-format-v0-to-v1" target="_blank"><code>session-format-v0-to-v1</code></a></td>
 <td>v0 → v1</td>
 <td><strong>冻结的</strong> released-v0 解码器 + 恒等迁移</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-format-v1-to-v2"><code>session-format-v1-to-v2</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-format-v1-to-v2" target="_blank"><code>session-format-v1-to-v2</code></a></td>
 <td>v1 → v2</td>
 <td>冻结的 v1 解码器 + <strong>改变基数</strong>的 Assistant-stream 迁移</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-format-v2-to-v3"><code>session-format-v2-to-v3</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-format-v2-to-v3" target="_blank"><code>session-format-v2-to-v3</code></a></td>
 <td>v2 → v3</td>
 <td>冻结的 V2 解码器 + 系统提示词、信封、PTC 迁移</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-format-v3-to-v4"><code>session-format-v3-to-v4</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-format-v3-to-v4" target="_blank"><code>session-format-v3-to-v4</code></a></td>
 <td>v3 → v4</td>
 <td>V3 恒等迁移 + V4 编解码器（带 generation 感知的投递校验）</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>「<strong>相邻</strong>」的意思很明确：<strong>每个包只负责一个 <code>vN → vN+1</code> 步骤</strong>，串成一条链。</p>
-<p>这和 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md"><code>AGENTS.md</code></a> 里那条一致（第 5 章引过）：</p>
+<p>这和 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md" target="_blank"><code>AGENTS.md</code></a> 里那条一致（第 5 章引过）：</p>
 <blockquote>
 <p>Adjacent migration may <strong>add a version-named successor but never move, overwrite, or delete committed generations</strong>.</p>
 </blockquote>
 <h3 id="读打开与写打开的区别">读打开与写打开的区别</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L89"><code>README.md:89</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L89" target="_blank"><code>README.md:89</code></a>：</p>
 <blockquote>
 <p><code>open(id, 'read'|'write')</code> selects the highest canonical generation. Current input follows the ordinary fast path. <strong>For historical input, a read open decodes and migrates the source once, validates the current logical result, and returns it without publishing a successor.</strong> A write open <strong>reuses that revision-keyed preparation</strong> when available, or performs the same preparation, then: encodes a same-directory temporary file in bounded chunks, <strong>verifies it in a Worker Thread</strong>, <strong>rechecks the source revision</strong>, and <strong>publishes the current successor without overwrite</strong> before returning. <strong>The source remains byte-identical.</strong></p>
 </blockquote>
@@ -366,8 +757,7 @@
 <th>写打开</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>解码迁移</td>
 <td>✅</td>
 <td>✅</td>
@@ -387,52 +777,51 @@
 <td><strong>逐字节不变</strong></td>
 <td><strong>逐字节不变</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>四个关键动作：</p>
 <ol>
 <li><strong>同目录临时文件、分块编码</strong> —— 大日志不会一次性读进内存。</li>
-<li><strong>Worker Thread 里校验</strong> —— 校验是 CPU 密集的，放到 Worker 不阻塞主线程（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L91"><code>README.md:91</code></a>："Verification accepts a successful Worker response only after the <strong>Worker exits naturally with code 0</strong>"）。</li>
+<li><strong>Worker Thread 里校验</strong> —— 校验是 CPU 密集的，放到 Worker 不阻塞主线程（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L91" target="_blank"><code>README.md:91</code></a>："Verification accepts a successful Worker response only after the <strong>Worker exits naturally with code 0</strong>"）。</li>
 <li><strong>发布前复查源 revision</strong> —— 防"迁移期间源被改了"。</li>
 <li><strong>无覆盖发布</strong> —— 如果目标已存在就失败，绝不覆盖。</li>
 </ol>
 <p><strong>"源文件逐字节不变"是"只前进"的物理保证。</strong> 旧版本文件一直留着，所以一个旧构建仍然能读它认识的那一代。</p>
 <h3 id="源漂移">源漂移</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L89"><code>README.md:89</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L89" target="_blank"><code>README.md:89</code></a>：</p>
 <blockquote>
 <p><strong>Source drift after preparation rejects that write open without replacing the logical history already returned to readers</strong>; a later write open prepares the new revision.</p>
 </blockquote>
-<p>以及（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L93"><code>README.md:93</code></a>）：</p>
+<p>以及（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L93" target="_blank"><code>README.md:93</code></a>）：</p>
 <blockquote>
 <p><strong>Source drift retries a read open once and refuses a write open.</strong></p>
 </blockquote>
 <p><strong>读打开重试一次，写打开直接拒绝。</strong> 理由：读是幂等的，重试安全；写会<strong>发布新文件</strong>，基于一个已经变化的源去发布后继是不安全的。</p>
 <h3 id="成本为什么当前格式直通很重要">成本：为什么"当前格式直通"很重要</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L95"><code>README.md:95</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-persistence-jsonl/README.md#L95" target="_blank"><code>README.md:95</code></a>：</p>
 <blockquote>
 <p>Historical <code>stat</code> and <code>list</code> revisions require <strong>metadata work proportional to the root's Session count</strong>. Fresh body preparation scans all selected headers and decodes direct-child bodies; memo reuse still scans membership and checks revisions. <strong>Read-only access never publishes an upgrade, so cold processes and evicted preparations repeat that work.</strong> <strong>Current V4 body reads and revisions avoid the historical corpus scan.</strong></p>
 </blockquote>
 <p><strong>只读访问永远不会发布升级</strong>——所以只要有一个老会话存在，每次冷启动的 <code>list</code> 都要付那次全量扫描。而<strong>当前格式直通</strong>（V4 走快路径）是避免这个成本的唯一方式。</p>
 <p>这是一个诚实的成本说明，还给了测量数据的链接。</p>
-<hr />
+<hr>
 <h2 id="136-session-projection第-8-章那个折叠的通用机制">13.6 <code>session-projection</code>：第 8 章那个折叠的通用机制</h2>
-<p>第 8 章那个 <code>systemSections</code> 折叠（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/projection.ts"><code>system-prompt/src/projection.ts</code></a>）就是本节的 <code>ProjectionDefinition</code> 的一个实例。</p>
+<p>第 8 章那个 <code>systemSections</code> 折叠（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/core/system-prompt/src/projection.ts" target="_blank"><code>system-prompt/src/projection.ts</code></a>）就是本节的 <code>ProjectionDefinition</code> 的一个实例。</p>
 <h3 id="六个字段">六个字段</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L36"><code>session-projection/README.md:36</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L36" target="_blank"><code>session-projection/README.md:36</code></a>：</p>
 <blockquote>
 <p>A domain contributes one <code>ProjectionDefinition</code> per state key: <strong>a key, a state schema, an initial state, a synchronous fold <code>apply(state, event)</code>, an optional <code>wire</code> block that projects state to a client view, and a <code>stateVersion</code> for checkpoint invalidation.</strong></p>
 </blockquote>
-<pre><code class="language-ts">const definition = {
-  key: 'todo',
-  stateSchema: todoStateSchema,
-  stateVersion: 1,
-  init: (_header, _inheritedEventCount) =&gt; ({ items: [] }),
-  apply: (state, event) =&gt; event.type === 'todo/upsert'
-    ? { items: event.data.items }
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> definition = {
+  <span class="hljs-attr">key</span>: <span class="hljs-string">'todo'</span>,
+  <span class="hljs-attr">stateSchema</span>: todoStateSchema,
+  <span class="hljs-attr">stateVersion</span>: <span class="hljs-number">1</span>,
+  <span class="hljs-attr">init</span>: <span class="hljs-function">(<span class="hljs-params">_header, _inheritedEventCount</span>) =&gt;</span> ({ <span class="hljs-attr">items</span>: [] }),
+  <span class="hljs-attr">apply</span>: <span class="hljs-function">(<span class="hljs-params">state, event</span>) =&gt;</span> event.<span class="hljs-property">type</span> === <span class="hljs-string">'todo/upsert'</span>
+    ? { <span class="hljs-attr">items</span>: event.<span class="hljs-property">data</span>.<span class="hljs-property">items</span> }
     : state,
-  wire: {
-    viewSchema: todoViewSchema,
-    view: state =&gt; ({ items: state.items }),
+  <span class="hljs-attr">wire</span>: {
+    <span class="hljs-attr">viewSchema</span>: todoViewSchema,
+    <span class="hljs-attr">view</span>: <span class="hljs-function"><span class="hljs-params">state</span> =&gt;</span> ({ <span class="hljs-attr">items</span>: state.<span class="hljs-property">items</span> }),
   },
 }
 </code></pre>
@@ -444,8 +833,7 @@
 <th>谁</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>注册单元</strong>（<code>ProjectionDefinition</code>）</td>
 <td>领域插件</td>
 </tr>
@@ -457,47 +845,46 @@
 <td><strong>读快照 / 订阅变更</strong></td>
 <td>载体（客户端）</td>
 </tr>
-</tbody>
-</table>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L28"><code>README.md:28</code></a>：</p>
+</tbody></table>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L28" target="_blank"><code>README.md:28</code></a>：</p>
 <blockquote>
 <p>Domain plugins register units; carriers read snapshots and subscribe to the change feed; <strong>neither knows the other</strong>.</p>
 </blockquote>
 <h3 id="四条硬规则">四条硬规则</h3>
 <p><strong>① <code>apply</code> 必须同步，且无关事件必须返回同一引用</strong></p>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L54"><code>README.md:54</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L54" target="_blank"><code>README.md:54</code></a>：</p>
 <blockquote>
 <p><code>apply</code> must be <strong>synchronous</strong> and must <strong>return the same state reference for events that do not concern the unit</strong> — <strong>an unchanged reference means zero downstream work</strong>.</p>
 </blockquote>
 <p><strong>引用相等就是"没变"的信号。</strong> 所以一个只关心 <code>todo/*</code> 的单元，在收到 <code>assistant/message</code> 时必须原样返回传入的 state（而不是新建一个等值的对象）。这直接把"每个事件都要深比较所有投影"的成本变成了 O(1) 的指针比较。</p>
 <p><strong>② <code>wire.view</code> 用 <code>Object.is</code> 比较</strong></p>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L54"><code>README.md:54</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L54" target="_blank"><code>README.md:54</code></a>：</p>
 <blockquote>
 <p>The registry <strong>compares consecutive raw <code>wire.view</code> results with <code>Object.is</code></strong>; <strong>an object or array view must reuse its reference to suppress publication across internal-only state changes</strong>, while <strong>a structurally equal new object is still a change</strong>.</p>
 </blockquote>
 <p><strong>规则和 ① 一致，但有个重要补充</strong>：内部状态变了但对外视图没变时，<code>view</code> <strong>必须复用引用</strong>才能抑制发布。而"新建一个结构相同但引用不同的对象"<strong>仍然会被当成变化</strong>——所以不能偷懒。</p>
 <p><strong>③ <code>init</code> 不能从别的地方推断 fork 切点</strong></p>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L54"><code>README.md:54</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L54" target="_blank"><code>README.md:54</code></a>：</p>
 <blockquote>
 <p><code>init(header, inheritedEventCount)</code> receives <strong>both lightweight metadata and the exact fork-inherited cut</strong>; it must <strong>not infer that cut from <code>firstLiveSeq</code> or <code>session/end-seed</code></strong>.</p>
 </blockquote>
 <p><strong>切点是显式传进来的参数</strong>——不能从 <code>firstLiveSeq</code>（进程内偏移，不持久）或 <code>session/end-seed</code>（可能不止一个）去猜。第 6 章讲过 <code>firstLiveSeq</code> 是"进程内偏移、不持久"，<code>session/end-seed</code> 可能是"fork seed 已经包含自己的标记和合成收尾"。<strong>两者都不等于继承切点。</strong></p>
 <p><strong>④ 状态事件必须携带完整新状态</strong></p>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L54"><code>README.md:54</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L54" target="_blank"><code>README.md:54</code></a>：</p>
 <blockquote>
 <p><strong>A state-carrying log event must carry the complete post-change state, never a bare delta.</strong></p>
 </blockquote>
 <p><strong>不能写增量。</strong> 理由：投影单元是<strong>纯折叠</strong>——它只看 <code>(state, event)</code>。如果事件是增量，<code>apply</code> 就必须维护"自上次以来"的上下文，那它就不再是纯折叠了。</p>
 <p>而且这条规则还保证了<strong>从任意 checkpoint 恢复都正确</strong>——因为每个状态事件都能独立还原出"那一刻的完整状态"。</p>
 <h3 id="stateversion-与-checkpoint-失效"><code>stateVersion</code> 与 checkpoint 失效</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L36"><code>README.md:36</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L36" target="_blank"><code>README.md:36</code></a>：</p>
 <blockquote>
 <p><strong>Bump it when state fields or fold semantics change.</strong> An optional addition may <strong>retain the version only when absence preserves historical meaning and a regression test verifies that restoring an old checkpoint plus its suffix matches full replay</strong>; <strong>schema acceptance alone is insufficient</strong>.</p>
 </blockquote>
 <p><strong>改状态字段或折叠语义就要升 <code>stateVersion</code>。</strong> 想不升有个严格条件：<strong>必须有回归测试证明"恢复旧 checkpoint + 追加后缀"等于"完整重放"</strong>——光有 schema 能通过是不够的。</p>
 <p><strong>"schema 通过 ≠ 语义等价"</strong> 这句话值得记。它是"检查机制不能替代正确性论证"的一个明确表述。</p>
 <h3 id="句柄快照与检查点">句柄、快照与检查点</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L58"><code>README.md:58</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L58" target="_blank"><code>README.md:58</code></a>：</p>
 <blockquote>
 <p><code>await register(definition)</code> infers the host state type from <code>stateSchema</code>, installs the unit, and returns a handle with synchronous <strong><code>stateOf(session)</code></strong> reads and <strong><code>dispose(): Promise&lt;void&gt;</code></strong>.</p>
 <p>... Carriers use <strong><code>snapshot(session)</code></strong> for a consistent client-view cut, <strong><code>onChanged(listener)</code></strong> for one call per changed unit, and <strong><code>onEventChanged(listener)</code></strong> for one call per committed event that lists every client-visible unit whose view it changed.</p>
@@ -510,8 +897,7 @@
 <th>用途</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>stateOf(session)</code></td>
 <td>Host 读<strong>单个</strong>单元的当前状态</td>
 </tr>
@@ -523,15 +909,14 @@
 <td><code>onChanged</code> / <code>onEventChanged</code></td>
 <td>变更通知（按单元 / 按事件）</td>
 </tr>
-</tbody>
-</table>
-<p>检查点（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L104"><code>README.md:104</code></a>）：</p>
+</tbody></table>
+<p>检查点（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L104" target="_blank"><code>README.md:104</code></a>）：</p>
 <blockquote>
-<p><strong>Every unit's state is checkpointed — client-visible and host-only alike</strong> — through <code>checkpoint(session)</code>, and the sibling <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection-cache">session-projection-cache</a> <strong>persists those checkpoints so cold folds skip checkpointed prefixes</strong>. <strong>Checkpoint watermarks use <code>SessionSeqCursor</code> (<code>-1</code> for an empty log), while replay starts use <code>SessionLogOffset</code></strong>; <code>restoreFloor</code> and <code>restore</code> implement the read recipe <strong>without conflating an existing event with a log gap</strong>.</p>
+<p><strong>Every unit's state is checkpointed — client-visible and host-only alike</strong> — through <code>checkpoint(session)</code>, and the sibling <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection-cache" target="_blank">session-projection-cache</a> <strong>persists those checkpoints so cold folds skip checkpointed prefixes</strong>. <strong>Checkpoint watermarks use <code>SessionSeqCursor</code> (<code>-1</code> for an empty log), while replay starts use <code>SessionLogOffset</code></strong>; <code>restoreFloor</code> and <code>restore</code> implement the read recipe <strong>without conflating an existing event with a log gap</strong>.</p>
 </blockquote>
 <p><strong><code>SessionSeqCursor</code>（可以是 <code>-1</code>）和 <code>SessionLogOffset</code>（非负）是两个不同的类型</strong>——就是为了不把"不存在的第 0 个事件"和"从位置 0 开始"混为一谈。这是第 5 章那两个 brand 类型的实际用途。</p>
 <h3 id="一个兼容性陷阱">一个兼容性陷阱</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L90"><code>README.md:90</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L90" target="_blank"><code>README.md:90</code></a>：</p>
 <blockquote>
 <p><code>register(definition)</code> keeps its public return type <code>Promise&lt;ProjectionHandle&lt;S&gt;&gt;</code>, but <strong>the runtime value is a callable thenable, not a native <code>Promise</code></strong> (<code>typeof</code> is <code>"function"</code>; <strong><code>instanceof Promise</code> is false</strong>). Awaiting it delivers the retained handle; <strong>calling it releases the registration</strong> through the original Cordis effect disposer.</p>
 </blockquote>
@@ -542,26 +927,26 @@
 <li><code>instanceof Promise</code> → <strong>false</strong></li>
 <li>需要原生 Promise 的地方（比如某些测试断言）→ <code>Promise.resolve(registration)</code></li>
 </ul>
-<p>以及一条 Cordis 交互坑（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L92"><code>README.md:92</code></a>）：</p>
+<p>以及一条 Cordis 交互坑（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L92" target="_blank"><code>README.md:92</code></a>）：</p>
 <blockquote>
 <p><strong>Returning the registration from an async function assimilates the thenable into a handle, which Cordis rejects as <code>Invalid effect</code>.</strong></p>
 </blockquote>
 <p><strong>从一个 async 函数里 <code>return register(...)</code> 会被 thenable 同化成一个句柄</strong>，Cordis 会以 <code>Invalid effect</code> 拒绝它。正确做法是 <strong>await 它然后 <code>return void</code></strong>，由所属 fiber 自动释放。</p>
 <h3 id="summary-keys避免为列表行加载一切">Summary keys：避免为列表行加载一切</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L108"><code>README.md:108</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L108" target="_blank"><code>README.md:108</code></a>：</p>
 <blockquote>
 <p>A Session summary is <strong>every registered client view except the keys whose non-nullish <code>SessionProjectionMap</code> entry carries the <code>SessionProjectionSummaryExcluded&lt;T&gt;</code> mark</strong>.</p>
 <p>A list row carries the <strong>summary</strong> projection and <strong>never the full projection</strong>.</p>
 </blockquote>
-<p>当前被排除的六个键（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L110"><code>README.md:110</code></a>）：<code>turnOutline</code>、<code>sessionStats</code>、<code>todos</code>、<code>imageLimits</code>、<code>contextPressure</code>、<code>contextBreakdown</code>。理由写得很具体：</p>
+<p>当前被排除的六个键（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection/README.md#L110" target="_blank"><code>README.md:110</code></a>）：<code>turnOutline</code>、<code>sessionStats</code>、<code>todos</code>、<code>imageLimits</code>、<code>contextPressure</code>、<code>contextBreakdown</code>。理由写得很具体：</p>
 <blockquote>
 <p><strong>an outline grows with the whole log</strong>, no list row renders the stats, todo list, or context meter, and the image limits are <strong>one host-wide boot constant every Session shares</strong>.</p>
 </blockquote>
 <p><strong>会话列表要列很多会话</strong>——如果每个都算"完整投影"，光大纲就够慢了。所以有一个"摘要"子集专门给列表行用。</p>
 <p>而且这个集合是<strong>注册表派生的</strong>（<code>summaryKeys()</code>），所以"摘要消费者无法通过派生集合请求被排除的键"——<strong>排除是结构性的，不是调用约定</strong>。</p>
-<hr />
+<hr>
 <h2 id="137-session-query检索">13.7 <code>session-query</code>：检索</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session-query/session-query/README.md#L12"><code>session-query/README.md:12</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session-query/session-query/README.md#L12" target="_blank"><code>session-query/README.md:12</code></a>：</p>
 <blockquote>
 <p><code>dsh-session-query</code> lets application code <strong>list, filter, read, and search</strong> session history, <strong>inspect bounded event context</strong>, and <strong>trace session or event relationships</strong>. <strong>Reads prefer live sessions over persisted copies</strong> and return <strong>detached clones from one consistent observation</strong>. <strong>Exact reads, filters, and traces work with any supported storage setup; ranked full-text search requires a backend</strong> such as <code>dsh-session-query-sqlite</code>.</p>
 </blockquote>
@@ -573,8 +958,7 @@
 <th>含义</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>优先读活跃会话</strong></td>
 <td>不必先落盘再查</td>
 </tr>
@@ -586,11 +970,10 @@
 <td><strong>精确读/过滤/追踪与全文搜索分层</strong></td>
 <td>前者任何后端都行，后者需要专门后端</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>第 3 条是很实用的工程取舍：<strong>基础检索能力不应该被"要不要索引"绑架</strong>。所以全文搜索作为一个<strong>可选后端</strong>（SQLite），而不是 query 的前置条件。</p>
-<p>同组的 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session-query/session-log-export"><code>session-log-export</code></a> 负责把会话导出成归档——它被拆成 Host/Client 两个 tsconfig leaf（第 1 章 §1.4 那 7 个拆分包之一），因为"Node 侧归档生产"不该进浏览器包。</p>
-<hr />
+<p>同组的 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session-query/session-log-export" target="_blank"><code>session-log-export</code></a> 负责把会话导出成归档——它被拆成 Host/Client 两个 tsconfig leaf（第 1 章 §1.4 那 7 个拆分包之一），因为"Node 侧归档生产"不该进浏览器包。</p>
+<hr>
 <h2 id="138-扩展点与定制指引">13.8 扩展点与定制指引</h2>
 <table>
 <thead>
@@ -600,8 +983,7 @@
 <th>注意</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>换存储后端</td>
 <td>实现 <code>SessionPersistence</code> 的 5 个方法</td>
 <td>必须保证"从 seq 0 连续、永不重写、撕裂尾不返回"</td>
@@ -633,7 +1015,7 @@
 </tr>
 <tr>
 <td>让投影持久化跳过前缀</td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection-cache"><code>session-projection-cache</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/session/session-projection-cache" target="_blank"><code>session-projection-cache</code></a></td>
 <td>用 <code>SessionSeqCursor</code>（<code>-1</code> 表示空日志）而非 offset</td>
 </tr>
 <tr>
@@ -651,9 +1033,8 @@
 <td><code>ctx.sessionQuery</code></td>
 <td>精确读任何后端都行；全文搜索需要 SQLite 后端</td>
 </tr>
-</tbody>
-</table>
-<hr />
+</tbody></table>
+<hr>
 <h2 id="139-本章自检">13.9 本章自检</h2>
 <ol>
 <li><code>SessionPersistence</code> 的 5 个方法是什么？导出为什么不在里面？</li>
@@ -677,17 +1058,80 @@
 <li>为什么 <code>register()</code> 的返回值不是原生 Promise？从 async 函数 <code>return</code> 它会怎样？</li>
 <li>Summary keys 解决什么问题？为什么排除是"结构性的"？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="下一章">下一章</h2>
 <p>第 14 章讲<strong>上下文治理</strong>：<code>compaction</code> / <code>token-meter</code> / <code>spill</code> / <code>session-title</code>。你会看到压缩怎么用第 5 章的 <code>surfaceOp: replace</code> 真正替换一段历史、token 计量怎么处理"重放"、以及超长工具输出怎么"溢出到文件"再让模型按需读回来。</p>
-</article>
-<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#131-三个子系统的分工">13.1 三个子系统的分工</a></li><li><a href="#132-persistence5-个方法与-4-条共有语义">13.2 persistence：5 个方法与 4 条共有语义</a></li><li><a href="#133-物理布局版本化文件名">13.3 物理布局：版本化文件名</a></li><li><a href="#134-耐久性与崩溃语义">13.4 耐久性与崩溃语义</a></li><li><a href="#135-格式迁移相邻链只前进">13.5 格式迁移：相邻链，只前进</a></li><li><a href="#136-session-projection第-8-章那个折叠的通用机制">13.6 session-projection：第 8 章那个折叠的通用机制</a></li><li><a href="#137-session-query检索">13.7 session-query：检索</a></li><li><a href="#138-扩展点与定制指引">13.8 扩展点与定制指引</a></li><li><a href="#139-本章自检">13.9 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
-<div class="nav nav-next"><a href="14-context-governance.html"><span>下一章 →</span>第 14 章 上下文治理：compaction / token-m…</a></div>
-</main>
-<footer>
-  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
-     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
-     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
-</footer>
-</body>
+
+                                
+                                </section>
+                            
+    </div>
+    <div class="search-results">
+        <div class="has-results">
+            
+            <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+            <ul class="search-results-list"></ul>
+            
+        </div>
+        <div class="no-results">
+            
+            <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+            
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                
+            </div>
+
+            
+                
+                <a href="12-remote-execution.html" class="navigation navigation-prev " aria-label="Previous page: 第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+                
+                
+                <a href="14-context-governance.html" class="navigation navigation-next " aria-label="Next page: 第 14 章 上下文治理：compaction / token-meter / spill / session-title">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+                
+            
+        
+    </div>
+
+    
+    <script type="application/json" id="honkit-page-context">{"page":{"title":"第 13 章 持久化与投影：persistence / session-projection / session-query","level":"6.1","depth":1,"next":{"title":"第 14 章 上下文治理：compaction / token-meter / spill / session-title","level":"6.2","depth":1,"path":"14-context-governance.md","ref":"14-context-governance.md","articles":[]},"previous":{"title":"第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime","level":"5.4","depth":1,"path":"12-remote-execution.md","ref":"12-remote-execution.md","articles":[]},"dir":"ltr"},"config":{"plugins":["-sharing","-livereload"],"styles":{"website":"styles/website.css"},"pluginsConfig":{"fontsettings":{"theme":"white","family":"sans","size":2},"highlight":{},"search":{},"lunr":{"maxIndexSize":1000000,"ignoreSpecialCharacters":false},"theme-default":{"styles":{"website":"styles/website.css","pdf":"styles/pdf.css","epub":"styles/epub.css","mobi":"styles/mobi.css","ebook":"styles/ebook.css","print":"styles/print.css"},"showLevel":false}},"theme":"default","author":"oBlank","markdown":{},"pdf":{"pageNumbers":true,"fontSize":12,"fontFamily":"Arial","paperSize":"a4","chapterMark":"pagebreak","pageBreaksBefore":"/","margin":{"right":62,"left":62,"top":56,"bottom":56},"embedFonts":false},"structure":{"langs":"LANGS.md","readme":"README.md","glossary":"GLOSSARY.md","summary":"SUMMARY.md"},"variables":{},"title":"DeepSeek Harness 源码逐章解读","language":"zh-hans","gitbook":"*","description":"19 章中文深读笔记，逐章拆解 DeepSeek Harness 的架构、原理与代码，含 file:line 源码锚点、数据流与定制指引。"},"file":{"path":"13-persistence.md","mtime":"2026-12-09T09:51:12.721Z","type":"markdown"},"gitbook":{"version":"8.1.0","time":"2026-12-09T09:51:13.025Z"},"basePath":".","book":{"language":""}}</script>
+</div>
+
+        
+    <noscript>
+        <link rel="stylesheet" href="gitbook/noscript.css">
+    </noscript>
+    
+    <script src="gitbook/boot.js"></script>
+    
+    <script src="gitbook/gitbook.js" defer></script>
+    <script src="gitbook/theme.js" defer></script>
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/lunr.min.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/search-lunr.js" defer></script>
+        
+    
+
+    </body>
 </html>
+

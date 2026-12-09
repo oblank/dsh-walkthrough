@@ -1,27 +1,432 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
-<meta name="theme-color" content="#0969da">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="topbar">
-  <a class="home" href="index.html">目录</a>
-  <span class="crumb">第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval</span>
-</header>
-<main>
-<div class="nav nav-prev"><a href="08-system-prompt.html"><span>← 上一章</span>第 8 章 System Prompt 组装与上下文注入</a></div>
-<article>
-<h1 id="第-9-章-执行世界与沙箱fs-shell-subprocess-sandbox-approval">第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval</h1>
+
+<!DOCTYPE HTML>
+<html lang="zh-hans" >
+    <head>
+        <meta charset="UTF-8">
+        <title>第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval · DeepSeek Harness 源码逐章解读</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="">
+        <meta name="generator" content="HonKit 8.1.0">
+        <meta name="author" content="oBlank">
+        
+        
+    
+    <link rel="stylesheet" href="gitbook/style.css">
+
+    
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-highlight/website.css">
+                
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
+                
+            
+        
+
+    
+
+    
+        
+        <link rel="stylesheet" href="styles/website.css">
+        
+    
+
+        
+    
+    
+    <meta name="HandheldFriendly" content="true"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="gitbook/images/apple-touch-icon-precomposed-152.png">
+    <link rel="shortcut icon" href="gitbook/images/favicon.ico" type="image/x-icon">
+
+    
+    <link rel="next" href="10-delegation.html" />
+    
+    
+    <link rel="prev" href="08-system-prompt.html" />
+    
+
+    </head>
+    <body>
+        
+<div class="book honkit-cloak font-size-2 font-family-1">
+    <div class="book-summary">
+        
+            
+<div id="book-search-input" role="search">
+    <input type="text" placeholder="输入并搜索" />
+</div>
+
+            
+                <nav role="navigation">
+                
+
+
+<ul class="summary">
+    
+    
+
+    
+
+    
+        
+        
+    
+        <li class="chapter " data-level="1.1" data-path="./">
+            
+                <a href="./">
+            
+                    
+                    前言
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">一 · 导论</li>
+        
+        
+    
+        <li class="chapter " data-level="2.1" data-path="01-repo-map.html">
+            
+                <a href="01-repo-map.html">
+            
+                    
+                    第 1 章 仓库地图与工程体系
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">二 · 框架底座</li>
+        
+        
+    
+        <li class="chapter " data-level="3.1" data-path="02-cordis.html">
+            
+                <a href="02-cordis.html">
+            
+                    
+                    第 2 章 Cordis 插件范式：Context / Service / Event / Effect
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="3.2" data-path="03-assembly.html">
+            
+                <a href="03-assembly.html">
+            
+                    
+                    第 3 章 Profile / Bundle / Patch：组装与启动
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">三 · 内核</li>
+        
+        
+    
+        <li class="chapter " data-level="4.1" data-path="04-llm.html">
+            
+                <a href="04-llm.html">
+            
+                    
+                    第 4 章 LLM 词汇表、流式线协议与适配器 seam
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.2" data-path="05-session.html">
+            
+                <a href="05-session.html">
+            
+                    
+                    第 5 章 Session：仅追加事件日志与模型历史投影
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.3" data-path="06-agent-loop.html">
+            
+                <a href="06-agent-loop.html">
+            
+                    
+                    第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.4" data-path="07-tools.html">
+            
+                <a href="07-tools.html">
+            
+                    
+                    第 7 章 Tool 系统：注册表、schema DSL 与执行流水线
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.5" data-path="08-system-prompt.html">
+            
+                <a href="08-system-prompt.html">
+            
+                    
+                    第 8 章 System Prompt 组装与上下文注入
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">四 · 能力 seam</li>
+        
+        
+    
+        <li class="chapter active" data-level="5.1" data-path="09-execution-world.html">
+            
+                <a href="09-execution-world.html">
+            
+                    
+                    第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.2" data-path="10-delegation.html">
+            
+                <a href="10-delegation.html">
+            
+                    
+                    第 10 章 委派与并行：subagent / workflow / agent-team / jobs
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.3" data-path="11-integrations.html">
+            
+                <a href="11-integrations.html">
+            
+                    
+                    第 11 章 外部集成：MCP / skill / web / lsp / attachment / document
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.4" data-path="12-remote-execution.html">
+            
+                <a href="12-remote-execution.html">
+            
+                    
+                    第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">五 · 会话状态</li>
+        
+        
+    
+        <li class="chapter " data-level="6.1" data-path="13-persistence.html">
+            
+                <a href="13-persistence.html">
+            
+                    
+                    第 13 章 持久化与投影：persistence / session-projection / session-query
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.2" data-path="14-context-governance.html">
+            
+                <a href="14-context-governance.html">
+            
+                    
+                    第 14 章 上下文治理：compaction / token-meter / spill / session-title
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.3" data-path="15-goal-plan.html">
+            
+                <a href="15-goal-plan.html">
+            
+                    
+                    第 15 章 目标与计划：goal / todo / plan / schedule / deliverables
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">六 · 前端与定制</li>
+        
+        
+    
+        <li class="chapter " data-level="7.1" data-path="16-web.html">
+            
+                <a href="16-web.html">
+            
+                    
+                    第 16 章 Web 服务端与客户端：host / api / client
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.2" data-path="17-surfaces.html">
+            
+                <a href="17-surfaces.html">
+            
+                    
+                    第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.3" data-path="18-customize-1.html">
+            
+                <a href="18-customize-1.html">
+            
+                    
+                    第 18 章 定制实战一：加包、加工具、加适配器、加设置卡
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.4" data-path="19-customize-2.html">
+            
+                <a href="19-customize-2.html">
+            
+                    
+                    第 19 章 定制实战二：agent preset、自己的 bundle、以及验证
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+
+    <li class="divider"></li>
+
+    <li>
+        <a href="https://github.com/honkit/honkit" target="blank" class="gitbook-link">
+            本书使用 HonKit 发布
+        </a>
+    </li>
+</ul>
+
+
+                </nav>
+            
+        
+    </div>
+
+    <div class="book-body">
+        
+            <div class="body-inner">
+                
+                    
+
+<div class="book-header" role="navigation">
+    
+
+    <!-- Title -->
+    <h1>
+        <i class="fa fa-circle-o-notch fa-spin"></i>
+        <a href="." >第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval</a>
+    </h1>
+</div>
+
+
+
+
+                    <div class="page-wrapper" tabindex="-1" role="main">
+                        <div class="page-inner">
+                            
+<div id="book-search-results">
+    <div class="search-noresults">
+    
+                                <section class="normal markdown-section">
+                                
+                                <h1 id="第-9-章-执行世界与沙箱fs--shell--subprocess--sandbox--approval">第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval</h1>
 <blockquote>
-<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs"><code>packages/fs</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell"><code>packages/shell</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess"><code>packages/subprocess</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox"><code>packages/sandbox</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction"><code>packages/interaction</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/credentials"><code>packages/credentials</code></a>
-官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/filesystem.zh.md"><code>docs/subsystems/filesystem.zh.md</code></a>（745 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/sandbox.zh.md"><code>docs/subsystems/sandbox.zh.md</code></a> · 各包 README</p>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs" target="_blank"><code>packages/fs</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell" target="_blank"><code>packages/shell</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess" target="_blank"><code>packages/subprocess</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox" target="_blank"><code>packages/sandbox</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction" target="_blank"><code>packages/interaction</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/credentials" target="_blank"><code>packages/credentials</code></a>
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/filesystem.zh.md" target="_blank"><code>docs/subsystems/filesystem.zh.md</code></a>（745 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/sandbox.zh.md" target="_blank"><code>docs/subsystems/sandbox.zh.md</code></a> · 各包 README</p>
 </blockquote>
 <h2 id="本章目标">本章目标</h2>
 <p>第 7 章讲了工具怎么被调用。本章讲<strong>调用真的发生的那一刻</strong>——进程怎么起、文件怎么写、权限怎么被限制。读完你能回答：</p>
@@ -35,15 +440,15 @@
 <li>沙箱的"fail closed"具体拒绝做什么？<code>full</code> 和 <code>partial</code> 的差别对调用方意味着什么？</li>
 <li>升级阶梯（escalation）为什么"只能更宽"？没有审批服务时会怎样？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="91-最重要的一条主张one-execution-world">9.1 最重要的一条主张：one execution world</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L146"><code>docs/architecture.zh.md:146</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L146" target="_blank"><code>docs/architecture.zh.md:146</code></a>：</p>
 <blockquote>
 <p>seam 正是替换一个提供方就能改变整个产品的原因。<strong>文件系统与进程提供方共享同一个执行世界，因此把它们指向远程沙箱，也就把 Bash、PTY 和 LSP 一并搬了过去，无需提供方专用 fork。</strong></p>
 </blockquote>
 <p>这是整个 DSH 可替换性主张里<strong>收益最大的一条</strong>。拆开看：</p>
 <pre><code>ctx.fs          ──┐
-ctx.subprocess  ──┼── 同一个 &quot;执行世界&quot;
+ctx.subprocess  ──┼── 同一个 "执行世界"
 ctx.sandbox     ──┘
        │
        ├─→ Bash 工具（通过 ctx.shell）
@@ -53,11 +458,11 @@ ctx.sandbox     ──┘
 </code></pre>
 <p><strong>只要换掉这三个 provider，上面四个消费者全部跟着搬家。</strong> 不需要为"远程 Bash"写一个 Bash fork，也不需要为"远程 LSP"写一个 LSP fork——它们都只是调用 <code>ctx.fs</code> / <code>ctx.subprocess</code> 的普通消费者。</p>
 <h3 id="但沙箱不是换世界">但"沙箱"不是"换世界"</h3>
-<p>这里有一条容易混的边界。<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L12"><code>sandbox/README.md:12</code></a>：</p>
+<p>这里有一条容易混的边界。<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L12" target="_blank"><code>sandbox/README.md:12</code></a>：</p>
 <blockquote>
 <p>This is <strong>same-world confinement</strong>: the process still <strong>shares the host kernel and filesystem</strong>; use a <strong>container, microVM, or remote executor</strong> when the whole environment must be isolated.</p>
 </blockquote>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L1-L5"><code>sandbox.ts:1-5</code></a> 的模块注释说得更直接：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L1-L5" target="_blank"><code>sandbox.ts:1-5</code></a> 的模块注释说得更直接：</p>
 <blockquote>
 <p>Service Definition for the <strong>same-world</strong> process-confinement capability seam... <strong>Containers, microVMs, and remote execution replace the surrounding capability seam instead</strong>; this service shares the host kernel and filesystem.</p>
 </blockquote>
@@ -68,8 +473,7 @@ ctx.sandbox     ──┘
 <th>机制</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>同一世界内约束</strong>（本包的 <code>ctx.sandbox</code>）</td>
 <td>bwrap / Landlock / Seatbelt / Windows ACL</td>
 </tr>
@@ -77,10 +481,9 @@ ctx.sandbox     ──┘
 <td><strong>换一个世界</strong></td>
 <td><strong>替换 <code>ctx.fs</code> + <code>ctx.subprocess</code> + <code>ctx.sandbox</code></strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>所以 sandbox 不是"更强的隔离"，而是"同一台机器上的文件效果策略"。</strong> 想要真正的隔离，换的是另外三个 seam。</p>
-<hr />
+<hr>
 <h2 id="92-四个-service-definition-对照">9.2 四个 Service Definition 对照</h2>
 <table>
 <thead>
@@ -91,45 +494,43 @@ ctx.sandbox     ──┘
 <th>形态</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/fs/src/index.ts"><code>FileSystem</code></a></td>
+<tbody><tr>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/fs/src/index.ts" target="_blank"><code>FileSystem</code></a></td>
 <td><code>ctx.fs</code></td>
 <td><code>readText</code> / <code>readBytes</code> / <code>readByteRange</code> / <code>listDir</code> / <code>writeText</code> / <code>editText</code> / <code>patchText</code> / <code>deleteFile</code> / <code>moveFile</code> / <code>stat</code> / <code>resolve</code></td>
 <td>10+ 个具体操作</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/shell/src/index.ts"><code>ShellExecutor</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/shell/src/index.ts" target="_blank"><code>ShellExecutor</code></a></td>
 <td><code>ctx.shell</code></td>
 <td><code>resolve(request)</code> + <code>execute(spec)</code></td>
 <td><strong>两段式</strong></td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts"><code>SubprocessRuntime</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts" target="_blank"><code>SubprocessRuntime</code></a></td>
 <td><code>ctx.subprocess</code></td>
 <td><code>resolveExecutable</code> / <code>terminalEnvironment</code> / <code>spawn</code> / <code>spawnTerminal</code></td>
 <td>完全显式</td>
 </tr>
 <tr>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts"><code>SandboxProvider</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts" target="_blank"><code>SandboxProvider</code></a></td>
 <td><code>ctx.sandbox</code></td>
 <td><code>confine(argv, policy, signal)</code></td>
 <td><strong>单方法</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>四者的粒度差异是有意的：<code>ctx.fs</code> 暴露细粒度操作（因为文件操作本身就是细粒度的），而 <code>ctx.sandbox</code> 只暴露一个 <code>confine</code>（因为它的职责就是把 argv 包一层）。</p>
-<hr />
+<hr>
 <h2 id="93-fstarget-的极简设计">9.3 <code>FsTarget</code> 的极简设计</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/fs/src/types.ts#L60-L68"><code>fs/types.ts:60-68</code></a>：</p>
-<pre><code class="language-ts">export interface FsTarget {
-  /** Opaque key for stale guards and target lookup. */
-  targetKey: FsTargetKey
-  /**
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/fs/src/types.ts#L60-L68" target="_blank"><code>fs/types.ts:60-68</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">FsTarget</span> {
+  <span class="hljs-comment">/** Opaque key for stale guards and target lookup. */</span>
+  <span class="hljs-attr">targetKey</span>: <span class="hljs-title class_">FsTargetKey</span>
+  <span class="hljs-comment">/**
    * Path for model/UI-facing output. May be a local absolute path,
    * workspace-relative path, or remote URI depending on the backend.
-   */
-  displayPath: string
+   */</span>
+  <span class="hljs-attr">displayPath</span>: <span class="hljs-built_in">string</span>
 }
 </code></pre>
 <p><strong>只有两个字段。</strong> 而且注意分工：</p>
@@ -140,8 +541,7 @@ ctx.sandbox     ──┘
 <th>用途</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>targetKey</code></td>
 <td><strong>不透明</strong>——陈旧守卫和查找用；调用方不该解析它</td>
 </tr>
@@ -149,17 +549,16 @@ ctx.sandbox     ──┘
 <td><code>displayPath</code></td>
 <td><strong>面向模型/UI</strong>——可以是本地绝对路径、工作区相对路径，或<strong>远程 URI</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>这个设计的价值在于：<code>FsTarget</code> <strong>对"文件在哪"保持中立</strong>。一个远程后端可以返回 <code>sftp://host/path</code> 作为 <code>displayPath</code>，而 <code>targetKey</code> 是它自己的句柄。消费方（文件工具、UI）不需要知道区别。</p>
 <h3 id="16-个可路由错误码">16 个可路由错误码</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/fs/src/types.ts#L202-L219"><code>fs/types.ts:202-219</code></a>：</p>
-<pre><code class="language-ts">export const FS_ERROR_CODES = [
-  'FS_NOT_FOUND', 'FS_NOT_DIRECTORY', 'FS_NOT_TEXT', 'FS_NOT_REGULAR_FILE',
-  'FS_TOO_LARGE', 'FS_PERMISSION_DENIED', 'FS_SANDBOX_DENIED', 'FS_IO_ERROR',
-  'FS_STALE_VERSION', 'FS_NOT_OBSERVED', 'FS_AMBIGUOUS_EDIT', 'FS_EDIT_NOT_FOUND',
-  'FS_ABORTED', 'FS_PATCH_MISMATCH', 'FS_SAME_TARGET', 'FS_ALREADY_EXISTS',
-] as const
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/fs/src/types.ts#L202-L219" target="_blank"><code>fs/types.ts:202-219</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-variable constant_">FS_ERROR_CODES</span> = [
+  <span class="hljs-string">'FS_NOT_FOUND'</span>, <span class="hljs-string">'FS_NOT_DIRECTORY'</span>, <span class="hljs-string">'FS_NOT_TEXT'</span>, <span class="hljs-string">'FS_NOT_REGULAR_FILE'</span>,
+  <span class="hljs-string">'FS_TOO_LARGE'</span>, <span class="hljs-string">'FS_PERMISSION_DENIED'</span>, <span class="hljs-string">'FS_SANDBOX_DENIED'</span>, <span class="hljs-string">'FS_IO_ERROR'</span>,
+  <span class="hljs-string">'FS_STALE_VERSION'</span>, <span class="hljs-string">'FS_NOT_OBSERVED'</span>, <span class="hljs-string">'FS_AMBIGUOUS_EDIT'</span>, <span class="hljs-string">'FS_EDIT_NOT_FOUND'</span>,
+  <span class="hljs-string">'FS_ABORTED'</span>, <span class="hljs-string">'FS_PATCH_MISMATCH'</span>, <span class="hljs-string">'FS_SAME_TARGET'</span>, <span class="hljs-string">'FS_ALREADY_EXISTS'</span>,
+] <span class="hljs-keyword">as</span> <span class="hljs-keyword">const</span>
 </code></pre>
 <p>两个值得注意的：</p>
 <ul>
@@ -167,10 +566,10 @@ ctx.sandbox     ──┘
 <li><strong><code>FS_SANDBOX_DENIED</code></strong> —— <strong>沙箱拒绝和普通权限拒绝是两个不同的码</strong>。这很重要：前者意味着"策略生效了"，后者意味着"文件系统不允许"。第 7 章讲过 sandbox 的 <code>denialSignatures</code> 就是为区分这个服务的。</li>
 </ul>
 <h3 id="fs-事件单槽决策"><code>fs/*</code> 事件：单槽决策</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/fs/src/index.ts#L61-L85"><code>fs/fs/src/index.ts:61-85</code></a>：</p>
-<pre><code class="language-ts">'fs/write-intent'(target, actor, next): Promise&lt;FsWriteIntent | undefined&gt;   // @mode waterfall
-'fs/edit-intent'(target, actor, next): Promise&lt;{ version: FsVersion } | undefined&gt;
-'fs/delete-intent'(target, actor, next): ...
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/fs/fs/src/index.ts#L61-L85" target="_blank"><code>fs/fs/src/index.ts:61-85</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-string">'fs/write-intent'</span>(target, actor, next): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">FsWriteIntent</span> | <span class="hljs-literal">undefined</span>&gt;   <span class="hljs-comment">// @mode waterfall</span>
+<span class="hljs-string">'fs/edit-intent'</span>(target, actor, next): <span class="hljs-title class_">Promise</span>&lt;{ <span class="hljs-attr">version</span>: <span class="hljs-title class_">FsVersion</span> } | <span class="hljs-literal">undefined</span>&gt;
+<span class="hljs-string">'fs/delete-intent'</span>(target, actor, next): ...
 </code></pre>
 <p>JSDoc 里有一句关键区别：</p>
 <blockquote>
@@ -178,21 +577,21 @@ ctx.sandbox     ──┘
 </blockquote>
 <p><strong>这是"单槽"而不是"累加"</strong>——第一个返回的监听器<strong>独占</strong>决策，不与后续组合。对比第 2 章的 waterfall 语义：这里用 waterfall 的<strong>短路</strong>特性表达"谁先决定谁负责"。</p>
 <p>用途就是<strong>先读后编辑</strong>：一个策略插件在这里返回"你必须先读过这个文件、且版本是 X"的守卫。</p>
-<hr />
-<h2 id="94-shellresolverequest-spec-模板">9.4 <code>shell</code>：<code>resolve(request) → spec</code> 模板</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/shell/src/index.ts#L78-L93"><code>shell/shell/src/index.ts:78-93</code></a>：</p>
-<pre><code class="language-ts">/**
+<hr>
+<h2 id="94-shellresolverequest--spec-模板">9.4 <code>shell</code>：<code>resolve(request) → spec</code> 模板</h2>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/shell/src/index.ts#L78-L93" target="_blank"><code>shell/shell/src/index.ts:78-93</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/**
  * Apply implementation-owned defaults and caps to a request before execution.
- */
-abstract resolve(request: ShellExecRequest): ShellExecSpec
+ */</span>
+<span class="hljs-keyword">abstract</span> <span class="hljs-title function_">resolve</span>(<span class="hljs-attr">request</span>: <span class="hljs-title class_">ShellExecRequest</span>): <span class="hljs-title class_">ShellExecSpec</span>
 
-/**
+<span class="hljs-comment">/**
  * Prepare and spawn the command under its resolved deadline.
- * @param spec - a resolved spec from {@link resolve}, never a raw request.
- */
-abstract execute(spec: ShellExecSpec): Promise&lt;ShellExecution&gt;
+ * <span class="hljs-doctag">@param</span> <span class="hljs-variable">spec</span> - a resolved spec from {<span class="hljs-doctag">@link</span> resolve}, never a raw request.
+ */</span>
+<span class="hljs-keyword">abstract</span> <span class="hljs-title function_">execute</span>(<span class="hljs-attr">spec</span>: <span class="hljs-title class_">ShellExecSpec</span>): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">ShellExecution</span>&gt;
 </code></pre>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 把这条点名为<strong>模板</strong>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions" target="_blank"><code>AGENTS.md</code></a> 把这条点名为<strong>模板</strong>：</p>
 <blockquote>
 <p><strong>Explicit &gt; implicit at package boundaries</strong>: defaulting is an explicit <code>resolve(request): Spec</code> step in the owning implementation, <strong>never a hidden <code>?? default</code> inside <code>run()</code></strong> (the <code>dsh-shell</code> request/spec split is the template).</p>
 </blockquote>
@@ -205,8 +604,7 @@ abstract execute(spec: ShellExecSpec): Promise&lt;ShellExecution&gt;
 <th>spec</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>谁产生</td>
 <td><strong>调用方</strong>（工具）</td>
 <td><strong>实现方</strong>（executor）</td>
@@ -226,8 +624,7 @@ abstract execute(spec: ShellExecSpec): Promise&lt;ShellExecution&gt;
 <td>——</td>
 <td><strong>可以单独断言</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>如果把默认值塞进 <code>execute()</code> 里，就有两个问题：</p>
 <ol>
 <li><strong>无法单独验证补全逻辑</strong>（要真的起进程才能看到最终参数）。</li>
@@ -235,36 +632,36 @@ abstract execute(spec: ShellExecSpec): Promise&lt;ShellExecution&gt;
 </ol>
 <p>拆开之后，<code>resolve()</code> 是<strong>纯函数</strong>，<code>execute()</code> 只接受完全确定的 spec。</p>
 <h3 id="另一条相关设计">另一条相关设计</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/shell/src/index.ts#L42-L47"><code>shell/shell/src/index.ts:42-47</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/shell/src/index.ts#L42-L47" target="_blank"><code>shell/shell/src/index.ts:42-47</code></a>：</p>
 <blockquote>
 <p>"Foreground" is a property of <strong>what the caller awaits</strong>, not of the spawn — a caller that awaits <code>result</code> ran the command in the foreground; one that keeps the handle ran it in the background.</p>
 </blockquote>
 <p><strong>前台/后台不是两种执行路径，而是同一个 handle 的两种等待方式。</strong> 这消除了"前台模式"和"后台模式"两套代码。</p>
-<hr />
+<hr>
 <h2 id="95-subprocess完全显式的-spec-与环境清洗">9.5 <code>subprocess</code>：完全显式的 spec 与环境清洗</h2>
 <h3 id="不应用任何默认">不应用任何默认</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts#L153-L160"><code>subprocess/src/index.ts:153-160</code></a>：</p>
-<pre><code class="language-ts">/**
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts#L153-L160" target="_blank"><code>subprocess/src/index.ts:153-160</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/**
  * Start one managed child process from a fully-specified spec; **this seam
  * applies no defaults**.
- */
-abstract spawn(spec: SubprocessSpawnSpec): SubprocessHandle
+ */</span>
+<span class="hljs-keyword">abstract</span> <span class="hljs-title function_">spawn</span>(<span class="hljs-attr">spec</span>: <span class="hljs-title class_">SubprocessSpawnSpec</span>): <span class="hljs-title class_">SubprocessHandle</span>
 </code></pre>
 <p>这是 §9.4 那条原则在更底层的一致性体现：<strong><code>ctx.subprocess</code> 是最底层，它不猜任何东西</strong>。命令默认值、shell 语义、超时、协议分帧、终端就绪——全归消费者。</p>
 <h3 id="环境清洗两条例行规则">环境清洗：两条例行规则</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts#L47-L87"><code>subprocess/src/index.ts:47-87</code></a>：</p>
-<pre><code class="language-ts">export const SENSITIVE_ENV_PATTERN = /KEY|PASSWORD|SECRET|TOKEN/i
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts#L47-L87" target="_blank"><code>subprocess/src/index.ts:47-87</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-variable constant_">SENSITIVE_ENV_PATTERN</span> = <span class="hljs-regexp">/KEY|PASSWORD|SECRET|TOKEN/i</span>
 
-export function scrubbedParentEnv(): Record&lt;string, string&gt; {
-  const env: Record&lt;string, string&gt; = {}
-  for (const [key, value] of Object.entries(process.env)) {
-    if (value !== undefined &amp;&amp; !SENSITIVE_ENV_PATTERN.test(key) &amp;&amp; !key.toUpperCase().startsWith(DSH_ENV_PREFIX)) env[key] = value
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">scrubbedParentEnv</span>(<span class="hljs-params"></span>): <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">string</span>&gt; {
+  <span class="hljs-keyword">const</span> <span class="hljs-attr">env</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">string</span>&gt; = {}
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [key, value] <span class="hljs-keyword">of</span> <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">entries</span>(process.<span class="hljs-property">env</span>)) {
+    <span class="hljs-keyword">if</span> (value !== <span class="hljs-literal">undefined</span> &amp;&amp; !<span class="hljs-variable constant_">SENSITIVE_ENV_PATTERN</span>.<span class="hljs-title function_">test</span>(key) &amp;&amp; !key.<span class="hljs-title function_">toUpperCase</span>().<span class="hljs-title function_">startsWith</span>(<span class="hljs-variable constant_">DSH_ENV_PREFIX</span>)) env[key] = value
   }
-  for (const [name, value] of Object.entries(proxyEnvironmentForChild())) {
-    if (value === undefined) Reflect.deleteProperty(env, name)
-    else env[name] = value
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [name, value] <span class="hljs-keyword">of</span> <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">entries</span>(<span class="hljs-title function_">proxyEnvironmentForChild</span>())) {
+    <span class="hljs-keyword">if</span> (value === <span class="hljs-literal">undefined</span>) <span class="hljs-title class_">Reflect</span>.<span class="hljs-title function_">deleteProperty</span>(env, name)
+    <span class="hljs-keyword">else</span> env[name] = value
   }
-  return env
+  <span class="hljs-keyword">return</span> env
 }
 </code></pre>
 <p><strong>清洗两条</strong>：</p>
@@ -275,17 +672,15 @@ export function scrubbedParentEnv(): Record&lt;string, string&gt; {
 <th>理由</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>名字匹配 <code>/KEY\|PASSWORD\|SECRET\|TOKEN/i</code></td>
+<tbody><tr>
+<td>名字匹配 <code>/KEY|PASSWORD|SECRET|TOKEN/i</code></td>
 <td><strong>harness 自己的 <code>DEEPSEEK_API_KEY</code> 不能隐式泄漏给子进程</strong></td>
 </tr>
 <tr>
 <td>名字以 <code>DSH_*</code> 开头</td>
 <td><strong>harness 身份不隐式泄漏</strong></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>注释里有一条很实用的说明：</p>
 <blockquote>
 <p><code>PATH</code>, <code>HOME</code>, locale, and proxy variables <strong>survive</strong>, so child CLIs run normally; <strong>harness identity never leaks implicitly</strong> (a deliberately forwarded credential or current <code>DSH_*</code> fact goes through the spec's explicit <code>env</code>, <strong>which merges after this scrub</strong>).</p>
@@ -296,23 +691,23 @@ export function scrubbedParentEnv(): Record&lt;string, string&gt; {
 <p>Windows environment names are <strong>case-insensitive</strong>, so a parent <code>dsh_*</code> entry would otherwise survive and read back as <code>$env:DSH_*</code> in the child.</p>
 </blockquote>
 <h3 id="代理继承的一个坑">代理继承的一个坑</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts#L78-L81"><code>subprocess/src/index.ts:78-81</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts#L78-L81" target="_blank"><code>subprocess/src/index.ts:78-81</code></a>：</p>
 <blockquote>
 <p>A child Node <strong>ignores the inherited proxy variables unless the flag this adds is set</strong>, so an MCP stdio server or subagent CLI would <strong>connect directly while its parent proxies</strong>. The same overlay restores each proxy name to what the user exported, undoing this process's own normalization.</p>
 </blockquote>
 <p><strong>这就是我在本次会话开头亲身踩到的那个问题</strong>（直连 130KB/s vs 走代理 4.2MB/s）——Node 的 fetch 默认不读代理环境变量，必须显式开 <code>NODE_USE_ENV_PROXY</code>。DSH 在这里替子进程处理了。</p>
 <h3 id="输出读取是偏移式非消费">输出读取是"偏移式、非消费"</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts#L107-L110"><code>subprocess/src/index.ts:107-110</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/subprocess/subprocess/src/index.ts#L107-L110" target="_blank"><code>subprocess/src/index.ts:107-110</code></a>：</p>
 <blockquote>
 <p>Collect-mode readers are <strong>offset-based and non-consuming</strong>, so <strong>independent readers never consume one another's output</strong>; lossy reads report truncation and the spill file holding the complete stream when one exists.</p>
 </blockquote>
 <p><strong>多个读取者互不干扰</strong>——这是把"读输出"当成游标而不是流式消费。对应第 4 章 <code>AssistantStreamAccumulator</code> 的"记录级读取器"思路：<strong>同一份数据可以被多个消费者独立读取</strong>。</p>
-<hr />
+<hr>
 <h2 id="96-sandbox策略随调用走">9.6 <code>sandbox</code>：策略随调用走</h2>
 <h3 id="三种模式">三种模式</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L34-L43"><code>sandbox/src/index.ts:34-43</code></a>：</p>
-<pre><code class="language-ts">export type SandboxMode = 'read-only' | 'workspace-write' | 'danger-full-access'
-export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&gt;
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L34-L43" target="_blank"><code>sandbox/src/index.ts:34-43</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">SandboxMode</span> = <span class="hljs-string">'read-only'</span> | <span class="hljs-string">'workspace-write'</span> | <span class="hljs-string">'danger-full-access'</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">ConfinedSandboxMode</span> = <span class="hljs-title class_">Exclude</span>&lt;<span class="hljs-title class_">SandboxMode</span>, <span class="hljs-string">'danger-full-access'</span>&gt;
 </code></pre>
 <table>
 <thead>
@@ -321,8 +716,7 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <th>效果</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>read-only</code></td>
 <td>只允许必需的 sink（如 <code>/dev/null</code>）</td>
 </tr>
@@ -334,12 +728,11 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <td><code>danger-full-access</code></td>
 <td><strong>绕过约束</strong>——消费者直接用原 argv</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>注意类型上的一处用心：<code>ConfinedSandboxMode</code> 排除了 <code>danger-full-access</code>，而 <code>SandboxPolicy extends SandboxExecutionPolicy</code> 把 <code>mode</code> 收窄成 <code>ConfinedSandboxMode</code>。</p>
 <p><strong>所以 <code>confine()</code> 在类型上就不可能被要求"约束成完全放行"</strong>——放行不是约束，是消费者不调 <code>confine()</code>。</p>
 <h3 id="策略为什么随调用走">策略为什么随调用走</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L80-L91"><code>sandbox/src/index.ts:80-91</code></a> 的 JSDoc 给了一个具体场景：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L80-L91" target="_blank"><code>sandbox/src/index.ts:80-91</code></a> 的 JSDoc 给了一个具体场景：</p>
 <blockquote>
 <p><strong>carried PER CALL, not fixed on the provider</strong>: two consumers may confine under different policies <strong>at the same instant</strong> (bash under <code>read-only</code> while a confined child agent needs its state directory writable), and <strong>an approved escalated retry is a new call with a wider policy</strong>. <strong>Defaulting/resolution is an explicit step at the consumer boundary</strong>; the provider treats the policy as fully specified.</p>
 </blockquote>
@@ -350,12 +743,12 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <li><strong>默认值和解析是消费者边界上的显式步骤</strong>——同一个 <code>resolve → spec</code> 模板。</li>
 </ol>
 <h3 id="confinedargv不只要-argv"><code>ConfinedArgv</code>：不只要 argv</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L114-L135"><code>sandbox/src/index.ts:114-135</code></a>：</p>
-<pre><code class="language-ts">export interface ConfinedArgv {
-  argv: string[]
-  enforcement: SandboxEnforcement
-  denialSignatures: readonly string[]
-  runnerFailureRules: readonly RunnerFailureRule[]
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L114-L135" target="_blank"><code>sandbox/src/index.ts:114-135</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">ConfinedArgv</span> {
+  <span class="hljs-attr">argv</span>: <span class="hljs-built_in">string</span>[]
+  <span class="hljs-attr">enforcement</span>: <span class="hljs-title class_">SandboxEnforcement</span>
+  <span class="hljs-attr">denialSignatures</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">string</span>[]
+  <span class="hljs-attr">runnerFailureRules</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-title class_">RunnerFailureRule</span>[]
 }
 </code></pre>
 <table>
@@ -365,14 +758,13 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <th>作用</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>argv</code></td>
 <td>实际要 spawn 的 argv（runner + profile + 分隔符 + 调用方 argv）</td>
 </tr>
 <tr>
 <td><code>enforcement</code></td>
-<td><code>'full' \| 'partial'</code></td>
+<td><code>'full' | 'partial'</code></td>
 </tr>
 <tr>
 <td><code>denialSignatures</code></td>
@@ -382,8 +774,7 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <td><code>runnerFailureRules</code></td>
 <td>结构化"runner 起不来"的证据规则</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>为什么需要后两个？</strong> 因为 <code>confine()</code> 只是把 argv 包了一层，真正的执行在子进程里。调用方<strong>只能从 stderr 反推发生了什么</strong>——而这里有两种完全不同的失败：</p>
 <table>
 <thead>
@@ -392,8 +783,7 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <th>含义</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>runner 失败</strong></td>
 <td>沙箱根本没跑起来，<strong>命令从未执行</strong></td>
 </tr>
@@ -401,35 +791,34 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <td><strong>denial</strong></td>
 <td>沙箱<strong>正常工作</strong>并挡住了写操作</td>
 </tr>
-</tbody>
-</table>
-<p>注释（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L131-L133"><code>sandbox/src/index.ts:131-133</code></a>）：</p>
+</tbody></table>
+<p>注释（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L131-L133" target="_blank"><code>sandbox/src/index.ts:131-133</code></a>）：</p>
 <blockquote>
 <p>runner failure means the command <strong>never ran</strong>, while denial means <strong>confinement worked</strong> and blocked it.</p>
 </blockquote>
 <p><strong>这两种情况的正确反应完全相反</strong>：前者要报"沙箱不可用"，后者要报"操作被策略拒绝"（并可能触发升级）。</p>
 <h3 id="为什么-denial-是方言">为什么 denial 是"方言"</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L119-L127"><code>sandbox/src/index.ts:119-127</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L119-L127" target="_blank"><code>sandbox/src/index.ts:119-127</code></a>：</p>
 <blockquote>
 <p>The selected backend's denial <strong>DIALECT</strong>: the case-insensitive stderr substrings a file effect denied by THIS backend produces (<strong>EROFS</strong> text under bwrap's read-only binds, <strong>EACCES</strong> under Landlock, <strong>EPERM</strong> under Seatbelt). A consumer that infers denials from a failed run's stderr matches against <strong>exactly these rather than a cross-backend union</strong> — <strong>the union claims denials a given backend never produces</strong>.</p>
 </blockquote>
 <p><strong>返回本后端的方言，而不是所有后端的并集。</strong> 因为并集会让一个后端误判出它根本不可能产生的错误。</p>
-<p><code>RunnerFailureRule</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L100-L107"><code>sandbox/src/index.ts:100-107</code></a>）的匹配顺序也很讲究：</p>
+<p><code>RunnerFailureRule</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L100-L107" target="_blank"><code>sandbox/src/index.ts:100-107</code></a>）的匹配顺序也很讲究：</p>
 <blockquote>
 <p>A consumer first applies <code>allowedExitCodes</code> when present, <strong>removes <code>informationalLines</code> by case-insensitive exact line equality</strong>, then matches <code>fatalSignatures</code> case-insensitively within each remaining stderr line. <strong>Exit status alone never proves runner failure.</strong></p>
 </blockquote>
 <p><strong>退出码单独永远不能证明 runner 失败</strong>——必须有匹配的致命 stderr 行。</p>
-<hr />
+<hr>
 <h2 id="97-fail-closed绝不无约束直通">9.7 fail-closed：绝不无约束直通</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L203-L207"><code>sandbox/src/index.ts:203-207</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L203-L207" target="_blank"><code>sandbox/src/index.ts:203-207</code></a>：</p>
 <blockquote>
 <p>Abstract process-sandbox service. <code>confine</code> must return enforcing argv or <strong>fail closed at wrap or runner-execution time</strong>; <strong>silent unconfined passthrough is forbidden.</strong></p>
 </blockquote>
-<p>对应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L70"><code>README.md:70</code></a>：</p>
+<p>对应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L70" target="_blank"><code>README.md:70</code></a>：</p>
 <blockquote>
 <p>When no backend can enforce the requested mode, the call <strong>fails with <code>SANDBOX_UNAVAILABLE</code> rather than running unconfined</strong>; the error text <strong>names the missing platform runner</strong>.</p>
 </blockquote>
-<p>错误信息本身就是一份装不装什么的指引（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L152-L160"><code>sandbox/src/index.ts:152-160</code></a>）：</p>
+<p>错误信息本身就是一份装不装什么的指引（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L152-L160" target="_blank"><code>sandbox/src/index.ts:152-160</code></a>）：</p>
 <blockquote>
 <p>Install bubblewrap or run a Landlock-enforcing kernel (Linux), ensure sandbox-exec is usable (macOS), or ensure the ACL restricted-token runner can start (Windows) — otherwise switch the consumer to <code>danger-full-access</code>.</p>
 </blockquote>
@@ -442,8 +831,7 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <th>含义</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>SandboxUnavailableError</code>（<code>SANDBOX_UNAVAILABLE</code>）</td>
 <td>没有任何后端能用</td>
 <td><strong>拒绝执行</strong></td>
@@ -453,32 +841,31 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <td>后端可用但<strong>准备宿主状态失败</strong></td>
 <td>回滚已准备的部分，命令不跑</td>
 </tr>
-</tbody>
-</table>
-<p><code>SandboxPreparationError</code> 有两个码（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L165-L172"><code>sandbox/src/index.ts:165-172</code></a>）：</p>
+</tbody></table>
+<p><code>SandboxPreparationError</code> 有两个码（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L165-L172" target="_blank"><code>sandbox/src/index.ts:165-172</code></a>）：</p>
 <ul>
 <li><code>SANDBOX_PREPARATION_FAILED</code> —— Windows ACL 授权或私有临时目录建不起来，<code>cause</code> 带平台错误。</li>
 <li><code>SANDBOX_INVALID_TEMP_ROOT</code> —— <strong>宿主临时根位于工作区内</strong>，那样私有临时目录会继承工作区授权 → 直接拒绝，并提示"移动临时根或工作区"。</li>
 </ul>
 <p><strong>第二条是个很细的安全漏洞</strong>：如果临时目录在工作区里，那么"给沙箱进程一个可写的临时区"就等于<strong>扩大了工作区本身的可写范围</strong>。DSH 选择直接报错而不是默默接受。</p>
 <h3 id="full-vs-partial"><code>full</code> vs <code>partial</code></h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L73-L78"><code>sandbox/src/index.ts:73-78</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/src/index.ts#L73-L78" target="_blank"><code>sandbox/src/index.ts:73-78</code></a>：</p>
 <blockquote>
 <p><code>partial</code> means an active backend or <strong>older kernel ABI</strong> cannot govern every promised file effect; <strong>callers requiring an absolute boundary must not treat it as <code>full</code></strong>.</p>
 </blockquote>
-<p>当前的 <code>partial</code> 场景（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L62"><code>README.md:62</code></a>）：<strong>Windows ACL 那一档</strong>和<strong>较老的 Landlock ABI</strong>。</p>
+<p>当前的 <code>partial</code> 场景（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L62" target="_blank"><code>README.md:62</code></a>）：<strong>Windows ACL 那一档</strong>和<strong>较老的 Landlock ABI</strong>。</p>
 <p><strong>它把"策略是否真的被完整执行"变成一个显式返回值</strong>，而不是让调用方假设。</p>
-<hr />
+<hr>
 <h2 id="98-升级阶梯与审批">9.8 升级阶梯与审批</h2>
 <h3 id="阶梯是封闭表">阶梯是封闭表</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L100"><code>README.md:100</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L100" target="_blank"><code>README.md:100</code></a>：</p>
 <blockquote>
 <p>The ladder is a <strong>closed table</strong> — <code>read-only</code> may escalate to <code>workspace-write</code> or <code>danger-full-access</code>, <code>workspace-write</code> <strong>only</strong> to <code>danger-full-access</code> — <strong>checked at execution, never baked into a tool schema</strong>, whose enum stays the closed target vocabulary.</p>
 </blockquote>
 <pre><code>read-only ──→ workspace-write ──→ danger-full-access
     └──────────────────────────────→┘
 </code></pre>
-<p>三条规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L66"><code>README.md:66</code></a>）：</p>
+<p>三条规则（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L66" target="_blank"><code>README.md:66</code></a>）：</p>
 <ol>
 <li><strong>只能更宽</strong>。请求当前模式或更弱的模式是 <strong>no-op</strong>——按当前模式跑，<strong>不需要审批</strong>。</li>
 <li><strong>同一个调用只能重试一次</strong>（"retry <strong>this exact call once</strong>"）。</li>
@@ -492,8 +879,7 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <th>触发</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>SANDBOX_ESCALATION_INVALID_ARGUMENT</code></td>
 <td>字段没配对、justification 空白、target/effective 不是合法模式</td>
 </tr>
@@ -509,45 +895,46 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <td><code>SANDBOX_ESCALATION_CANCELLED</code></td>
 <td>审批请求无决策地结束</td>
 </tr>
-</tbody>
-</table>
-<p>而且（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L66"><code>README.md:66</code></a>）：</p>
+</tbody></table>
+<p>而且（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L66" target="_blank"><code>README.md:66</code></a>）：</p>
 <blockquote>
 <p><strong>An escalation that yields no grant throws <code>SandboxEscalationError</code> before anything runs</strong> ... If the call itself was cancelled, <strong>the call's cancellation propagates instead</strong>.</p>
 </blockquote>
 <p><strong>没有授权就在任何东西跑起来之前抛</strong>——不会出现"先跑了一半再发现没权限"。</p>
-<h3 id="approval-seamask-never">approval seam：ask / never</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L36"><code>user-approval/README.md:36</code></a>：</p>
+<h3 id="approval-seamask--never">approval seam：ask / never</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L36" target="_blank"><code>user-approval/README.md:36</code></a>：</p>
 <blockquote>
 <p><code>ask</code> (the default) delegates to the composed answerers; <strong><code>never</code> rejects every request deterministically before interactive dispatch</strong> — the strict headless stance for CI and unattended runs.</p>
 </blockquote>
-<p><code>never</code> 的实现有一个值得学的细节（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L78"><code>README.md:78</code></a>）：</p>
+<p><code>never</code> 的实现有一个值得学的细节（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L78" target="_blank"><code>README.md:78</code></a>）：</p>
 <blockquote>
 <p>The <code>never</code> policy is <strong>enforced inside the service before waterfall dispatch</strong>, so <strong>a listener registered later with <code>prepend</code> cannot bypass</strong> the deterministic rejection.</p>
 </blockquote>
 <p><strong><code>never</code> 不是"一个优先级更高的监听器"，而是在 waterfall 之前就短路。</strong> 否则一个用 <code>prepend: true</code> 注册的监听器就能绕过它——第 2 章讲过 <code>prepend</code> 只是插入位置，不是权限。</p>
 <p>另外两条契约：</p>
 <ul>
-<li><strong>没有 terminal answerer → 请求解析为 <code>unavailable</code> 并 fail closed</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L32"><code>README.md:32</code></a>）："the service itself <strong>never prompts a human</strong>"——它只是个路由，不实现 UI。</li>
-<li><strong>请求必须在一个打开的轮次内</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L78"><code>README.md:78</code></a>）：</li>
-</ul>
+<li><p><strong>没有 terminal answerer → 请求解析为 <code>unavailable</code> 并 fail closed</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L32" target="_blank"><code>README.md:32</code></a>）："the service itself <strong>never prompts a human</strong>"——它只是个路由，不实现 UI。</p>
+</li>
+<li><p><strong>请求必须在一个打开的轮次内</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L78" target="_blank"><code>README.md:78</code></a>）：</p>
 <blockquote>
 <p>The request must be <strong>turn-enclosed</strong> because <strong>the turn is the durable log's commit/replay boundary</strong> — a bare event between turns is <strong>indistinguishable from a crash tail</strong>.</p>
 </blockquote>
 <p><strong>这是第 5 章那条"仅追加 + 崩溃恢复"约束的直接后果</strong>：轮次之间的事件无法与"崩溃残尾"区分，所以不能在那里写审计记录。</p>
+</li>
+</ul>
 <h3 id="策略变更是追加新快照而不是改头部">策略变更是"追加新快照"而不是"改头部"</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L86"><code>README.md:86</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/interaction/user-approval/README.md#L86" target="_blank"><code>README.md:86</code></a>：</p>
 <blockquote>
 <p>The system-prompt contribution <code>approval:policy</code> states the complete current meaning of the effective policy ... <strong>after retained history</strong>, so switching policy <strong>appends a new full snapshot instead of rewriting the stable request header</strong>.</p>
 </blockquote>
 <p>这正是第 8 章那条分类规则的应用：<strong>会变的东西进运行时上下文（对话流中间），不动系统提示词前缀</strong>，从而不废掉前缀缓存。</p>
-<hr />
+<hr>
 <h2 id="99-credentials只传引用不传值">9.9 credentials：只传引用，不传值</h2>
-<p>第 1 章列过 <code>credentials</code> 组的职责（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/README.md#L74"><code>packages/README.md:74</code></a>）：</p>
+<p>第 1 章列过 <code>credentials</code> 组的职责（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/README.md#L74" target="_blank"><code>packages/README.md:74</code></a>）：</p>
 <blockquote>
 <p>Credential-<strong>reference</strong> and credential-<strong>record</strong> seam + env-over-<code>.env</code> provider + authorization flows that ask a human</p>
 </blockquote>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/credentials.zh.md"><code>docs/subsystems/credentials.zh.md</code></a> 的定义：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/credentials.zh.md" target="_blank"><code>docs/subsystems/credentials.zh.md</code></a> 的定义：</p>
 <blockquote>
 <p><strong>CredentialRef</strong> references (<strong>never values</strong>) in configuration, <strong>per-operation resolution</strong>, UI-safe <code>CredentialInfo</code>, provider source layers</p>
 </blockquote>
@@ -559,8 +946,7 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <th>含义</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>配置里只放<strong>引用</strong></td>
 <td><code>cordis.yml</code> 里写 <code>apiKeyEnv: DEEPSEEK_API_KEY</code>，不写值</td>
 </tr>
@@ -572,10 +958,9 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <td>UI 安全</td>
 <td><code>CredentialInfo</code> 是脱敏视图，UI 能展示"已配置哪个来源"但拿不到值</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>配合 §9.5 的环境清洗，形成一条完整的链路：<strong>配置里是引用 → 按需解析 → 只在显式转发时才进子进程环境</strong>。</p>
-<hr />
+<hr>
 <h2 id="910-扩展点与定制指引">9.10 扩展点与定制指引</h2>
 <table>
 <thead>
@@ -585,8 +970,7 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <th>注意</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>换成远程执行</td>
 <td><strong>替换 <code>ctx.fs</code> + <code>ctx.subprocess</code> + <code>ctx.sandbox</code></strong> 三个 provider</td>
 <td>消费者（Bash/PTY/LSP）不用改</td>
@@ -603,7 +987,7 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 </tr>
 <tr>
 <td>调整默认沙箱模式</td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox-policy"><code>dsh-sandbox-policy</code></a> 的 <code>mode</code> + <code>workspaceRoot</code></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox-policy" target="_blank"><code>dsh-sandbox-policy</code></a> 的 <code>mode</code> + <code>workspaceRoot</code></td>
 <td>按会话生效，可被调用覆盖</td>
 </tr>
 <tr>
@@ -618,7 +1002,7 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 </tr>
 <tr>
 <td>控制审批策略</td>
-<td><code>user-approval</code> 的 <code>policy: ask \| never</code></td>
+<td><code>user-approval</code> 的 <code>policy: ask | never</code></td>
 <td><code>never</code> 在 waterfall 之前强制，不可被 <code>prepend</code> 绕过</td>
 </tr>
 <tr>
@@ -626,10 +1010,9 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <td>注册 <code>approval/request</code> waterfall 监听器</td>
 <td>没有 terminal answerer 就 fail closed</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="五条已知限制">五条已知限制</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L175-L179"><code>sandbox/README.md:175-179</code></a> 里几条值得记：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/sandbox/sandbox/README.md#L175-L179" target="_blank"><code>sandbox/README.md:175-179</code></a> 里几条值得记：</p>
 <ul>
 <li><strong>文件效果是策略的全部词汇</strong> —— 不表达网络、进程、syscall、设备、凭据限制。</li>
 <li><strong>只能同世界约束</strong> —— 容器/微 VM/远程要换实现。</li>
@@ -638,7 +1021,7 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <li><strong>一个 context 一个 provider</strong> —— 同时用多种沙箱机制需要 provider 级阶梯或独立的 Cordis context。</li>
 </ul>
 <p>第 4 条值得特别注意：<strong>它诚实地承认了诊断可能被误判，并明确说明这不影响安全性</strong>。这是"限制"写法的好范例。</p>
-<hr />
+<hr>
 <h2 id="911-本章自检">9.11 本章自检</h2>
 <ol>
 <li>「One execution world」指哪三个 provider 共享什么？换掉它们能让哪些消费者一起搬家？</li>
@@ -658,17 +1041,80 @@ export type ConfinedSandboxMode = Exclude&lt;SandboxMode, 'danger-full-access'&g
 <li><code>never</code> 审批策略为什么必须在 waterfall 之前强制？</li>
 <li>审批请求为什么必须在一个打开的轮次内？这和崩溃恢复有什么关系？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="下一章">下一章</h2>
 <p>第 10 章讲<strong>委派与并行</strong>：<code>subagent</code> / <code>workflow</code> / <code>agent-team</code> / <code>jobs</code>。你会看到"同一个接口后面千差万别的 provider"——从新建一个子 agent，到把一个轮次委派给另一个产品（Claude Code、Codex）；以及 workflow 的脚本编排、agent-team 的共享任务 DAG、jobs 的后台任务运行时各自怎么设计。</p>
-</article>
-<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#91-最重要的一条主张one-execution-world">9.1 最重要的一条主张：one execution world</a></li><li><a href="#92-四个-service-definition-对照">9.2 四个 Service Definition 对照</a></li><li><a href="#93-fstarget-的极简设计">9.3 FsTarget 的极简设计</a></li><li><a href="#94-shellresolverequest-spec-模板">9.4 shell：resolve(request) → spec 模板</a></li><li><a href="#95-subprocess完全显式的-spec-与环境清洗">9.5 subprocess：完全显式的 spec 与环境清洗</a></li><li><a href="#96-sandbox策略随调用走">9.6 sandbox：策略随调用走</a></li><li><a href="#97-fail-closed绝不无约束直通">9.7 fail-closed：绝不无约束直通</a></li><li><a href="#98-升级阶梯与审批">9.8 升级阶梯与审批</a></li><li><a href="#99-credentials只传引用不传值">9.9 credentials：只传引用，不传值</a></li><li><a href="#910-扩展点与定制指引">9.10 扩展点与定制指引</a></li><li><a href="#911-本章自检">9.11 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
-<div class="nav nav-next"><a href="10-delegation.html"><span>下一章 →</span>第 10 章 委派与并行：subagent / workflow …</a></div>
-</main>
-<footer>
-  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
-     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
-     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
-</footer>
-</body>
+
+                                
+                                </section>
+                            
+    </div>
+    <div class="search-results">
+        <div class="has-results">
+            
+            <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+            <ul class="search-results-list"></ul>
+            
+        </div>
+        <div class="no-results">
+            
+            <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+            
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                
+            </div>
+
+            
+                
+                <a href="08-system-prompt.html" class="navigation navigation-prev " aria-label="Previous page: 第 8 章 System Prompt 组装与上下文注入">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+                
+                
+                <a href="10-delegation.html" class="navigation navigation-next " aria-label="Next page: 第 10 章 委派与并行：subagent / workflow / agent-team / jobs">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+                
+            
+        
+    </div>
+
+    
+    <script type="application/json" id="honkit-page-context">{"page":{"title":"第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval","level":"5.1","depth":1,"next":{"title":"第 10 章 委派与并行：subagent / workflow / agent-team / jobs","level":"5.2","depth":1,"path":"10-delegation.md","ref":"10-delegation.md","articles":[]},"previous":{"title":"第 8 章 System Prompt 组装与上下文注入","level":"4.5","depth":1,"path":"08-system-prompt.md","ref":"08-system-prompt.md","articles":[]},"dir":"ltr"},"config":{"plugins":["-sharing","-livereload"],"styles":{"website":"styles/website.css"},"pluginsConfig":{"fontsettings":{"theme":"white","family":"sans","size":2},"highlight":{},"search":{},"lunr":{"maxIndexSize":1000000,"ignoreSpecialCharacters":false},"theme-default":{"styles":{"website":"styles/website.css","pdf":"styles/pdf.css","epub":"styles/epub.css","mobi":"styles/mobi.css","ebook":"styles/ebook.css","print":"styles/print.css"},"showLevel":false}},"theme":"default","author":"oBlank","markdown":{},"pdf":{"pageNumbers":true,"fontSize":12,"fontFamily":"Arial","paperSize":"a4","chapterMark":"pagebreak","pageBreaksBefore":"/","margin":{"right":62,"left":62,"top":56,"bottom":56},"embedFonts":false},"structure":{"langs":"LANGS.md","readme":"README.md","glossary":"GLOSSARY.md","summary":"SUMMARY.md"},"variables":{},"title":"DeepSeek Harness 源码逐章解读","language":"zh-hans","gitbook":"*","description":"19 章中文深读笔记，逐章拆解 DeepSeek Harness 的架构、原理与代码，含 file:line 源码锚点、数据流与定制指引。"},"file":{"path":"09-execution-world.md","mtime":"2026-12-09T09:51:12.719Z","type":"markdown"},"gitbook":{"version":"8.1.0","time":"2026-12-09T09:51:13.025Z"},"basePath":".","book":{"language":""}}</script>
+</div>
+
+        
+    <noscript>
+        <link rel="stylesheet" href="gitbook/noscript.css">
+    </noscript>
+    
+    <script src="gitbook/boot.js"></script>
+    
+    <script src="gitbook/gitbook.js" defer></script>
+    <script src="gitbook/theme.js" defer></script>
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/lunr.min.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/search-lunr.js" defer></script>
+        
+    
+
+    </body>
 </html>
+

@@ -2,9 +2,9 @@
 
 19 章中文深读笔记，逐章拆解 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的架构、原理与代码。每章都带 `file:line` 源码锚点、数据流拆解、扩展点清单和自检问题。
 
-**在线阅读：** <https://oblank.github.io/dsh-walkthrough/>
+**在线阅读：** <https://oblank.com/dsh-walkthrough/>（备用：<https://oblank.github.io/dsh-walkthrough/>）
 
-手机可直接打开——版面按窄屏优化，表格与代码块可横向滚动，深浅色自适应。
+手机上打开会折叠出汉堡菜单，点开就是全部 19 章的目录；顶部还有全文搜索。
 
 ## 这套笔记是什么
 
@@ -29,32 +29,45 @@ DSH 是一个"everything is a plugin"的 Cordis agent harness：**没有需要�
 
 建议路径：**先读 1、2、3 章建立心智模型**（Cordis 的 `ctx`/Service/effect 机制 + patch 五层叠加是全书枢纽），然后直接跳 18、19 章动手，遇到具体机制回查对应章节。
 
+站点用 **GitBook 结构**（[HonKit](https://github.com/honkit/honkit) 构建，GitBook 的现役社区 fork）：左侧常驻嵌套章节目录，窄屏折叠为汉堡菜单，内置全文搜索、代码高亮与字号调节。
+
 ## 目录结构
 
 ```
 src/          笔记源文件（Markdown，唯一需要编辑的地方）
-docs/         构建产物（GitHub Pages 直接发布这个目录，不要手改）
-build.py      构建脚本：Markdown → 静态站点
+book/         构建中间产物（由 build.py 生成，勿手改）
+docs/         构建产物，GitHub Pages 直接发布这个目录（勿手改）
+build.py      构建脚本
+styles/       自定义样式（去署名链接、中文字体、表格滚动）
+verify-layout.mjs  布局自检（Chrome DevTools 协议）
 favicon.svg   站点图标
 ```
 
 ## 本地构建
 
-只需要 Python 3 和 `python-markdown`：
+需要 **Node.js ≥ 22** 与 Python 3。Node 22 是硬要求：HonKit 8 依赖 `require(ESM)`，在 Node 20 上会报 `ERR_REQUIRE_ESM`。
 
 ```sh
-pip install markdown
-python3 build.py
+nvm use 24          # 或任意 >= 22
+npm install         # 装 honkit
+python3 build.py    # 生成 book/ 与 docs/
 ```
 
-它会：
+`build.py` 做四件事：
 
-1. **重写链接**——`../<仓库路径>` 指向上游 GitHub 的固定 commit（`#L123` 行锚点由 GitHub 原生支持），章内 `.md` 互链改成 `.html`；围栏代码块里的示例链接不会被误改。
-2. **渲染** Markdown，表格、代码块、标题锚点。
-3. **生成导航**——每页顶部有目录入口，底部有上一章/下一章，超长章节自动插入章内目录。
-4. **本地化措辞**——把只对作者本机成立的表述替换成通用说法（见 `build.py` 顶部的 `SANITIZE`）。
+1. **重写链接**——把 `../<仓库路径>` 指向上游 GitHub 的固定 commit（`#L123` 行锚点由 GitHub 原生支持）；围栏代码块里的示例链接不会被误改。
+2. **生成 `SUMMARY.md`**——这就是 GitBook 侧边栏的嵌套目录，分组见 `build.py` 顶部的 `PARTS`。
+3. **包裹 `{% raw %}`**——笔记里有 `{{cwd}}` 这类讲插值语法本身的字面量，不包会被 Nunjucks 当模板解析而报错。
+4. **调用 honkit build**，再补上 favicon 与 `.nojekyll`。
 
-改完源文件后重跑 `python3 build.py`，提交 `src/` 与 `docs/` 即可。
+## 自检
+
+```sh
+python3 -m http.server 8199 --directory docs    # 起本地预览
+node verify-layout.mjs http://127.0.0.1:8199    # 需要另一个终端跑着带 --remote-debugging-port=9222 的 Chrome
+```
+
+`verify-layout.mjs` 在 4 种视口（360 / 390 / 820 / 1400）× 4 个页面上检查：横向溢出、侧栏显隐、目录条数、表格可滚动数、搜索索引可用性。当前全绿。
 
 ## 授权与归属
 

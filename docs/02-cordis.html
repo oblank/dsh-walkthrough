@@ -1,27 +1,432 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>第 2 章 Cordis 插件范式：Context / Service / Event / Effect</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
-<meta name="theme-color" content="#0969da">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="topbar">
-  <a class="home" href="index.html">目录</a>
-  <span class="crumb">第 2 章 Cordis 插件范式：Context / Service / Event / Effect</span>
-</header>
-<main>
-<div class="nav nav-prev"><a href="01-repo-map.html"><span>← 上一章</span>第 1 章 仓库地图与工程体系</a></div>
-<article>
-<h1 id="第-2-章-cordis-插件范式context-service-event-effect">第 2 章 Cordis 插件范式：Context / Service / Event / Effect</h1>
+
+<!DOCTYPE HTML>
+<html lang="zh-hans" >
+    <head>
+        <meta charset="UTF-8">
+        <title>第 2 章 Cordis 插件范式：Context / Service / Event / Effect · DeepSeek Harness 源码逐章解读</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="">
+        <meta name="generator" content="HonKit 8.1.0">
+        <meta name="author" content="oBlank">
+        
+        
+    
+    <link rel="stylesheet" href="gitbook/style.css">
+
+    
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-highlight/website.css">
+                
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
+                
+            
+        
+
+    
+
+    
+        
+        <link rel="stylesheet" href="styles/website.css">
+        
+    
+
+        
+    
+    
+    <meta name="HandheldFriendly" content="true"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="gitbook/images/apple-touch-icon-precomposed-152.png">
+    <link rel="shortcut icon" href="gitbook/images/favicon.ico" type="image/x-icon">
+
+    
+    <link rel="next" href="03-assembly.html" />
+    
+    
+    <link rel="prev" href="01-repo-map.html" />
+    
+
+    </head>
+    <body>
+        
+<div class="book honkit-cloak font-size-2 font-family-1">
+    <div class="book-summary">
+        
+            
+<div id="book-search-input" role="search">
+    <input type="text" placeholder="输入并搜索" />
+</div>
+
+            
+                <nav role="navigation">
+                
+
+
+<ul class="summary">
+    
+    
+
+    
+
+    
+        
+        
+    
+        <li class="chapter " data-level="1.1" data-path="./">
+            
+                <a href="./">
+            
+                    
+                    前言
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">一 · 导论</li>
+        
+        
+    
+        <li class="chapter " data-level="2.1" data-path="01-repo-map.html">
+            
+                <a href="01-repo-map.html">
+            
+                    
+                    第 1 章 仓库地图与工程体系
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">二 · 框架底座</li>
+        
+        
+    
+        <li class="chapter active" data-level="3.1" data-path="02-cordis.html">
+            
+                <a href="02-cordis.html">
+            
+                    
+                    第 2 章 Cordis 插件范式：Context / Service / Event / Effect
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="3.2" data-path="03-assembly.html">
+            
+                <a href="03-assembly.html">
+            
+                    
+                    第 3 章 Profile / Bundle / Patch：组装与启动
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">三 · 内核</li>
+        
+        
+    
+        <li class="chapter " data-level="4.1" data-path="04-llm.html">
+            
+                <a href="04-llm.html">
+            
+                    
+                    第 4 章 LLM 词汇表、流式线协议与适配器 seam
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.2" data-path="05-session.html">
+            
+                <a href="05-session.html">
+            
+                    
+                    第 5 章 Session：仅追加事件日志与模型历史投影
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.3" data-path="06-agent-loop.html">
+            
+                <a href="06-agent-loop.html">
+            
+                    
+                    第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.4" data-path="07-tools.html">
+            
+                <a href="07-tools.html">
+            
+                    
+                    第 7 章 Tool 系统：注册表、schema DSL 与执行流水线
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.5" data-path="08-system-prompt.html">
+            
+                <a href="08-system-prompt.html">
+            
+                    
+                    第 8 章 System Prompt 组装与上下文注入
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">四 · 能力 seam</li>
+        
+        
+    
+        <li class="chapter " data-level="5.1" data-path="09-execution-world.html">
+            
+                <a href="09-execution-world.html">
+            
+                    
+                    第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.2" data-path="10-delegation.html">
+            
+                <a href="10-delegation.html">
+            
+                    
+                    第 10 章 委派与并行：subagent / workflow / agent-team / jobs
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.3" data-path="11-integrations.html">
+            
+                <a href="11-integrations.html">
+            
+                    
+                    第 11 章 外部集成：MCP / skill / web / lsp / attachment / document
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.4" data-path="12-remote-execution.html">
+            
+                <a href="12-remote-execution.html">
+            
+                    
+                    第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">五 · 会话状态</li>
+        
+        
+    
+        <li class="chapter " data-level="6.1" data-path="13-persistence.html">
+            
+                <a href="13-persistence.html">
+            
+                    
+                    第 13 章 持久化与投影：persistence / session-projection / session-query
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.2" data-path="14-context-governance.html">
+            
+                <a href="14-context-governance.html">
+            
+                    
+                    第 14 章 上下文治理：compaction / token-meter / spill / session-title
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.3" data-path="15-goal-plan.html">
+            
+                <a href="15-goal-plan.html">
+            
+                    
+                    第 15 章 目标与计划：goal / todo / plan / schedule / deliverables
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">六 · 前端与定制</li>
+        
+        
+    
+        <li class="chapter " data-level="7.1" data-path="16-web.html">
+            
+                <a href="16-web.html">
+            
+                    
+                    第 16 章 Web 服务端与客户端：host / api / client
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.2" data-path="17-surfaces.html">
+            
+                <a href="17-surfaces.html">
+            
+                    
+                    第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.3" data-path="18-customize-1.html">
+            
+                <a href="18-customize-1.html">
+            
+                    
+                    第 18 章 定制实战一：加包、加工具、加适配器、加设置卡
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.4" data-path="19-customize-2.html">
+            
+                <a href="19-customize-2.html">
+            
+                    
+                    第 19 章 定制实战二：agent preset、自己的 bundle、以及验证
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+
+    <li class="divider"></li>
+
+    <li>
+        <a href="https://github.com/honkit/honkit" target="blank" class="gitbook-link">
+            本书使用 HonKit 发布
+        </a>
+    </li>
+</ul>
+
+
+                </nav>
+            
+        
+    </div>
+
+    <div class="book-body">
+        
+            <div class="body-inner">
+                
+                    
+
+<div class="book-header" role="navigation">
+    
+
+    <!-- Title -->
+    <h1>
+        <i class="fa fa-circle-o-notch fa-spin"></i>
+        <a href="." >第 2 章 Cordis 插件范式：Context / Service / Event / Effect</a>
+    </h1>
+</div>
+
+
+
+
+                    <div class="page-wrapper" tabindex="-1" role="main">
+                        <div class="page-inner">
+                            
+<div id="book-search-results">
+    <div class="search-noresults">
+    
+                                <section class="normal markdown-section">
+                                
+                                <h1 id="第-2-章-cordis-插件范式context--service--event--effect">第 2 章 Cordis 插件范式：Context / Service / Event / Effect</h1>
 <blockquote>
-<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src"><code>vendor/cordis/src/</code></a>（8 个文件，约 100 KB）
-官方入门：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md"><code>docs/cordis-primer.zh.md</code></a> · 动手教程：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-tutorial/index.zh.md"><code>docs/cordis-tutorial/</code></a>（7 篇）</p>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src" target="_blank"><code>vendor/cordis/src/</code></a>（8 个文件，约 100 KB）
+官方入门：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md" target="_blank"><code>docs/cordis-primer.zh.md</code></a> · 动手教程：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-tutorial/index.zh.md" target="_blank"><code>docs/cordis-tutorial/</code></a>（7 篇）</p>
 </blockquote>
 <h2 id="本章目标">本章目标</h2>
 <p>Cordis 是 DSH 全部行为的载体。读完本章你能回答：</p>
@@ -33,9 +438,9 @@
 <li><code>isolate</code> 和 <code>intercept</code> 这两个作用域机制分别解决什么问题？</li>
 <li>写一个 DSH 插件时，什么该 default export、什么该 named export？为什么这条规则会导致过一个 P0 事故？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="21-为什么-dsh-要-vendor-整个框架">2.1 为什么 DSH 要 vendor 整个框架</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/README.md#L5"><code>vendor/README.md</code></a> 第一段就说明了理由：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/README.md#L5" target="_blank"><code>vendor/README.md</code></a> 第一段就说明了理由：</p>
 <blockquote>
 <p>They are copied into this monorepo instead of being depended on via npm, so that the harness <strong>fully owns its framework layer</strong> (auditable, patchable, pinned).</p>
 </blockquote>
@@ -47,8 +452,7 @@
 <th>具体做法</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>可审计</strong></td>
 <td>上游版本与 commit 逐条记录在 manifest 表里。例如 <code>cordis</code> = <code>4.0.0-rc.12</code> @ <code>01b396240ce47cf2779c40af9bc445bb748fe112</code></td>
 </tr>
@@ -60,19 +464,18 @@
 <td><strong>可打补丁</strong></td>
 <td>每一处与上游的分歧都必须登记在 "Local modifications" 里，分三类编号：<strong>B</strong>uild（打包集成，每次 sync 后机械重放）、<strong>U</strong>pstream（把上游未发布的 PR 提前合入）、<strong>P</strong>atch（本仓库拥有的行为改动）</td>
 </tr>
-</tbody>
-</table>
-<p>编号规则本身也说明了它的严肃程度（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/README.md"><code>vendor/README.md</code></a>）：</p>
+</tbody></table>
+<p>编号规则本身也说明了它的严肃程度（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/README.md" target="_blank"><code>vendor/README.md</code></a>）：</p>
 <blockquote>
 <p>IDs are stable: remove an entry when its divergence no longer exists, <strong>never renumber or reuse an ID</strong>.</p>
 </blockquote>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/AGENTS.md"><code>vendor/AGENTS.md</code></a> 的第一句就是警告：<strong>不要随手改 <code>vendor/*/src/</code></strong>。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/AGENTS.md" target="_blank"><code>vendor/AGENTS.md</code></a> 的第一句就是警告：<strong>不要随手改 <code>vendor/*/src/</code></strong>。</p>
 <blockquote>
 <p>对你定制化开发的意义：Cordis 是<strong>唯一</strong>你几乎不应该改的一层。你的扩展应该写成新插件挂在它旁边 —— 这正是第 3 章要讲的 profile/bundle 机制存在的理由。</p>
 </blockquote>
-<hr />
+<hr>
 <h2 id="22-五个核心概念">2.2 五个核心概念</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md#L9-L13"><code>docs/cordis-primer.zh.md:9-13</code></a> 给出了规范的表述，我把它和后面的代码实现对应起来：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md#L9-L13" target="_blank"><code>docs/cordis-primer.zh.md:9-13</code></a> 给出了规范的表述，我把它和后面的代码实现对应起来：</p>
 <table>
 <thead>
 <tr>
@@ -81,94 +484,92 @@
 <th>代码在哪</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>插件是实现 Service 的对象</strong></td>
 <td>可以是带可选 <code>inject</code> 和 <code>apply(ctx)</code> 的函数，也可以是 <code>Service</code> 子类</td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/registry.ts#L92-L133"><code>registry.ts:92-133</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/registry.ts#L92-L133" target="_blank"><code>registry.ts:92-133</code></a></td>
 </tr>
 <tr>
 <td><strong>上下文是服务的容器</strong></td>
 <td>一个服务占据一个稳定的 <code>ctx.&lt;key&gt;</code>；其他插件通过 key 查找服务，而非导入具体实现</td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/context.ts"><code>context.ts</code></a> + <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts"><code>reflect.ts</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/context.ts" target="_blank"><code>context.ts</code></a> + <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts" target="_blank"><code>reflect.ts</code></a></td>
 </tr>
 <tr>
 <td><strong>通过 <code>inject</code> 声明服务依赖</strong></td>
 <td>插件声明所需服务后等待就绪才启动；加载顺序通过服务依赖表达</td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/registry.ts#L71-L89"><code>registry.ts:71-89</code></a> + <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L625-L668"><code>fiber.ts:625-668</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/registry.ts#L71-L89" target="_blank"><code>registry.ts:71-89</code></a> + <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L625-L668" target="_blank"><code>fiber.ts:625-668</code></a></td>
 </tr>
 <tr>
 <td><strong>类型化事件用于通信</strong></td>
 <td>声明合并注册事件名，五种分发方式</td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts"><code>events.ts</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts" target="_blank"><code>events.ts</code></a></td>
 </tr>
 <tr>
 <td><strong>注册是可逆的副作用</strong></td>
 <td>通过 <code>ctx.effect()</code> / <code>ctx.on()</code> 安装，reload 和 teardown 时撤销</td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L443-L589"><code>fiber.ts:443-589</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L443-L589" target="_blank"><code>fiber.ts:443-589</code></a></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <blockquote>
-<p>第 5 条不是"最好这样"，而是 DSH 的硬性编码规范。见 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a>：「<strong>Registrations are effects</strong>: every contribution goes through <code>ctx.effect()</code> / <code>ctx.on()</code>; a registry's <code>register()</code> returns the disposer」。</p>
+<p>第 5 条不是"最好这样"，而是 DSH 的硬性编码规范。见 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions" target="_blank"><code>AGENTS.md</code></a>：「<strong>Registrations are effects</strong>: every contribution goes through <code>ctx.effect()</code> / <code>ctx.on()</code>; a registry's <code>register()</code> returns the disposer」。</p>
 </blockquote>
-<hr />
+<hr>
 <h2 id="23-context一个-proxy不是普通对象">2.3 Context：一个 Proxy，不是普通对象</h2>
-<p>这是理解 Cordis 的地基。先看它的构造（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/context.ts#L73-L86"><code>context.ts:73-86</code></a>）：</p>
-<pre><code class="language-ts">constructor() {
-  this[symbols.isolate] = Object.create(null)
-  this[symbols.intercept] = Object.create(null)
-  const self = new Proxy&lt;this&gt;(this, ReflectService.handler)   // ← 关键这一行
-  this[symbols.root] = self
-  this.baseUrl = undefined
-  this.fiber = new Fiber(self, {}, Object.create(null), null, () =&gt; [])
-  this.reflect = new ReflectService(self)
-  this.registry = new RegistryService(self)
-  this.events = new EventsService(self)
-  this.logger = new LoggerService(self)
-  this.fiber._disposables.clear()
-  return self                                                  // ← 构造函数返回 Proxy
+<p>这是理解 Cordis 的地基。先看它的构造（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/context.ts#L73-L86" target="_blank"><code>context.ts:73-86</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-title function_">constructor</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-variable language_">this</span>[symbols.<span class="hljs-property">isolate</span>] = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">create</span>(<span class="hljs-literal">null</span>)
+  <span class="hljs-variable language_">this</span>[symbols.<span class="hljs-property">intercept</span>] = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">create</span>(<span class="hljs-literal">null</span>)
+  <span class="hljs-keyword">const</span> <span class="hljs-variable language_">self</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Proxy</span>&lt;<span class="hljs-variable language_">this</span>&gt;(<span class="hljs-variable language_">this</span>, <span class="hljs-title class_">ReflectService</span>.<span class="hljs-property">handler</span>)   <span class="hljs-comment">// ← 关键这一行</span>
+  <span class="hljs-variable language_">this</span>[symbols.<span class="hljs-property">root</span>] = <span class="hljs-variable language_">self</span>
+  <span class="hljs-variable language_">this</span>.<span class="hljs-property">baseUrl</span> = <span class="hljs-literal">undefined</span>
+  <span class="hljs-variable language_">this</span>.<span class="hljs-property">fiber</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Fiber</span>(<span class="hljs-variable language_">self</span>, {}, <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">create</span>(<span class="hljs-literal">null</span>), <span class="hljs-literal">null</span>, <span class="hljs-function">() =&gt;</span> [])
+  <span class="hljs-variable language_">this</span>.<span class="hljs-property">reflect</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">ReflectService</span>(<span class="hljs-variable language_">self</span>)
+  <span class="hljs-variable language_">this</span>.<span class="hljs-property">registry</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">RegistryService</span>(<span class="hljs-variable language_">self</span>)
+  <span class="hljs-variable language_">this</span>.<span class="hljs-property">events</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">EventsService</span>(<span class="hljs-variable language_">self</span>)
+  <span class="hljs-variable language_">this</span>.<span class="hljs-property">logger</span> = <span class="hljs-keyword">new</span> <span class="hljs-title class_">LoggerService</span>(<span class="hljs-variable language_">self</span>)
+  <span class="hljs-variable language_">this</span>.<span class="hljs-property">fiber</span>.<span class="hljs-property">_disposables</span>.<span class="hljs-title function_">clear</span>()
+  <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>                                                  <span class="hljs-comment">// ← 构造函数返回 Proxy</span>
 }
 </code></pre>
 <p><strong>构造函数直接 <code>return</code> 一个 Proxy。</strong> 所以你拿到的 <code>ctx</code> 永远不是那个原始对象，而是一个拦截了属性读写的代理。</p>
 <h3 id="get-陷阱的三条路径">get 陷阱的三条路径</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L188-L217"><code>reflect.ts:188-217</code></a> 是全书最重要的 30 行之一：</p>
-<pre><code class="language-ts">get: (target, prop, ctx: Context) =&gt; {
-  if (isSpecialProperty(prop)) {                       // ← 路径 1：特殊属性直接放行
-    return Reflect.get(target, prop, ctx)
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L188-L217" target="_blank"><code>reflect.ts:188-217</code></a> 是全书最重要的 30 行之一：</p>
+<pre><code class="lang-ts"><span class="hljs-attr">get</span>: <span class="hljs-function">(<span class="hljs-params">target, prop, <span class="hljs-attr">ctx</span>: <span class="hljs-title class_">Context</span></span>) =&gt;</span> {
+  <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isSpecialProperty</span>(prop)) {                       <span class="hljs-comment">// ← 路径 1：特殊属性直接放行</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-title class_">Reflect</span>.<span class="hljs-title function_">get</span>(target, prop, ctx)
   }
-  if (Reflect.has(target, prop)) {                     // ← 路径 2：自身属性（含原型链）
-    return getTraceable(ctx, Reflect.get(target, prop, ctx))
+  <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Reflect</span>.<span class="hljs-title function_">has</span>(target, prop)) {                     <span class="hljs-comment">// ← 路径 2：自身属性（含原型链）</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_">getTraceable</span>(ctx, <span class="hljs-title class_">Reflect</span>.<span class="hljs-title function_">get</span>(target, prop, ctx))
   }
 
-  const error = createAccessError(`cannot get property &quot;${prop}&quot; without inject`)
+  <span class="hljs-keyword">const</span> error = <span class="hljs-title function_">createAccessError</span>(<span class="hljs-string">`cannot get property "<span class="hljs-subst">${prop}</span>" without inject`</span>)
 
-  try {
-    const def = target.reflect.props[prop]
-    if (def?.type === 'accessor') {                    // ← 路径 3a：accessor
-      return def.get.call(ctx, ctx[symbols.receiver], error)
+  <span class="hljs-keyword">try</span> {
+    <span class="hljs-keyword">const</span> def = target.<span class="hljs-property">reflect</span>.<span class="hljs-property">props</span>[prop]
+    <span class="hljs-keyword">if</span> (def?.<span class="hljs-property">type</span> === <span class="hljs-string">'accessor'</span>) {                    <span class="hljs-comment">// ← 路径 3a：accessor</span>
+      <span class="hljs-keyword">return</span> def.<span class="hljs-property">get</span>.<span class="hljs-title function_">call</span>(ctx, ctx[symbols.<span class="hljs-property">receiver</span>], error)
     }
 
-    const defSite = (ctx[symbols.shadow] as Context | undefined) ?? ctx
-    if (!defSite.fiber.runtime) return ctx.reflect.get(prop, false)   // 无 fiber 的定义点：不检查
-    return ctx.events.waterfall('internal/get', ctx, prop, error, () =&gt; {   // ← 路径 3b：服务解析
-      const result = locate(defSite, prop)
-      if (!result) throw error
-      if (result.impl) return getTraceable(ctx, result.impl.value)
-      error.message = `cannot get required service &quot;${prop}&quot; in inactive context`
-      throw error
+    <span class="hljs-keyword">const</span> defSite = (ctx[symbols.<span class="hljs-property">shadow</span>] <span class="hljs-keyword">as</span> <span class="hljs-title class_">Context</span> | <span class="hljs-literal">undefined</span>) ?? ctx
+    <span class="hljs-keyword">if</span> (!defSite.<span class="hljs-property">fiber</span>.<span class="hljs-property">runtime</span>) <span class="hljs-keyword">return</span> ctx.<span class="hljs-property">reflect</span>.<span class="hljs-title function_">get</span>(prop, <span class="hljs-literal">false</span>)   <span class="hljs-comment">// 无 fiber 的定义点：不检查</span>
+    <span class="hljs-keyword">return</span> ctx.<span class="hljs-property">events</span>.<span class="hljs-title function_">waterfall</span>(<span class="hljs-string">'internal/get'</span>, ctx, prop, error, <span class="hljs-function">() =&gt;</span> {   <span class="hljs-comment">// ← 路径 3b：服务解析</span>
+      <span class="hljs-keyword">const</span> result = <span class="hljs-title function_">locate</span>(defSite, prop)
+      <span class="hljs-keyword">if</span> (!result) <span class="hljs-keyword">throw</span> error
+      <span class="hljs-keyword">if</span> (result.<span class="hljs-property">impl</span>) <span class="hljs-keyword">return</span> <span class="hljs-title function_">getTraceable</span>(ctx, result.<span class="hljs-property">impl</span>.<span class="hljs-property">value</span>)
+      error.<span class="hljs-property">message</span> = <span class="hljs-string">`cannot get required service "<span class="hljs-subst">${prop}</span>" in inactive context`</span>
+      <span class="hljs-keyword">throw</span> error
     })
-  } catch (e: any) {
-    throw e === error ? enhanceAccessError(e) : e
+  } <span class="hljs-keyword">catch</span> (<span class="hljs-attr">e</span>: <span class="hljs-built_in">any</span>) {
+    <span class="hljs-keyword">throw</span> e === error ? <span class="hljs-title function_">enhanceAccessError</span>(e) : e
   }
 },
 </code></pre>
-<p><code>isSpecialProperty</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L97-L102"><code>reflect.ts:97-102</code></a>）放行四类：</p>
-<pre><code class="language-ts">function isSpecialProperty(prop: string | symbol): prop is symbol {
-  return typeof prop === 'symbol'
-    || RESERVED_WORDS.includes(prop)      // ['prototype', 'then']
-    || parseInt(prop).toString() === prop  // '0', '1', '2', ...
-    || prop.startsWith('_')                // 下划线开头视为私有
+<p><code>isSpecialProperty</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L97-L102" target="_blank"><code>reflect.ts:97-102</code></a>）放行四类：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">function</span> <span class="hljs-title function_">isSpecialProperty</span>(<span class="hljs-params"><span class="hljs-attr">prop</span>: <span class="hljs-built_in">string</span> | <span class="hljs-built_in">symbol</span></span>): prop is <span class="hljs-built_in">symbol</span> {
+  <span class="hljs-keyword">return</span> <span class="hljs-keyword">typeof</span> prop === <span class="hljs-string">'symbol'</span>
+    || <span class="hljs-variable constant_">RESERVED_WORDS</span>.<span class="hljs-title function_">includes</span>(prop)      <span class="hljs-comment">// ['prototype', 'then']</span>
+    || <span class="hljs-built_in">parseInt</span>(prop).<span class="hljs-title function_">toString</span>() === prop  <span class="hljs-comment">// '0', '1', '2', ...</span>
+    || prop.<span class="hljs-title function_">startsWith</span>(<span class="hljs-string">'_'</span>)                <span class="hljs-comment">// 下划线开头视为私有</span>
 }
 </code></pre>
 <p><strong>这解开了两个常见的困惑</strong>：</p>
@@ -178,29 +579,29 @@
 </ul>
 <h3 id="那句-without-inject-是什么">那句 "without inject" 是什么</h3>
 <p>路径 3b 里，如果 <code>locate()</code> 找不到服务，抛出的就是那个占位 error，其 message 是：</p>
-<pre><code>cannot get property &quot;tools&quot; without inject
+<pre><code>cannot get property "tools" without inject
 </code></pre>
-<p>所以 <strong>这条报错的含义是</strong>：你在一个没有声明 <code>inject: ['tools']</code> 的插件里读了 <code>ctx.tools</code>。Cordis 不让你"顺手拿到"任何服务——<strong>必须先声明依赖</strong>。这就是 <code>inject</code> 机制在运行时的强制点。（对比：<code>ctx.get('tools')</code> 是<strong>不检查 inject</strong> 的读取，见 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L280-L282"><code>reflect.ts:280-282</code></a>。DSH 对此有明确规定，见 §2.9。）</p>
+<p>所以 <strong>这条报错的含义是</strong>：你在一个没有声明 <code>inject: ['tools']</code> 的插件里读了 <code>ctx.tools</code>。Cordis 不让你"顺手拿到"任何服务——<strong>必须先声明依赖</strong>。这就是 <code>inject</code> 机制在运行时的强制点。（对比：<code>ctx.get('tools')</code> 是<strong>不检查 inject</strong> 的读取，见 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L280-L282" target="_blank"><code>reflect.ts:280-282</code></a>。DSH 对此有明确规定，见 §2.9。）</p>
 <h3 id="locate向上游走的解析算法">locate()：向上游走的解析算法</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L158-L177"><code>reflect.ts:158-177</code></a> 决定了"从我这个位置，能不能看到那个服务"：</p>
-<pre><code class="language-ts">export function locate(ctx: Context, name: string): { fiber?: Fiber; impl?: Impl } | undefined {
-  const key = ctx[symbols.isolate][name]        // 目标隔离域的标签
-  let table = ctx[symbols.isolate]
-  let fiber = ctx.fiber
-  while (true) {
-    let impl: Impl | undefined
-    for (const provision of fiber.provisions) {  // ① 当前 fiber 自己的提供
-      if (provision.name === name &amp;&amp; provision.ctx[symbols.isolate][name] === key) impl = provision
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L158-L177" target="_blank"><code>reflect.ts:158-177</code></a> 决定了"从我这个位置，能不能看到那个服务"：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">locate</span>(<span class="hljs-params"><span class="hljs-attr">ctx</span>: <span class="hljs-title class_">Context</span>, <span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span></span>): { <span class="hljs-attr">fiber</span>?: <span class="hljs-title class_">Fiber</span>; <span class="hljs-attr">impl</span>?: <span class="hljs-title class_">Impl</span> } | <span class="hljs-literal">undefined</span> {
+  <span class="hljs-keyword">const</span> key = ctx[symbols.<span class="hljs-property">isolate</span>][name]        <span class="hljs-comment">// 目标隔离域的标签</span>
+  <span class="hljs-keyword">let</span> table = ctx[symbols.<span class="hljs-property">isolate</span>]
+  <span class="hljs-keyword">let</span> fiber = ctx.<span class="hljs-property">fiber</span>
+  <span class="hljs-keyword">while</span> (<span class="hljs-literal">true</span>) {
+    <span class="hljs-keyword">let</span> <span class="hljs-attr">impl</span>: <span class="hljs-title class_">Impl</span> | <span class="hljs-literal">undefined</span>
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> provision <span class="hljs-keyword">of</span> fiber.<span class="hljs-property">provisions</span>) {  <span class="hljs-comment">// ① 当前 fiber 自己的提供</span>
+      <span class="hljs-keyword">if</span> (provision.<span class="hljs-property">name</span> === name &amp;&amp; provision.<span class="hljs-property">ctx</span>[symbols.<span class="hljs-property">isolate</span>][name] === key) impl = provision
     }
-    if (impl) return { impl }
-    while (table !== fiber.ctx[symbols.isolate]) {   // ② 途中是否被另一个 isolate 截断
-      if (!table || Object.hasOwn(table, name)) return
-      table = Object.getPrototypeOf(table)
+    <span class="hljs-keyword">if</span> (impl) <span class="hljs-keyword">return</span> { impl }
+    <span class="hljs-keyword">while</span> (table !== fiber.<span class="hljs-property">ctx</span>[symbols.<span class="hljs-property">isolate</span>]) {   <span class="hljs-comment">// ② 途中是否被另一个 isolate 截断</span>
+      <span class="hljs-keyword">if</span> (!table || <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">hasOwn</span>(table, name)) <span class="hljs-keyword">return</span>
+      table = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">getPrototypeOf</span>(table)
     }
-    impl = fiber.committed?.[name]                   // ③ 上游 fiber 的已提交视图
-    if (impl || name in fiber.inject) return { fiber, impl }
-    if (!fiber.runtime) return                        // ④ 到根了
-    fiber = fiber.parent.fiber
+    impl = fiber.<span class="hljs-property">committed</span>?.[name]                   <span class="hljs-comment">// ③ 上游 fiber 的已提交视图</span>
+    <span class="hljs-keyword">if</span> (impl || name <span class="hljs-keyword">in</span> fiber.<span class="hljs-property">inject</span>) <span class="hljs-keyword">return</span> { fiber, impl }
+    <span class="hljs-keyword">if</span> (!fiber.<span class="hljs-property">runtime</span>) <span class="hljs-keyword">return</span>                        <span class="hljs-comment">// ④ 到根了</span>
+    fiber = fiber.<span class="hljs-property">parent</span>.<span class="hljs-property">fiber</span>
   }
 }
 </code></pre>
@@ -212,38 +613,38 @@
 <p>第 ② 步的注释写得很好：<code>the walk reaches a context that isolates name again</code>。这就是 <code>isolate()</code> 能做到"不同实现互不干扰"的原因。</p>
 <h3 id="一个性能细节对应-vendor-的-u3-条目">一个性能细节（对应 vendor 的 U3 条目）</h3>
 <p>注意 error 是<strong>提前构造</strong>的：</p>
-<pre><code class="language-ts">const error = createAccessError(`cannot get property &quot;${prop}&quot; without inject`)
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> error = <span class="hljs-title function_">createAccessError</span>(<span class="hljs-string">`cannot get property "<span class="hljs-subst">${prop}</span>" without inject`</span>)
 </code></pre>
-<p>而 <code>createAccessError</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L85-L89"><code>reflect.ts:85-89</code></a>）创建的是一个<strong>没有栈</strong>的占位对象：</p>
-<pre><code class="language-ts">// An access creates this placeholder before its outcome is known, since capturing a stack is costly.
-function createAccessError(message: string): Error {
-  const error = Object.create(Error.prototype)
-  error.message = message
-  return error
+<p>而 <code>createAccessError</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L85-L89" target="_blank"><code>reflect.ts:85-89</code></a>）创建的是一个<strong>没有栈</strong>的占位对象：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">// An access creates this placeholder before its outcome is known, since capturing a stack is costly.</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">createAccessError</span>(<span class="hljs-params"><span class="hljs-attr">message</span>: <span class="hljs-built_in">string</span></span>): <span class="hljs-title class_">Error</span> {
+  <span class="hljs-keyword">const</span> error = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">create</span>(<span class="hljs-title class_">Error</span>.<span class="hljs-property"><span class="hljs-keyword">prototype</span></span>)
+  error.<span class="hljs-property">message</span> = message
+  <span class="hljs-keyword">return</span> error
 }
 </code></pre>
-<p>只有真的失败时，才用 <code>enhanceAccessError</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L76-L82"><code>reflect.ts:76-82</code></a>）现场构造一个原生 <code>Error</code>，<strong>并把它的栈裁到调用者</strong>。这段代码就是 vendor manifest 里的 <strong>U3</strong> 条目（提前合入上游 cordis#280），当时的行为是"每次读取都先抓一个栈"——在 <code>ctx.on</code>、<code>ctx.remote</code> 这类高频访问上代价明显。</p>
+<p>只有真的失败时，才用 <code>enhanceAccessError</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L76-L82" target="_blank"><code>reflect.ts:76-82</code></a>）现场构造一个原生 <code>Error</code>，<strong>并把它的栈裁到调用者</strong>。这段代码就是 vendor manifest 里的 <strong>U3</strong> 条目（提前合入上游 cordis#280），当时的行为是"每次读取都先抓一个栈"——在 <code>ctx.on</code>、<code>ctx.remote</code> 这类高频访问上代价明显。</p>
 <blockquote>
 <p>💡 这是 DSH 代码库里很典型的一个模式：<strong>热路径上不为错误路径买单</strong>。</p>
 </blockquote>
-<hr />
+<hr>
 <h2 id="24-service注册即-effect">2.4 Service：注册即 effect</h2>
 <h3 id="基类只做三件事">基类只做三件事</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/service.ts#L45-L62"><code>service.ts:45-62</code></a>：</p>
-<pre><code class="language-ts">constructor(protected ctx: Context, name: string) {
-  name ??= this.constructor['provide'] as string
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/service.ts#L45-L62" target="_blank"><code>service.ts:45-62</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-keyword">protected</span> <span class="hljs-attr">ctx</span>: <span class="hljs-title class_">Context</span>, <span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span></span>) {
+  name ??= <span class="hljs-variable language_">this</span>.<span class="hljs-property">constructor</span>[<span class="hljs-string">'provide'</span>] <span class="hljs-keyword">as</span> <span class="hljs-built_in">string</span>
 
-  let self = this
-  const tracker: Tracker = { associate: name, property: 'ctx' }
-  if (self[symbols.invoke]) {                    // ① 让服务本身可调用（如 ctx.logger()）
-    self = createCallable(name, joinPrototype(Object.getPrototypeOf(this), Function.prototype), tracker)
+  <span class="hljs-keyword">let</span> <span class="hljs-variable language_">self</span> = <span class="hljs-variable language_">this</span>
+  <span class="hljs-keyword">const</span> <span class="hljs-attr">tracker</span>: <span class="hljs-title class_">Tracker</span> = { <span class="hljs-attr">associate</span>: name, <span class="hljs-attr">property</span>: <span class="hljs-string">'ctx'</span> }
+  <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">self</span>[symbols.<span class="hljs-property">invoke</span>]) {                    <span class="hljs-comment">// ① 让服务本身可调用（如 ctx.logger()）</span>
+    <span class="hljs-variable language_">self</span> = <span class="hljs-title function_">createCallable</span>(name, <span class="hljs-title function_">joinPrototype</span>(<span class="hljs-title class_">Object</span>.<span class="hljs-title function_">getPrototypeOf</span>(<span class="hljs-variable language_">this</span>), <span class="hljs-title class_">Function</span>.<span class="hljs-property"><span class="hljs-keyword">prototype</span></span>), tracker)
   }
-  self.ctx = ctx
-  self.name = name
-  defineProperty(self, symbols.tracker, tracker)
+  <span class="hljs-variable language_">self</span>.<span class="hljs-property">ctx</span> = ctx
+  <span class="hljs-variable language_">self</span>.<span class="hljs-property">name</span> = name
+  <span class="hljs-title function_">defineProperty</span>(<span class="hljs-variable language_">self</span>, symbols.<span class="hljs-property">tracker</span>, tracker)
 
-  self.ctx.reflect.provide(name, self, this[symbols.check])   // ② 注册
-  return self
+  <span class="hljs-variable language_">self</span>.<span class="hljs-property">ctx</span>.<span class="hljs-property">reflect</span>.<span class="hljs-title function_">provide</span>(name, <span class="hljs-variable language_">self</span>, <span class="hljs-variable language_">this</span>[symbols.<span class="hljs-property">check</span>])   <span class="hljs-comment">// ② 注册</span>
+  <span class="hljs-keyword">return</span> <span class="hljs-variable language_">self</span>
 }
 </code></pre>
 <p>三点值得注意：</p>
@@ -253,23 +654,23 @@ function createAccessError(message: string): Error {
 <li><code>constructor</code> 里 <code>return self</code> —— 和 Context 一样，<strong>你拿到的不一定是原始实例</strong>。</li>
 </ol>
 <h3 id="provide-在-effect-里登记">provide 在 effect 里登记</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L324-L359"><code>reflect.ts:324-359</code></a>。关键片段：</p>
-<pre><code class="language-ts">provide(name: string, value?: any, check?: () =&gt; boolean) {
-  return this.ctx.fiber.effect(() =&gt; {
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L324-L359" target="_blank"><code>reflect.ts:324-359</code></a>。关键片段：</p>
+<pre><code class="lang-ts"><span class="hljs-title function_">provide</span>(<span class="hljs-params"><span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span>, <span class="hljs-attr">value</span>?: <span class="hljs-built_in">any</span>, <span class="hljs-attr">check</span>?: () =&gt; <span class="hljs-built_in">boolean</span></span>) {
+  <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>.<span class="hljs-property">fiber</span>.<span class="hljs-title function_">effect</span>(<span class="hljs-function">() =&gt;</span> {
     ...
-    this.ctx[symbols.root][symbols.isolate][name] ??= Symbol(name)   // 根上分配稳定标签
-    const key = this.ctx[symbols.isolate][name]
-    const impl: Impl = { uid: ++this._implCounter, name, value, ctx: this.ctx, check, isolate: key, dependents: new Set() }
-    if (this.store[key]) {
-      throw new Error(`service &quot;${name}&quot; has been registered at &lt;${this.store[key].ctx.fiber.name}&gt;`)
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>[symbols.<span class="hljs-property">root</span>][symbols.<span class="hljs-property">isolate</span>][name] ??= <span class="hljs-title class_">Symbol</span>(name)   <span class="hljs-comment">// 根上分配稳定标签</span>
+    <span class="hljs-keyword">const</span> key = <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>[symbols.<span class="hljs-property">isolate</span>][name]
+    <span class="hljs-keyword">const</span> <span class="hljs-attr">impl</span>: <span class="hljs-title class_">Impl</span> = { <span class="hljs-attr">uid</span>: ++<span class="hljs-variable language_">this</span>.<span class="hljs-property">_implCounter</span>, name, value, <span class="hljs-attr">ctx</span>: <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>, check, <span class="hljs-attr">isolate</span>: key, <span class="hljs-attr">dependents</span>: <span class="hljs-keyword">new</span> <span class="hljs-title class_">Set</span>() }
+    <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-property">store</span>[key]) {
+      <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`service "<span class="hljs-subst">${name}</span>" has been registered at &lt;<span class="hljs-subst">${<span class="hljs-variable language_">this</span>.store[key].ctx.fiber.name}</span>&gt;`</span>)
     }
-    this.store[key] = impl
-    this.ctx.fiber.provisions.add(impl)
-    if (this.ctx.fiber.state === FiberState.ACTIVE) {
-      this.notify([name])                                 // 唤醒等待这个服务的 fiber
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">store</span>[key] = impl
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>.<span class="hljs-property">fiber</span>.<span class="hljs-property">provisions</span>.<span class="hljs-title function_">add</span>(impl)
+    <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>.<span class="hljs-property">fiber</span>.<span class="hljs-property">state</span> === <span class="hljs-title class_">FiberState</span>.<span class="hljs-property">ACTIVE</span>) {
+      <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">notify</span>([name])                                 <span class="hljs-comment">// 唤醒等待这个服务的 fiber</span>
     }
-    return async () =&gt; { ... }                            // ← disposer
-  }, `ctx.provide(${JSON.stringify(name)})`)
+    <span class="hljs-keyword">return</span> <span class="hljs-title function_">async</span> () =&gt; { ... }                            <span class="hljs-comment">// ← disposer</span>
+  }, <span class="hljs-string">`ctx.provide(<span class="hljs-subst">${<span class="hljs-built_in">JSON</span>.stringify(name)}</span>)`</span>)
 }
 </code></pre>
 <p>三个设计要点：</p>
@@ -280,85 +681,85 @@ function createAccessError(message: string): Error {
 </ul>
 <h3 id="service-definition-长什么样">Service Definition 长什么样</h3>
 <p>DSH 的 seam 里，Service Definition 就是一个抽象类。看两个真实例子。</p>
-<p><strong>例 1：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/spill/spill/src/index.ts"><code>packages/spill/spill/src/index.ts</code></a>（58 行，最小形态）</strong></p>
-<pre><code class="language-ts">// ① 声明合并：把服务挂到 Context 类型上
-declare module '@deepseek-ai/cordis' {
-  interface Context {
-    spillStore: SpillStore
+<p><strong>例 1：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/spill/spill/src/index.ts" target="_blank"><code>packages/spill/spill/src/index.ts</code></a>（58 行，最小形态）</strong></p>
+<pre><code class="lang-ts"><span class="hljs-comment">// ① 声明合并：把服务挂到 Context 类型上</span>
+<span class="hljs-keyword">declare</span> <span class="hljs-variable language_">module</span> <span class="hljs-string">'@deepseek-ai/cordis'</span> {
+  <span class="hljs-keyword">interface</span> <span class="hljs-title class_">Context</span> {
+    <span class="hljs-attr">spillStore</span>: <span class="hljs-title class_">SpillStore</span>
   }
 }
 
-// ② 抽象服务：只定义 WHAT，不定义 HOW
-export abstract class SpillStore extends Service {
-  constructor(ctx: Context) {
-    super(ctx, 'spillStore')          // ← 服务名在这里
+<span class="hljs-comment">// ② 抽象服务：只定义 WHAT，不定义 HOW</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">SpillStore</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_ inherited__">Service</span> {
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-attr">ctx</span>: <span class="hljs-title class_">Context</span></span>) {
+    <span class="hljs-variable language_">super</span>(ctx, <span class="hljs-string">'spillStore'</span>)          <span class="hljs-comment">// ← 服务名在这里</span>
   }
 
-  abstract saveText(input: SaveTextSpill): Promise&lt;SpillRef&gt;
+  <span class="hljs-keyword">abstract</span> <span class="hljs-title function_">saveText</span>(<span class="hljs-attr">input</span>: <span class="hljs-title class_">SaveTextSpill</span>): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">SpillRef</span>&gt;
 }
 
-export default SpillStore             // ← service 包 default-export 服务类
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-title class_">SpillStore</span>             <span class="hljs-comment">// ← service 包 default-export 服务类</span>
 </code></pre>
 <p>它的 JSDoc 把边界写得极其清楚，值得作为写定义时的范本：</p>
 <blockquote>
 <p>The Service Definition is deliberately minimal: <code>saveText</code> and nothing else. It owns NO retention policy (that is <code>@deepseek-ai/dsh-output-retention</code>), NO tool-result replacement (that is <code>@deepseek-ai/dsh-spill-policy</code>), and NO retrieval or search API.</p>
 </blockquote>
-<p><strong>例 2：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/shell/src/index.ts"><code>packages/shell/shell/src/index.ts</code></a>（96 行，DSH 公认的模板）</strong></p>
-<pre><code class="language-ts">export abstract class ShellExecutor extends Service {
-  constructor(ctx: Context) {
-    super(ctx, 'shell')
+<p><strong>例 2：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/shell/shell/src/index.ts" target="_blank"><code>packages/shell/shell/src/index.ts</code></a>（96 行，DSH 公认的模板）</strong></p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">abstract</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">ShellExecutor</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_ inherited__">Service</span> {
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-attr">ctx</span>: <span class="hljs-title class_">Context</span></span>) {
+    <span class="hljs-variable language_">super</span>(ctx, <span class="hljs-string">'shell'</span>)
   }
 
-  get sandboxMode(): SandboxMode | undefined { return undefined }
+  <span class="hljs-keyword">get</span> <span class="hljs-title function_">sandboxMode</span>(): <span class="hljs-title class_">SandboxMode</span> | <span class="hljs-literal">undefined</span> { <span class="hljs-keyword">return</span> <span class="hljs-literal">undefined</span> }
 
-  /** Apply implementation-owned defaults and caps to a request before execution. */
-  abstract resolve(request: ShellExecRequest): ShellExecSpec
+  <span class="hljs-comment">/** Apply implementation-owned defaults and caps to a request before execution. */</span>
+  <span class="hljs-keyword">abstract</span> <span class="hljs-title function_">resolve</span>(<span class="hljs-attr">request</span>: <span class="hljs-title class_">ShellExecRequest</span>): <span class="hljs-title class_">ShellExecSpec</span>
 
-  /** Prepare and spawn the command under its resolved deadline. */
-  abstract execute(spec: ShellExecSpec): Promise&lt;ShellExecution&gt;
+  <span class="hljs-comment">/** Prepare and spawn the command under its resolved deadline. */</span>
+  <span class="hljs-keyword">abstract</span> <span class="hljs-title function_">execute</span>(<span class="hljs-attr">spec</span>: <span class="hljs-title class_">ShellExecSpec</span>): <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">ShellExecution</span>&gt;
 }
 </code></pre>
-<p>注意 <strong><code>resolve(request) → spec</code> 这一步是分开的抽象方法</strong>。这不是风格问题，而是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 的硬规定：</p>
+<p>注意 <strong><code>resolve(request) → spec</code> 这一步是分开的抽象方法</strong>。这不是风格问题，而是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions" target="_blank"><code>AGENTS.md</code></a> 的硬规定：</p>
 <blockquote>
 <p><strong>Explicit &gt; implicit at package boundaries</strong>: defaulting is an explicit <code>resolve(request): Spec</code> step in the owning implementation, never a hidden <code>?? default</code> inside <code>run()</code> (<strong>the <code>dsh-shell</code> request/spec split is the template</strong>).</p>
 </blockquote>
 <p>设计意图：调用方给的是"我想要的"，实现方补全为"实际要执行的"。<strong>补全逻辑是可见、可测试的</strong>，而不是埋在 <code>run()</code> 里的一堆 <code>??</code>。</p>
-<hr />
+<hr>
 <h2 id="25-inject用依赖声明取代启动顺序编排">2.5 Inject：用依赖声明取代启动顺序编排</h2>
 <h3 id="声明归一化">声明归一化</h3>
-<p>插件可以用数组或对象声明依赖（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/registry.ts#L19"><code>registry.ts:19</code></a>）：</p>
-<pre><code class="language-ts">export type Inject&lt;M = Dict&gt; = (keyof M)[] | { [K in keyof M]?: M[K] }
+<p>插件可以用数组或对象声明依赖（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/registry.ts#L19" target="_blank"><code>registry.ts:19</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">Inject</span>&lt;M = <span class="hljs-title class_">Dict</span>&gt; = (keyof M)[] | { [K <span class="hljs-keyword">in</span> keyof M]?: M[K] }
 </code></pre>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/registry.ts#L71-L89"><code>Inject.resolve</code></a> 把它统一成 <code>name → interceptConfig | null</code> 的 map，并支持原型链继承（<code>symbols.checkProto</code> 标记），所以子类可以给父类的 <code>inject</code> 追加声明。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/registry.ts#L71-L89" target="_blank"><code>Inject.resolve</code></a> 把它统一成 <code>name → interceptConfig | null</code> 的 map，并支持原型链继承（<code>symbols.checkProto</code> 标记），所以子类可以给父类的 <code>inject</code> 追加声明。</p>
 <h3 id="epoch依赖状态的指纹">epoch：依赖状态的指纹</h3>
 <p>这是 Cordis 自动编排启动顺序的核心机制，只有 30 行，但值得逐行读。</p>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L639-L668"><code>fiber.ts:639-668</code></a>：</p>
-<pre><code class="language-ts">_refresh() {
-  let epoch = `${this._revision}`
-  for (const name of Object.keys(this.inject)) {
-    const impl = this._store[name]
-    if (!impl) {                       // 任一依赖不可用
-      epoch = INACTIVE
-      break
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L639-L668" target="_blank"><code>fiber.ts:639-668</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-title function_">_refresh</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-keyword">let</span> epoch = <span class="hljs-string">`<span class="hljs-subst">${<span class="hljs-variable language_">this</span>._revision}</span>`</span>
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> name <span class="hljs-keyword">of</span> <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">keys</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">inject</span>)) {
+    <span class="hljs-keyword">const</span> impl = <span class="hljs-variable language_">this</span>.<span class="hljs-property">_store</span>[name]
+    <span class="hljs-keyword">if</span> (!impl) {                       <span class="hljs-comment">// 任一依赖不可用</span>
+      epoch = <span class="hljs-variable constant_">INACTIVE</span>
+      <span class="hljs-keyword">break</span>
     }
-    epoch += ':' + impl.uid            // 依赖身份进指纹
+    epoch += <span class="hljs-string">':'</span> + impl.<span class="hljs-property">uid</span>            <span class="hljs-comment">// 依赖身份进指纹</span>
   }
-  this._setEpoch(epoch)
+  <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">_setEpoch</span>(epoch)
 }
 
-private _setEpoch(epoch: string) {
-  const oldEpoch = this._runner.epoch
-  if (epoch === oldEpoch) return
-  if (this._error) return              // 失败的 fiber 只能靠 update() 恢复
-  this._runner.epoch = epoch
-  if (this.inertia) return             // 有进行中的转换，交给它收尾
-  this._updateState(() =&gt; {
-    if (epoch !== INACTIVE &amp;&amp; oldEpoch === INACTIVE) {
-      this.inertia = this._reload()    // 从不可用→可用：加载
-      return FiberState.LOADING
-    } else {
-      this.inertia = this._unload()    // 反向：卸载
-      return FiberState.UNLOADING
+<span class="hljs-keyword">private</span> <span class="hljs-title function_">_setEpoch</span>(<span class="hljs-params"><span class="hljs-attr">epoch</span>: <span class="hljs-built_in">string</span></span>) {
+  <span class="hljs-keyword">const</span> oldEpoch = <span class="hljs-variable language_">this</span>.<span class="hljs-property">_runner</span>.<span class="hljs-property">epoch</span>
+  <span class="hljs-keyword">if</span> (epoch === oldEpoch) <span class="hljs-keyword">return</span>
+  <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-property">_error</span>) <span class="hljs-keyword">return</span>              <span class="hljs-comment">// 失败的 fiber 只能靠 update() 恢复</span>
+  <span class="hljs-variable language_">this</span>.<span class="hljs-property">_runner</span>.<span class="hljs-property">epoch</span> = epoch
+  <span class="hljs-keyword">if</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-property">inertia</span>) <span class="hljs-keyword">return</span>             <span class="hljs-comment">// 有进行中的转换，交给它收尾</span>
+  <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">_updateState</span>(<span class="hljs-function">() =&gt;</span> {
+    <span class="hljs-keyword">if</span> (epoch !== <span class="hljs-variable constant_">INACTIVE</span> &amp;&amp; oldEpoch === <span class="hljs-variable constant_">INACTIVE</span>) {
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">inertia</span> = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">_reload</span>()    <span class="hljs-comment">// 从不可用→可用：加载</span>
+      <span class="hljs-keyword">return</span> <span class="hljs-title class_">FiberState</span>.<span class="hljs-property">LOADING</span>
+    } <span class="hljs-keyword">else</span> {
+      <span class="hljs-variable language_">this</span>.<span class="hljs-property">inertia</span> = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">_unload</span>()    <span class="hljs-comment">// 反向：卸载</span>
+      <span class="hljs-keyword">return</span> <span class="hljs-title class_">FiberState</span>.<span class="hljs-property">UNLOADING</span>
     }
   })
 }
@@ -366,65 +767,65 @@ private _setEpoch(epoch: string) {
 <p><strong><code>epoch</code> 是一个字符串指纹</strong>：<code>"&lt;revision&gt;:&lt;dep1.uid&gt;:&lt;dep2.uid&gt;"</code>。</p>
 <p>由此推出几个重要行为：</p>
 <ul>
-<li>依赖<strong>换了一个实现</strong>（uid 变了）→ epoch 变 → 插件<strong>自动重新加载</strong>。这就是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-tutorial/03-services.zh.md"><code>docs/cordis-tutorial/03-services.zh.md</code></a> 那一节 "加载后仍会跟踪依赖关系" 的含义。</li>
+<li>依赖<strong>换了一个实现</strong>（uid 变了）→ epoch 变 → 插件<strong>自动重新加载</strong>。这就是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-tutorial/03-services.zh.md" target="_blank"><code>docs/cordis-tutorial/03-services.zh.md</code></a> 那一节 "加载后仍会跟踪依赖关系" 的含义。</li>
 <li>依赖<strong>消失</strong> → epoch 变 <code>INACTIVE</code> → 自动卸载。</li>
 <li>依赖<strong>没变</strong> → epoch 相同 → <strong>什么都不做</strong>（幂等）。</li>
 </ul>
-<p><code>_checkImpl</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L625-L637"><code>fiber.ts:625-637</code></a>）还支持<strong>可用性断言</strong>：如果服务注册时带了 <code>check</code> 回调而它返回 false，这个依赖就算不可用。</p>
+<p><code>_checkImpl</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L625-L637" target="_blank"><code>fiber.ts:625-637</code></a>）还支持<strong>可用性断言</strong>：如果服务注册时带了 <code>check</code> 回调而它返回 false，这个依赖就算不可用。</p>
 <h3 id="谁的依赖变了-notify">谁的依赖变了？—— notify</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L368-L387"><code>reflect.ts:368-387</code></a>，服务注册/注销时触发：</p>
-<pre><code class="language-ts">notify(names: string[], filter = (ctx, name) =&gt; ctx[symbols.isolate][name] === this.ctx[symbols.isolate][name]) {
-  for (const runtime of this.ctx.registry.values()) {
-    for (const fiber of runtime.fibers) {
-      let hasUpdate = false
-      for (const name of names) {
-        if (!(name in fiber.inject)) continue      // 不关心这个服务的 fiber 直接跳过
-        if (!filter(fiber.ctx, name)) continue     // 隔离域不匹配也跳过
-        hasUpdate = true
-        fiber._checkImpl(name)
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L368-L387" target="_blank"><code>reflect.ts:368-387</code></a>，服务注册/注销时触发：</p>
+<pre><code class="lang-ts"><span class="hljs-title function_">notify</span>(<span class="hljs-params"><span class="hljs-attr">names</span>: <span class="hljs-built_in">string</span>[], filter = (ctx, name) =&gt; ctx[symbols.isolate][name] === <span class="hljs-variable language_">this</span>.ctx[symbols.isolate][name]</span>) {
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> runtime <span class="hljs-keyword">of</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>.<span class="hljs-property">registry</span>.<span class="hljs-title function_">values</span>()) {
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> fiber <span class="hljs-keyword">of</span> runtime.<span class="hljs-property">fibers</span>) {
+      <span class="hljs-keyword">let</span> hasUpdate = <span class="hljs-literal">false</span>
+      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> name <span class="hljs-keyword">of</span> names) {
+        <span class="hljs-keyword">if</span> (!(name <span class="hljs-keyword">in</span> fiber.<span class="hljs-property">inject</span>)) <span class="hljs-keyword">continue</span>      <span class="hljs-comment">// 不关心这个服务的 fiber 直接跳过</span>
+        <span class="hljs-keyword">if</span> (!<span class="hljs-title function_">filter</span>(fiber.<span class="hljs-property">ctx</span>, name)) <span class="hljs-keyword">continue</span>     <span class="hljs-comment">// 隔离域不匹配也跳过</span>
+        hasUpdate = <span class="hljs-literal">true</span>
+        fiber.<span class="hljs-title function_">_checkImpl</span>(name)
       }
-      if (!hasUpdate) continue
-      fiber._refresh()                              // 重算 epoch
+      <span class="hljs-keyword">if</span> (!hasUpdate) <span class="hljs-keyword">continue</span>
+      fiber.<span class="hljs-title function_">_refresh</span>()                              <span class="hljs-comment">// 重算 epoch</span>
     }
   }
-  for (const name of names) {
-    const self: Context = Object.create(this.ctx)
-    self[symbols.filter] = (target) =&gt; filter(target, name)
-    this.ctx.events.emit(self, 'internal/service', name, this._getImpl(name, false)?.value)
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> name <span class="hljs-keyword">of</span> names) {
+    <span class="hljs-keyword">const</span> <span class="hljs-attr">self</span>: <span class="hljs-title class_">Context</span> = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">create</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>)
+    <span class="hljs-variable language_">self</span>[symbols.<span class="hljs-property">filter</span>] = <span class="hljs-function">(<span class="hljs-params">target</span>) =&gt;</span> <span class="hljs-title function_">filter</span>(target, name)
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>.<span class="hljs-property">events</span>.<span class="hljs-title function_">emit</span>(<span class="hljs-variable language_">self</span>, <span class="hljs-string">'internal/service'</span>, name, <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">_getImpl</span>(name, <span class="hljs-literal">false</span>)?.<span class="hljs-property">value</span>)
   }
 }
 </code></pre>
 <p>注意最后一段：<strong>通知本身就是一次带 scope 过滤器的 <code>internal/service</code> 事件</strong>。这解释了 DSH 的 scope 机制为什么能工作——它复用了 Cordis 的 filter。</p>
-<hr />
+<hr>
 <h2 id="26-effect可逆副作用与-teardown-顺序">2.6 Effect：可逆副作用与 teardown 顺序</h2>
 <h3 id="契约">契约</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L443-L446"><code>fiber.ts:443-446</code></a> 的 JSDoc 就是契约：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L443-L446" target="_blank"><code>fiber.ts:443-446</code></a> 的 JSDoc 就是契约：</p>
 <blockquote>
 <p><code>execute</code> runs immediately; the disposers it produces are collected and run <strong>(in reverse order)</strong> either when the returned disposer is called or when the fiber unloads, whichever comes first. Calling the disposer twice is a no-op.</p>
 </blockquote>
 <h3 id="四种可接受的形状">四种可接受的形状</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L113-L123"><code>fiber.ts:113-123</code></a>：</p>
-<pre><code class="language-ts">export type Effect&lt;T = any&gt; = SyncEffect&lt;T&gt; | AsyncEffect&lt;T&gt;
-type SyncEffect&lt;T = any&gt;   = Disposable&lt;T&gt; | Iterable&lt;Disposable&lt;T&gt;, void, void&gt;
-type AsyncEffect&lt;T = any&gt;  = Promise&lt;Disposable&lt;T&gt;&gt; | AsyncIterable&lt;Disposable&lt;T&gt;, void, void&gt;
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L113-L123" target="_blank"><code>fiber.ts:113-123</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">Effect</span>&lt;T = <span class="hljs-built_in">any</span>&gt; = <span class="hljs-title class_">SyncEffect</span>&lt;T&gt; | <span class="hljs-title class_">AsyncEffect</span>&lt;T&gt;
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">SyncEffect</span>&lt;T = <span class="hljs-built_in">any</span>&gt;   = <span class="hljs-title class_">Disposable</span>&lt;T&gt; | <span class="hljs-title class_">Iterable</span>&lt;<span class="hljs-title class_">Disposable</span>&lt;T&gt;, <span class="hljs-built_in">void</span>, <span class="hljs-built_in">void</span>&gt;
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">AsyncEffect</span>&lt;T = <span class="hljs-built_in">any</span>&gt;  = <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-title class_">Disposable</span>&lt;T&gt;&gt; | <span class="hljs-title class_">AsyncIterable</span>&lt;<span class="hljs-title class_">Disposable</span>&lt;T&gt;, <span class="hljs-built_in">void</span>, <span class="hljs-built_in">void</span>&gt;
 </code></pre>
-<p>即：<strong>直接返回 disposer</strong> / <strong>返回 Promise\&lt;disposer></strong> / <strong>同步生成器</strong> / <strong>异步生成器</strong>。</p>
-<p><code>_execute</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L384-L428"><code>fiber.ts:384-428</code></a>）按类型分派。对生成器它逐个 <code>safeCollect(result.value)</code>——<strong>yield 一个就登记一个</strong>，所以异步生成器可以在长时间运行中陆续注册资源。</p>
+<p>即：<strong>直接返回 disposer</strong> / <strong>返回 Promise&lt;disposer&gt;</strong> / <strong>同步生成器</strong> / <strong>异步生成器</strong>。</p>
+<p><code>_execute</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L384-L428" target="_blank"><code>fiber.ts:384-428</code></a>）按类型分派。对生成器它逐个 <code>safeCollect(result.value)</code>——<strong>yield 一个就登记一个</strong>，所以异步生成器可以在长时间运行中陆续注册资源。</p>
 <h3 id="反向执行与顺序保证">反向执行与顺序保证</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L455-L470"><code>fiber.ts:455-470</code></a>：</p>
-<pre><code class="language-ts">const dispose = () =&gt; {
-  if (disposing) return disposalTask          // 幂等
-  disposing = true
-  let task!: void | Promise&lt;void&gt;
-  for (const disposable of disposables.splice(0).reverse()) {   // ← 反向
-    if (task) {
-      task = task.then(() =&gt; runDisposable(disposable))          // 串行：等前一个完成
-    } else {
-      const result = runDisposable(disposable)
-      if (isObject(result) &amp;&amp; 'then' in result) task = result as any
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L455-L470" target="_blank"><code>fiber.ts:455-470</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> <span class="hljs-title function_">dispose</span> = (<span class="hljs-params"></span>) =&gt; {
+  <span class="hljs-keyword">if</span> (disposing) <span class="hljs-keyword">return</span> disposalTask          <span class="hljs-comment">// 幂等</span>
+  disposing = <span class="hljs-literal">true</span>
+  <span class="hljs-keyword">let</span> task!: <span class="hljs-built_in">void</span> | <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-built_in">void</span>&gt;
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> disposable <span class="hljs-keyword">of</span> disposables.<span class="hljs-title function_">splice</span>(<span class="hljs-number">0</span>).<span class="hljs-title function_">reverse</span>()) {   <span class="hljs-comment">// ← 反向</span>
+    <span class="hljs-keyword">if</span> (task) {
+      task = task.<span class="hljs-title function_">then</span>(<span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">runDisposable</span>(disposable))          <span class="hljs-comment">// 串行：等前一个完成</span>
+    } <span class="hljs-keyword">else</span> {
+      <span class="hljs-keyword">const</span> result = <span class="hljs-title function_">runDisposable</span>(disposable)
+      <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isObject</span>(result) &amp;&amp; <span class="hljs-string">'then'</span> <span class="hljs-keyword">in</span> result) task = result <span class="hljs-keyword">as</span> <span class="hljs-built_in">any</span>
     }
   }
-  return disposalTask = task
+  <span class="hljs-keyword">return</span> disposalTask = task
 }
 </code></pre>
 <p>两个细节：</p>
@@ -432,32 +833,32 @@ type AsyncEffect&lt;T = any&gt;  = Promise&lt;Disposable&lt;T&gt;&gt; | AsyncIte
 <li><code>.splice(0).reverse()</code> —— <strong>后注册的先销毁</strong>。所以"谁依赖谁，谁后注册"是个有意义的排序。</li>
 <li>一旦遇到异步 disposer，后续全部改为串行 chained promise。<strong>顺序不会被并发打破。</strong></li>
 </ul>
-<p>而 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md#L51"><code>docs/cordis-primer.zh.md:51</code></a> 给了对应的实践规则：</p>
+<p>而 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md#L51" target="_blank"><code>docs/cordis-primer.zh.md:51</code></a> 给了对应的实践规则：</p>
 <blockquote>
 <p>每个注册都应有对应的 disposer……<strong>如果 teardown 顺序有要求，请将相关工作放在同一个 effect 中，以确保资源按预期顺序释放。</strong></p>
 </blockquote>
 <p>因为跨 effect 的顺序只保证"effect 之间反向"，不保证你想要的业务顺序。</p>
 <h3 id="卸载时的等待先等消费者再销毁自己">卸载时的等待：先等消费者，再销毁自己</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L734-L752"><code>fiber.ts:734-752</code></a> —— 这段是<strong>服务生命周期正确性的关键</strong>：</p>
-<pre><code class="language-ts">private async _unload() {
-  // Dependents are notified when this fiber leaves ACTIVE, but may still
-  // access its services during their own teardown, so the effects of this
-  // fiber are only disposed after every dependent has unloaded.
-  while ([...this.provisions].some(impl =&gt; impl.dependents.size)) {
-    await new Promise&lt;void&gt;((resolve) =&gt; this._release = resolve)
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L734-L752" target="_blank"><code>fiber.ts:734-752</code></a> —— 这段是<strong>服务生命周期正确性的关键</strong>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">private</span> <span class="hljs-keyword">async</span> <span class="hljs-title function_">_unload</span>(<span class="hljs-params"></span>) {
+  <span class="hljs-comment">// Dependents are notified when this fiber leaves ACTIVE, but may still</span>
+  <span class="hljs-comment">// access its services during their own teardown, so the effects of this</span>
+  <span class="hljs-comment">// fiber are only disposed after every dependent has unloaded.</span>
+  <span class="hljs-keyword">while</span> ([...<span class="hljs-variable language_">this</span>.<span class="hljs-property">provisions</span>].<span class="hljs-title function_">some</span>(<span class="hljs-function"><span class="hljs-params">impl</span> =&gt;</span> impl.<span class="hljs-property">dependents</span>.<span class="hljs-property">size</span>)) {
+    <span class="hljs-keyword">await</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Promise</span>&lt;<span class="hljs-built_in">void</span>&gt;(<span class="hljs-function">(<span class="hljs-params">resolve</span>) =&gt;</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">_release</span> = resolve)
   }
-  this._release = undefined
-  await Promise.all(this._disposables.clear().map(async (dispose) =&gt; { ... }))
+  <span class="hljs-variable language_">this</span>.<span class="hljs-property">_release</span> = <span class="hljs-literal">undefined</span>
+  <span class="hljs-keyword">await</span> <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">all</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">_disposables</span>.<span class="hljs-title function_">clear</span>().<span class="hljs-title function_">map</span>(<span class="hljs-title function_">async</span> (dispose) =&gt; { ... }))
   ...
 }
 </code></pre>
-<p><strong>先等所有 dependent 卸载完，再销毁自己的 effect。</strong> 否则会出现"消费者还在 teardown 中访问已销毁的服务"这类经典竞态。依赖关系（<code>impl.dependents</code>）在 <code>_reload</code> 里建立（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L703-L708"><code>fiber.ts:703-708</code></a>）。</p>
+<p><strong>先等所有 dependent 卸载完，再销毁自己的 effect。</strong> 否则会出现"消费者还在 teardown 中访问已销毁的服务"这类经典竞态。依赖关系（<code>impl.dependents</code>）在 <code>_reload</code> 里建立（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L703-L708" target="_blank"><code>fiber.ts:703-708</code></a>）。</p>
 <h3 id="诊断effect-树">诊断：effect 树</h3>
-<p><code>effect(execute, label)</code> 的 label 会形成一棵树。内置 label 有 <code>ctx.provide("shell")</code>、<code>ctx.on("event")</code>、<code>ctx.plugin()</code>、<code>ctx.mixin("events")</code>。<code>getEffects()</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L596-L600"><code>fiber.ts:596-600</code></a>）把它导出来做诊断——当某个插件卸载不干净时，这就是你查"谁没释放"的地方。</p>
-<hr />
+<p><code>effect(execute, label)</code> 的 label 会形成一棵树。内置 label 有 <code>ctx.provide("shell")</code>、<code>ctx.on("event")</code>、<code>ctx.plugin()</code>、<code>ctx.mixin("events")</code>。<code>getEffects()</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/fiber.ts#L596-L600" target="_blank"><code>fiber.ts:596-600</code></a>）把它导出来做诊断——当某个插件卸载不干净时，这就是你查"谁没释放"的地方。</p>
+<hr>
 <h2 id="27-event五种分发模式">2.7 Event：五种分发模式</h2>
 <h3 id="模式表">模式表</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md#L21-L27"><code>docs/cordis-primer.zh.md:21-27</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md#L21-L27" target="_blank"><code>docs/cordis-primer.zh.md:21-27</code></a>：</p>
 <table>
 <thead>
 <tr>
@@ -467,8 +868,7 @@ type AsyncEffect&lt;T = any&gt;  = Promise&lt;Disposable&lt;T&gt;&gt; | AsyncIte
 <th>有返回值？</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>emit</code></td>
 <td>否</td>
 <td>按注册顺序观察</td>
@@ -498,112 +898,111 @@ type AsyncEffect&lt;T = any&gt;  = Promise&lt;Disposable&lt;T&gt;&gt; | AsyncIte
 <td>按注册顺序，首个 bail 值停</td>
 <td>是</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>分发模式是事件公开约定的一部分</strong>（原文）。DSH 用 <code>@mode</code> JSDoc 标签记录，让生成的门禁能交叉校验声明与调用点——所以第 5-17 章你会在每个 DSH 事件上看到 <code>@mode waterfall</code> 这类标注。</p>
 <h3 id="bail-的判定">bail 的判定</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L12-L14"><code>events.ts:12-14</code></a>：</p>
-<pre><code class="language-ts">export function isBailed(value: any) {
-  return value !== null &amp;&amp; value !== false &amp;&amp; value !== undefined
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L12-L14" target="_blank"><code>events.ts:12-14</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">isBailed</span>(<span class="hljs-params"><span class="hljs-attr">value</span>: <span class="hljs-built_in">any</span></span>) {
+  <span class="hljs-keyword">return</span> value !== <span class="hljs-literal">null</span> &amp;&amp; value !== <span class="hljs-literal">false</span> &amp;&amp; value !== <span class="hljs-literal">undefined</span>
 }
 </code></pre>
 <p><strong>注意这是个"非空即 bail"的判定</strong>：返回 <code>0</code> 或 <code>''</code> 也算 bail！写监听器时这是个容易踩的坑。</p>
 <h3 id="waterfall-的实现">waterfall 的实现</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L299-L316"><code>events.ts:299-316</code></a> —— 全章最精妙的 18 行：</p>
-<pre><code class="language-ts">waterfall(...args: any[]) {
-  const [thisArg, hooks] = this._resolve('waterfall', args)
-  const inner = args.pop()                      // 最后一个参数是内置行为
-  let index = 0
-  const dispatch = () =&gt; {
-    while (hooks[index]?.removed) index++       // 跳过已注销的
-    const hook = hooks[index++]
-    if (!hook) return inner()
-    let called = false
-    const next = () =&gt; {
-      if (called) throw new Error('next() called multiple times')   // ← 硬约束
-      called = true
-      return dispatch()
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L299-L316" target="_blank"><code>events.ts:299-316</code></a> —— 全章最精妙的 18 行：</p>
+<pre><code class="lang-ts"><span class="hljs-title function_">waterfall</span>(<span class="hljs-params">...<span class="hljs-attr">args</span>: <span class="hljs-built_in">any</span>[]</span>) {
+  <span class="hljs-keyword">const</span> [thisArg, hooks] = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">_resolve</span>(<span class="hljs-string">'waterfall'</span>, args)
+  <span class="hljs-keyword">const</span> inner = args.<span class="hljs-title function_">pop</span>()                      <span class="hljs-comment">// 最后一个参数是内置行为</span>
+  <span class="hljs-keyword">let</span> index = <span class="hljs-number">0</span>
+  <span class="hljs-keyword">const</span> <span class="hljs-title function_">dispatch</span> = (<span class="hljs-params"></span>) =&gt; {
+    <span class="hljs-keyword">while</span> (hooks[index]?.<span class="hljs-property">removed</span>) index++       <span class="hljs-comment">// 跳过已注销的</span>
+    <span class="hljs-keyword">const</span> hook = hooks[index++]
+    <span class="hljs-keyword">if</span> (!hook) <span class="hljs-keyword">return</span> <span class="hljs-title function_">inner</span>()
+    <span class="hljs-keyword">let</span> called = <span class="hljs-literal">false</span>
+    <span class="hljs-keyword">const</span> <span class="hljs-title function_">next</span> = (<span class="hljs-params"></span>) =&gt; {
+      <span class="hljs-keyword">if</span> (called) <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">'next() called multiple times'</span>)   <span class="hljs-comment">// ← 硬约束</span>
+      called = <span class="hljs-literal">true</span>
+      <span class="hljs-keyword">return</span> <span class="hljs-title function_">dispatch</span>()
     }
-    return Reflect.apply(hook.callback, thisArg, [...args, next])
+    <span class="hljs-keyword">return</span> <span class="hljs-title class_">Reflect</span>.<span class="hljs-title function_">apply</span>(hook.<span class="hljs-property">callback</span>, thisArg, [...args, next])
   }
-  return dispatch()
+  <span class="hljs-keyword">return</span> <span class="hljs-title function_">dispatch</span>()
 }
 </code></pre>
-<p><strong>为什么 <code>next()</code> 必须被调用</strong>——<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md#L33-L39"><code>docs/cordis-primer.zh.md:33-39</code></a>：</p>
+<p><strong>为什么 <code>next()</code> 必须被调用</strong>——<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md#L33-L39" target="_blank"><code>docs/cordis-primer.zh.md:33-39</code></a>：</p>
 <blockquote>
 <p>调用 <code>next()</code> 会执行下游监听器；下游返回值通过 <code>next()</code> 返回当前包装层，可由该层包装后继续向外返回。<strong>不调用 <code>next()</code> 直接返回则短路。</strong></p>
 <p>对于单决策事件，短路是设计意图。策略监听器在拥有决策权时可以不调用 <code>next()</code> 直接返回，而仅做标注或观察的监听器<strong>必须委托</strong>。</p>
 </blockquote>
-<p>所以 DSH 才会在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 里写成一条硬规矩：</p>
+<p>所以 DSH 才会在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions" target="_blank"><code>AGENTS.md</code></a> 里写成一条硬规矩：</p>
 <blockquote>
 <p><strong>Waterfall listeners MUST call <code>next()</code></strong> to delegate; returning without it short-circuits the chain.</p>
 </blockquote>
 <p><strong>这不是风格建议，而是会静默改变行为的功能性约束。</strong> 你写"只是观察一下"的监听器却忘了 <code>next()</code>，下游内置行为就不会执行——而且不报错。</p>
 <p><code>next()</code> 重复调用直接抛错，也防止了中间件重复执行。</p>
 <h3 id="emit-的错误处理">emit 的错误处理</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L242-L257"><code>events.ts:242-257</code></a>：</p>
-<pre><code class="language-ts">emit(...args: any[]) {
-  const [thisArg, hooks, name] = this._resolve('emit', args)
-  const errors: any[] = []
-  for (const hook of hooks) {
-    if (hook.removed) continue
-    try {
-      const result = Reflect.apply(hook.callback, thisArg, args)
-      if (isObject(result)) {
-        Promise.resolve(result).catch((error) =&gt; hook.ctx.logger.error(error))
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L242-L257" target="_blank"><code>events.ts:242-257</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-title function_">emit</span>(<span class="hljs-params">...<span class="hljs-attr">args</span>: <span class="hljs-built_in">any</span>[]</span>) {
+  <span class="hljs-keyword">const</span> [thisArg, hooks, name] = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">_resolve</span>(<span class="hljs-string">'emit'</span>, args)
+  <span class="hljs-keyword">const</span> <span class="hljs-attr">errors</span>: <span class="hljs-built_in">any</span>[] = []
+  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> hook <span class="hljs-keyword">of</span> hooks) {
+    <span class="hljs-keyword">if</span> (hook.<span class="hljs-property">removed</span>) <span class="hljs-keyword">continue</span>
+    <span class="hljs-keyword">try</span> {
+      <span class="hljs-keyword">const</span> result = <span class="hljs-title class_">Reflect</span>.<span class="hljs-title function_">apply</span>(hook.<span class="hljs-property">callback</span>, thisArg, args)
+      <span class="hljs-keyword">if</span> (<span class="hljs-title function_">isObject</span>(result)) {
+        <span class="hljs-title class_">Promise</span>.<span class="hljs-title function_">resolve</span>(result).<span class="hljs-title function_">catch</span>(<span class="hljs-function">(<span class="hljs-params">error</span>) =&gt;</span> hook.<span class="hljs-property">ctx</span>.<span class="hljs-property">logger</span>.<span class="hljs-title function_">error</span>(error))
       }
-    } catch (error) {
-      errors.push(error)
+    } <span class="hljs-keyword">catch</span> (error) {
+      errors.<span class="hljs-title function_">push</span>(error)
     }
   }
-  aggregate(name, errors)
+  <span class="hljs-title function_">aggregate</span>(name, errors)
 }
 </code></pre>
-<p><strong>语义很讲究</strong>：一个监听器抛错<strong>不会</strong>阻止其它监听器运行；同步异常收集完后作为<strong>一个 <code>AggregateError</code></strong> 抛出（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L16-L20"><code>events.ts:16-20</code></a>），而异步 rejection 走该监听器自己的 logger，不会变成 <code>unhandledRejection</code>。</p>
+<p><strong>语义很讲究</strong>：一个监听器抛错<strong>不会</strong>阻止其它监听器运行；同步异常收集完后作为<strong>一个 <code>AggregateError</code></strong> 抛出（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L16-L20" target="_blank"><code>events.ts:16-20</code></a>），而异步 rejection 走该监听器自己的 logger，不会变成 <code>unhandledRejection</code>。</p>
 <p>这条也是 vendor <strong>U4</strong> 条目提前合入上游 cordis#396 的内容。</p>
 <h3 id="scope-过滤发生在-dispatch-之前">scope 过滤发生在 dispatch 之前</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L184-L194"><code>events.ts:184-194</code></a>：</p>
-<pre><code class="language-ts">private _resolve(type: string, args: any[]) {
-  const thisArg = typeof args[0] === 'object' || typeof args[0] === 'function' ? args.shift() : null
-  const name: string | symbol = args.shift()
-  if ((typeof name !== 'string' || !name.startsWith('internal/')) &amp;&amp; this._hooks['internal/dispatch']?.length) {
-    this.emit('internal/dispatch', type, name, args, thisArg)
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L184-L194" target="_blank"><code>events.ts:184-194</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">private</span> <span class="hljs-title function_">_resolve</span>(<span class="hljs-params"><span class="hljs-attr">type</span>: <span class="hljs-built_in">string</span>, <span class="hljs-attr">args</span>: <span class="hljs-built_in">any</span>[]</span>) {
+  <span class="hljs-keyword">const</span> thisArg = <span class="hljs-keyword">typeof</span> args[<span class="hljs-number">0</span>] === <span class="hljs-string">'object'</span> || <span class="hljs-keyword">typeof</span> args[<span class="hljs-number">0</span>] === <span class="hljs-string">'function'</span> ? args.<span class="hljs-title function_">shift</span>() : <span class="hljs-literal">null</span>
+  <span class="hljs-keyword">const</span> <span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span> | <span class="hljs-built_in">symbol</span> = args.<span class="hljs-title function_">shift</span>()
+  <span class="hljs-keyword">if</span> ((<span class="hljs-keyword">typeof</span> name !== <span class="hljs-string">'string'</span> || !name.<span class="hljs-title function_">startsWith</span>(<span class="hljs-string">'internal/'</span>)) &amp;&amp; <span class="hljs-variable language_">this</span>.<span class="hljs-property">_hooks</span>[<span class="hljs-string">'internal/dispatch'</span>]?.<span class="hljs-property">length</span>) {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">emit</span>(<span class="hljs-string">'internal/dispatch'</span>, <span class="hljs-keyword">type</span>, name, args, thisArg)
   }
-  const filter = thisArg?.[Context.filter]
-  const hooks = (this._hooks[name] || [])
-    .filter(hook =&gt; hook.global || !filter || filter.call(thisArg, hook.ctx))
-  return [thisArg, hooks, name] as const
+  <span class="hljs-keyword">const</span> filter = thisArg?.[<span class="hljs-title class_">Context</span>.<span class="hljs-property">filter</span>]
+  <span class="hljs-keyword">const</span> hooks = (<span class="hljs-variable language_">this</span>.<span class="hljs-property">_hooks</span>[name] || [])
+    .<span class="hljs-title function_">filter</span>(<span class="hljs-function"><span class="hljs-params">hook</span> =&gt;</span> hook.<span class="hljs-property">global</span> || !filter || filter.<span class="hljs-title function_">call</span>(thisArg, hook.<span class="hljs-property">ctx</span>))
+  <span class="hljs-keyword">return</span> [thisArg, hooks, name] <span class="hljs-keyword">as</span> <span class="hljs-keyword">const</span>
 }
 </code></pre>
 <p>第一个参数可以是一个"带 filter 的 thisArg"。<code>hook.global</code> 的监听器绕过滤。<strong>DSH 的 agent scope 就是靠这个机制做"只把事件发给相关 agent 的监听器"</strong>（第 7 章详述）。</p>
 <h3 id="hookremoved-的意义">hook.removed 的意义</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L209-L215"><code>events.ts:209-215</code></a>：</p>
-<pre><code class="language-ts">return hooks.map(hook =&gt; (...args: any[]) =&gt; {
-  if (hook.removed) {
-    if (type === 'waterfall') return args.at(-1)()    // ← 注意这里
-    return
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L209-L215" target="_blank"><code>events.ts:209-215</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">return</span> hooks.<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">hook</span> =&gt;</span> <span class="hljs-function">(<span class="hljs-params">...<span class="hljs-attr">args</span>: <span class="hljs-built_in">any</span>[]</span>) =&gt;</span> {
+  <span class="hljs-keyword">if</span> (hook.<span class="hljs-property">removed</span>) {
+    <span class="hljs-keyword">if</span> (<span class="hljs-keyword">type</span> === <span class="hljs-string">'waterfall'</span>) <span class="hljs-keyword">return</span> args.<span class="hljs-title function_">at</span>(-<span class="hljs-number">1</span>)()    <span class="hljs-comment">// ← 注意这里</span>
+    <span class="hljs-keyword">return</span>
   }
-  return Reflect.apply(hook.callback, thisArg, args)
+  <span class="hljs-keyword">return</span> <span class="hljs-title class_">Reflect</span>.<span class="hljs-title function_">apply</span>(hook.<span class="hljs-property">callback</span>, thisArg, args)
 })
 </code></pre>
 <p><strong>一次分发开始后，中途被注销的监听器不会再执行；如果是 waterfall，它会替你把 <code>next()</code> 传下去。</strong> 否则注销一个中间件会导致整条链断掉。</p>
 <h3 id="on-的两个开关">on 的两个开关</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L122-L127"><code>events.ts:122-127</code></a>：</p>
-<pre><code class="language-ts">export interface EventOptions {
-  prepend?: boolean   // 插到同事件已有监听器之前
-  global?: boolean    // 无视 context filter
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/events.ts#L122-L127" target="_blank"><code>events.ts:122-127</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">EventOptions</span> {
+  <span class="hljs-attr">prepend</span>?: <span class="hljs-built_in">boolean</span>   <span class="hljs-comment">// 插到同事件已有监听器之前</span>
+  <span class="hljs-attr">global</span>?: <span class="hljs-built_in">boolean</span>    <span class="hljs-comment">// 无视 context filter</span>
 }
 </code></pre>
-<p><code>prepend</code> 何时用？<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md#L37"><code>docs/cordis-primer.zh.md:37</code></a>：<strong>仅当监听器必须在普通注册之前运行时才用 <code>prepend: true</code></strong>。</p>
-<hr />
+<p><code>prepend</code> 何时用？<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md#L37" target="_blank"><code>docs/cordis-primer.zh.md:37</code></a>：<strong>仅当监听器必须在普通注册之前运行时才用 <code>prepend: true</code></strong>。</p>
+<hr>
 <h2 id="28-isolate-与-intercept两个正交的作用域机制">2.8 isolate 与 intercept：两个正交的作用域机制</h2>
 <p>这两个概念容易混，但解决的问题完全不同。</p>
 <h3 id="isolate让同一个服务名有多个实现">isolate：让同一个服务名有多个实现</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/context.ts#L126-L130"><code>context.ts:126-130</code></a>：</p>
-<pre><code class="language-ts">isolate(name: string, label?: symbol) {
-  const shadow = Object.create(this[symbols.isolate])
-  shadow[name] = label ?? Symbol(name)
-  return this.extend({ [symbols.isolate]: shadow })
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/context.ts#L126-L130" target="_blank"><code>context.ts:126-130</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-title function_">isolate</span>(<span class="hljs-params"><span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span>, <span class="hljs-attr">label</span>?: <span class="hljs-built_in">symbol</span></span>) {
+  <span class="hljs-keyword">const</span> shadow = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">create</span>(<span class="hljs-variable language_">this</span>[symbols.<span class="hljs-property">isolate</span>])
+  shadow[name] = label ?? <span class="hljs-title class_">Symbol</span>(name)
+  <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">extend</span>({ [symbols.<span class="hljs-property">isolate</span>]: shadow })
 }
 </code></pre>
 <p>它的 JSDoc 把语义写全了：</p>
@@ -616,33 +1015,33 @@ type AsyncEffect&lt;T = any&gt;  = Promise&lt;Disposable&lt;T&gt;&gt; | AsyncIte
 <li>显式传同一个 label → <strong>共享作用域</strong>（这是"把一个服务实例共享给几个子树"的手段）。</li>
 <li><strong>隔离之后不会回退到外层</strong>。这是硬边界，不是"优先本级、否则向上找"。</li>
 </ol>
-<p>服务的隔离感知判定在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/service.ts#L64-L66"><code>service.ts:64-66</code></a>：</p>
-<pre><code class="language-ts">protected [symbols.filter](ctx: Context) {
-  return ctx[symbols.isolate][this.name] === this.ctx[symbols.isolate][this.name]
+<p>服务的隔离感知判定在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/service.ts#L64-L66" target="_blank"><code>service.ts:64-66</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">protected</span> [symbols.<span class="hljs-property">filter</span>](<span class="hljs-attr">ctx</span>: <span class="hljs-title class_">Context</span>) {
+  <span class="hljs-keyword">return</span> ctx[symbols.<span class="hljs-property">isolate</span>][<span class="hljs-variable language_">this</span>.<span class="hljs-property">name</span>] === <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>[symbols.<span class="hljs-property">isolate</span>][<span class="hljs-variable language_">this</span>.<span class="hljs-property">name</span>]
 }
 </code></pre>
 <h3 id="intercept给某个服务附加元数据">intercept：给某个服务附加元数据</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/context.ts#L145-L151"><code>context.ts:145-151</code></a>：</p>
-<pre><code class="language-ts">intercept&lt;K extends InjectKey&gt;(name: K, config: ...): this
-intercept(name: string, config: any): this
-intercept(name: string, config: any) {
-  const intercept = Object.create(this[symbols.intercept])
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/context.ts#L145-L151" target="_blank"><code>context.ts:145-151</code></a>：</p>
+<pre><code class="lang-ts">intercept&lt;K <span class="hljs-keyword">extends</span> <span class="hljs-title class_">InjectKey</span>&gt;(<span class="hljs-attr">name</span>: K, <span class="hljs-attr">config</span>: ...): <span class="hljs-variable language_">this</span>
+<span class="hljs-title function_">intercept</span>(<span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span>, <span class="hljs-attr">config</span>: <span class="hljs-built_in">any</span>): <span class="hljs-variable language_">this</span>
+<span class="hljs-title function_">intercept</span>(<span class="hljs-params"><span class="hljs-attr">name</span>: <span class="hljs-built_in">string</span>, <span class="hljs-attr">config</span>: <span class="hljs-built_in">any</span></span>) {
+  <span class="hljs-keyword">const</span> intercept = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">create</span>(<span class="hljs-variable language_">this</span>[symbols.<span class="hljs-property">intercept</span>])
   intercept[name] = config
-  return this.extend({ [symbols.intercept]: intercept })
+  <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">extend</span>({ [symbols.<span class="hljs-property">intercept</span>]: intercept })
 }
 </code></pre>
-<p>元数据的<strong>解析顺序</strong>在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/service.ts#L99-L112"><code>service.ts:99-112</code></a>：</p>
-<pre><code class="language-ts">[symbols.resolveIntercept](): T {
-  const values: T[] = []
-  let intercept = this.ctx[Context.intercept]
-  while (this.name in intercept) {
-    if (Object.hasOwn(intercept, this.name)) values.unshift(intercept[this.name])   // 祖先的，近根的在前
-    intercept = Object.getPrototypeOf(intercept)
+<p>元数据的<strong>解析顺序</strong>在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/service.ts#L99-L112" target="_blank"><code>service.ts:99-112</code></a>：</p>
+<pre><code class="lang-ts">[symbols.<span class="hljs-property">resolveIntercept</span>](): T {
+  <span class="hljs-keyword">const</span> <span class="hljs-attr">values</span>: T[] = []
+  <span class="hljs-keyword">let</span> intercept = <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>[<span class="hljs-title class_">Context</span>.<span class="hljs-property">intercept</span>]
+  <span class="hljs-keyword">while</span> (<span class="hljs-variable language_">this</span>.<span class="hljs-property">name</span> <span class="hljs-keyword">in</span> intercept) {
+    <span class="hljs-keyword">if</span> (<span class="hljs-title class_">Object</span>.<span class="hljs-title function_">hasOwn</span>(intercept, <span class="hljs-variable language_">this</span>.<span class="hljs-property">name</span>)) values.<span class="hljs-title function_">unshift</span>(intercept[<span class="hljs-variable language_">this</span>.<span class="hljs-property">name</span>])   <span class="hljs-comment">// 祖先的，近根的在前</span>
+    intercept = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">getPrototypeOf</span>(intercept)
   }
-  const value = locate((this as any)[symbols.caller] ?? this.ctx, this.name)?.fiber?.inject[this.name]
-  if (!isNullable(value)) values.unshift(value)     // 声明 inject 时带的元数据优先级最低
-  const merge = this[symbols.mergeIntercept] ?? Service.prototype[symbols.mergeIntercept]
-  return merge.apply(this, values)
+  <span class="hljs-keyword">const</span> value = <span class="hljs-title function_">locate</span>((<span class="hljs-variable language_">this</span> <span class="hljs-keyword">as</span> <span class="hljs-built_in">any</span>)[symbols.<span class="hljs-property">caller</span>] ?? <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>, <span class="hljs-variable language_">this</span>.<span class="hljs-property">name</span>)?.<span class="hljs-property">fiber</span>?.<span class="hljs-property">inject</span>[<span class="hljs-variable language_">this</span>.<span class="hljs-property">name</span>]
+  <span class="hljs-keyword">if</span> (!<span class="hljs-title function_">isNullable</span>(value)) values.<span class="hljs-title function_">unshift</span>(value)     <span class="hljs-comment">// 声明 inject 时带的元数据优先级最低</span>
+  <span class="hljs-keyword">const</span> merge = <span class="hljs-variable language_">this</span>[symbols.<span class="hljs-property">mergeIntercept</span>] ?? <span class="hljs-title class_">Service</span>.<span class="hljs-property"><span class="hljs-keyword">prototype</span></span>[symbols.<span class="hljs-property">mergeIntercept</span>]
+  <span class="hljs-keyword">return</span> merge.<span class="hljs-title function_">apply</span>(<span class="hljs-variable language_">this</span>, values)
 }
 </code></pre>
 <p><strong>优先级（从低到高）</strong>：声明 <code>inject: { name: config }</code> 时带的 → 祖先 intercept（近根优先）→ ……最终由 <code>[symbols.mergeIntercept]</code> 合并（默认浅 <code>Object.assign</code>，可覆写）。</p>
@@ -652,79 +1051,79 @@ intercept(name: string, config: any) {
 <p>DSH 用它们做两件大事，第 7 章会展开：</p>
 <ul>
 <li><strong>agent scope</strong>：每个 agent 一个隔离域，工具注册表按 scope 过滤（shadowing / restriction）。</li>
-<li><strong>agent preset</strong>：给某个会话不同的能力集合，其中"服务行需要 <code>isolate</code> realm"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L158"><code>docs/architecture.zh.md:158</code></a>）。</li>
+<li><strong>agent preset</strong>：给某个会话不同的能力集合，其中"服务行需要 <code>isolate</code> realm"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L158" target="_blank"><code>docs/architecture.zh.md:158</code></a>）。</li>
 </ul>
-<hr />
+<hr>
 <h2 id="29-一个完整的-dsh-插件长什么样">2.9 一个完整的 DSH 插件长什么样</h2>
 <h3 id="三种合法形态">三种合法形态</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/registry.ts#L120-L133"><code>registry.ts:120-133</code></a>：</p>
-<pre><code class="language-ts">/** Function plugin called with `(ctx, config)`. */
-export interface Function&lt;T = any&gt; extends Base&lt;T&gt; {
-  (ctx: Context, config: T): any
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/registry.ts#L120-L133" target="_blank"><code>registry.ts:120-133</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/** Function plugin called with `(ctx, config)`. */</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">Function</span>&lt;T = <span class="hljs-built_in">any</span>&gt; <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Base</span>&lt;T&gt; {
+  (<span class="hljs-attr">ctx</span>: <span class="hljs-title class_">Context</span>, <span class="hljs-attr">config</span>: T): <span class="hljs-built_in">any</span>
 }
-/** Class plugin constructed with `(ctx, config)`. */
-export interface Constructor&lt;T = any&gt; extends Base&lt;T&gt; {
-  new (ctx: Context, config: T): any
+<span class="hljs-comment">/** Class plugin constructed with `(ctx, config)`. */</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">Constructor</span>&lt;T = <span class="hljs-built_in">any</span>&gt; <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Base</span>&lt;T&gt; {
+  <span class="hljs-title function_">new</span> (<span class="hljs-attr">ctx</span>: <span class="hljs-title class_">Context</span>, <span class="hljs-attr">config</span>: T): <span class="hljs-built_in">any</span>
 }
-/** Object plugin with an `apply(ctx, config)` method. */
-export interface Object&lt;T = any&gt; extends Base&lt;T&gt; {
-  apply(ctx: Context, config: T): any
+<span class="hljs-comment">/** Object plugin with an `apply(ctx, config)` method. */</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">Object</span>&lt;T = <span class="hljs-built_in">any</span>&gt; <span class="hljs-keyword">extends</span> <span class="hljs-title class_">Base</span>&lt;T&gt; {
+  <span class="hljs-title function_">apply</span>(<span class="hljs-attr">ctx</span>: <span class="hljs-title class_">Context</span>, <span class="hljs-attr">config</span>: T): <span class="hljs-built_in">any</span>
 }
 </code></pre>
-<p><code>Base</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/registry.ts#L100-L111"><code>registry.ts:100-111</code></a>）提供 <code>name</code> / <code>Config</code> / <code>inject</code> / <code>provide</code> / <code>intercept</code>。</p>
+<p><code>Base</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/registry.ts#L100-L111" target="_blank"><code>registry.ts:100-111</code></a>）提供 <code>name</code> / <code>Config</code> / <code>inject</code> / <code>provide</code> / <code>intercept</code>。</p>
 <h3 id="导出形式的硬规则以及它背后的事故">导出形式的硬规则（以及它背后的事故）</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/AGENTS.md"><code>packages/AGENTS.md</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/AGENTS.md" target="_blank"><code>packages/AGENTS.md</code></a>：</p>
 <blockquote>
 <p><strong>Plugin exports:</strong> service packages <strong>default-export their service class</strong>; function plugins <strong>named-export <code>name</code> / <code>inject</code> / <code>Config</code> / <code>apply</code> and have no default export</strong>. Mixing the forms makes the Loader <strong>discard the function plugin's namespace</strong>.</p>
 </blockquote>
-<p>这不是理论风险，它已经造成过一次事故，被写成了一份 postmortem：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/postmortem/0001-acp-default-export-drops-inject.md"><code>docs/postmortem/0001-acp-default-export-drops-inject.md</code></a>。同一份 postmortem 还贡献了第二条规则：</p>
+<p>这不是理论风险，它已经造成过一次事故，被写成了一份 postmortem：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/postmortem/0001-acp-default-export-drops-inject.md" target="_blank"><code>docs/postmortem/0001-acp-default-export-drops-inject.md</code></a>。同一份 postmortem 还贡献了第二条规则：</p>
 <blockquote>
 <p><strong>Optional services use <code>ctx.get(name)</code>.</strong> Reserve <code>ctx.&lt;name&gt;</code> for declared injections; the property proxy is topology-sensitive, while strict <code>ctx.get</code> reads the global service store.</p>
 </blockquote>
-<p><strong>为什么 <code>ctx.&lt;name&gt;</code> 是"拓扑敏感"的？</strong> 回看 §2.3 的 <code>locate()</code>：它沿 fiber 链和 isolate 表走，结果取决于<strong>你在树的哪个位置</strong>。而 <code>ctx.get()</code> 走的是 <code>reflect._getImpl</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L284-L290"><code>reflect.ts:284-290</code></a>），直接从 store 按隔离标签取。所以：</p>
+<p><strong>为什么 <code>ctx.&lt;name&gt;</code> 是"拓扑敏感"的？</strong> 回看 §2.3 的 <code>locate()</code>：它沿 fiber 链和 isolate 表走，结果取决于<strong>你在树的哪个位置</strong>。而 <code>ctx.get()</code> 走的是 <code>reflect._getImpl</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/cordis/src/reflect.ts#L284-L290" target="_blank"><code>reflect.ts:284-290</code></a>），直接从 store 按隔离标签取。所以：</p>
 <ul>
 <li>你需要<strong>依赖保证</strong>（"没有它我就别启动"）→ 用 <code>inject</code> + <code>ctx.name</code></li>
 <li>你需要<strong>可选的、有就用没有就算</strong>的读取 → 用 <code>ctx.get(name)</code></li>
 </ul>
 <h3 id="一个最小可用骨架">一个最小可用骨架</h3>
 <p>把上面所有机制拼起来，DSH 里一个"提供服务的插件"大致长这样：</p>
-<pre><code class="language-ts">import { Context, Service } from '@deepseek-ai/cordis'
+<pre><code class="lang-ts"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Context</span>, <span class="hljs-title class_">Service</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">'@deepseek-ai/cordis'</span>
 
-declare module '@deepseek-ai/cordis' {
-  interface Context {
-    myThing: MyThing
+<span class="hljs-keyword">declare</span> <span class="hljs-variable language_">module</span> <span class="hljs-string">'@deepseek-ai/cordis'</span> {
+  <span class="hljs-keyword">interface</span> <span class="hljs-title class_">Context</span> {
+    <span class="hljs-attr">myThing</span>: <span class="hljs-title class_">MyThing</span>
   }
 }
 
-export class MyThing extends Service {
-  static inject = ['settings']            // 依赖声明：settings 就绪前不加载
-  static provide = 'myThing'
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">MyThing</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_ inherited__">Service</span> {
+  <span class="hljs-keyword">static</span> inject = [<span class="hljs-string">'settings'</span>]            <span class="hljs-comment">// 依赖声明：settings 就绪前不加载</span>
+  <span class="hljs-keyword">static</span> provide = <span class="hljs-string">'myThing'</span>
 
-  constructor(ctx: Context) {
-    super(ctx, 'myThing')
-    ctx.effect(() =&gt; {                     // 注册即可逆
-      const off = registerSomething()
-      return () =&gt; off()                   // 卸载时撤销
-    }, 'myThing: registerSomething')
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-attr">ctx</span>: <span class="hljs-title class_">Context</span></span>) {
+    <span class="hljs-variable language_">super</span>(ctx, <span class="hljs-string">'myThing'</span>)
+    ctx.<span class="hljs-title function_">effect</span>(<span class="hljs-function">() =&gt;</span> {                     <span class="hljs-comment">// 注册即可逆</span>
+      <span class="hljs-keyword">const</span> off = <span class="hljs-title function_">registerSomething</span>()
+      <span class="hljs-keyword">return</span> <span class="hljs-function">() =&gt;</span> <span class="hljs-title function_">off</span>()                   <span class="hljs-comment">// 卸载时撤销</span>
+    }, <span class="hljs-string">'myThing: registerSomething'</span>)
   }
 
-  doWork() { /* ... */ }
+  <span class="hljs-title function_">doWork</span>(<span class="hljs-params"></span>) { <span class="hljs-comment">/* ... */</span> }
 }
 
-export default MyThing
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">default</span> <span class="hljs-title class_">MyThing</span>
 </code></pre>
 <p>而"消费服务 + 注册工具"的插件则是命名导出：</p>
-<pre><code class="language-ts">export const name = 'my-tool'
-export const inject = { tools: {} }        // 对象形式：还能带 intercept 元数据
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> name = <span class="hljs-string">'my-tool'</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> inject = { <span class="hljs-attr">tools</span>: {} }        <span class="hljs-comment">// 对象形式：还能带 intercept 元数据</span>
 
-export function apply(ctx: Context, config: Config) {
-  ctx.effect(() =&gt; ctx.tools.register(myToolDefinition), 'my-tool: register')
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">apply</span>(<span class="hljs-params"><span class="hljs-attr">ctx</span>: <span class="hljs-title class_">Context</span>, <span class="hljs-attr">config</span>: <span class="hljs-title class_">Config</span></span>) {
+  ctx.<span class="hljs-title function_">effect</span>(<span class="hljs-function">() =&gt;</span> ctx.<span class="hljs-property">tools</span>.<span class="hljs-title function_">register</span>(myToolDefinition), <span class="hljs-string">'my-tool: register'</span>)
 }
 </code></pre>
 <blockquote>
-<p>注意 <code>ctx.tools.register(...)</code> 的返回值直接就是 disposer——这正是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 说的 "a registry's <code>register()</code> returns the disposer"。第 7 章会看 <code>dsh-tools</code> 的实现。</p>
+<p>注意 <code>ctx.tools.register(...)</code> 的返回值直接就是 disposer——这正是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions" target="_blank"><code>AGENTS.md</code></a> 说的 "a registry's <code>register()</code> returns the disposer"。第 7 章会看 <code>dsh-tools</code> 的实现。</p>
 </blockquote>
-<hr />
+<hr>
 <h2 id="210-定制化时该记住什么">2.10 定制化时该记住什么</h2>
 <table>
 <thead>
@@ -734,11 +1133,10 @@ export function apply(ctx: Context, config: Config) {
 <th>不要做什么</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>加一个新能力（服务）</td>
 <td>定义 <code>Service</code> 子类 + <code>declare module</code> 扩展 <code>Context</code></td>
-<td>不要用普通 TS <code>interface</code> 当 Service Definition（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/glossary.zh.md#L9">glossary</a> 明确排除）</td>
+<td>不要用普通 TS <code>interface</code> 当 Service Definition（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/glossary.zh.md#L9" target="_blank">glossary</a> 明确排除）</td>
 </tr>
 <tr>
 <td>依赖别的服务</td>
@@ -775,9 +1173,8 @@ export function apply(ctx: Context, config: Config) {
 <td>——</td>
 <td><strong>改 <code>vendor/</code> 要在 README 登记 B/U/P 条目</strong>，且几乎总是错的答案</td>
 </tr>
-</tbody>
-</table>
-<hr />
+</tbody></table>
+<hr>
 <h2 id="211-本章自检">2.11 本章自检</h2>
 <ol>
 <li><code>ctx</code> 是什么类型的东西？为什么构造函数要 <code>return</code> 一个 Proxy？</li>
@@ -793,17 +1190,80 @@ export function apply(ctx: Context, config: Config) {
 <li>什么插件该 default export，什么该 named export？混用会怎样？</li>
 <li><code>ctx.someService</code> 和 <code>ctx.get('someService')</code> 有什么区别？各自适用什么场景？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="下一章">下一章</h2>
-<p>第 3 章讲<strong>组装</strong>：profile / bundle / patch 三层如何叠成一棵插件树，<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/bin.ts"><code>apps/cli/src/bin.ts</code></a> 怎么启动它，以及 <code>dsh --profile web --dump-config</code> 打印出来的东西你能改哪些。那一章会把 Cordis 的 Loader（<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/loader"><code>vendor/loader</code></a>）也拉进来——它负责从 <code>cordis.yml</code> 读配置并调用 <code>ctx.plugin()</code>。</p>
-</article>
-<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#21-为什么-dsh-要-vendor-整个框架">2.1 为什么 DSH 要 vendor 整个框架</a></li><li><a href="#22-五个核心概念">2.2 五个核心概念</a></li><li><a href="#23-context一个-proxy不是普通对象">2.3 Context：一个 Proxy，不是普通对象</a></li><li><a href="#24-service注册即-effect">2.4 Service：注册即 effect</a></li><li><a href="#25-inject用依赖声明取代启动顺序编排">2.5 Inject：用依赖声明取代启动顺序编排</a></li><li><a href="#26-effect可逆副作用与-teardown-顺序">2.6 Effect：可逆副作用与 teardown 顺序</a></li><li><a href="#27-event五种分发模式">2.7 Event：五种分发模式</a></li><li><a href="#28-isolate-与-intercept两个正交的作用域机制">2.8 isolate 与 intercept：两个正交的作用域机制</a></li><li><a href="#29-一个完整的-dsh-插件长什么样">2.9 一个完整的 DSH 插件长什么样</a></li><li><a href="#210-定制化时该记住什么">2.10 定制化时该记住什么</a></li><li><a href="#211-本章自检">2.11 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
-<div class="nav nav-next"><a href="03-assembly.html"><span>下一章 →</span>第 3 章 Profile / Bundle / Patch：组装…</a></div>
-</main>
-<footer>
-  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
-     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
-     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
-</footer>
-</body>
+<p>第 3 章讲<strong>组装</strong>：profile / bundle / patch 三层如何叠成一棵插件树，<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/bin.ts" target="_blank"><code>apps/cli/src/bin.ts</code></a> 怎么启动它，以及 <code>dsh --profile web --dump-config</code> 打印出来的东西你能改哪些。那一章会把 Cordis 的 Loader（<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/loader" target="_blank"><code>vendor/loader</code></a>）也拉进来——它负责从 <code>cordis.yml</code> 读配置并调用 <code>ctx.plugin()</code>。</p>
+
+                                
+                                </section>
+                            
+    </div>
+    <div class="search-results">
+        <div class="has-results">
+            
+            <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+            <ul class="search-results-list"></ul>
+            
+        </div>
+        <div class="no-results">
+            
+            <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+            
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                
+            </div>
+
+            
+                
+                <a href="01-repo-map.html" class="navigation navigation-prev " aria-label="Previous page: 第 1 章 仓库地图与工程体系">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+                
+                
+                <a href="03-assembly.html" class="navigation navigation-next " aria-label="Next page: 第 3 章 Profile / Bundle / Patch：组装与启动">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+                
+            
+        
+    </div>
+
+    
+    <script type="application/json" id="honkit-page-context">{"page":{"title":"第 2 章 Cordis 插件范式：Context / Service / Event / Effect","level":"3.1","depth":1,"next":{"title":"第 3 章 Profile / Bundle / Patch：组装与启动","level":"3.2","depth":1,"path":"03-assembly.md","ref":"03-assembly.md","articles":[]},"previous":{"title":"第 1 章 仓库地图与工程体系","level":"2.1","depth":1,"path":"01-repo-map.md","ref":"01-repo-map.md","articles":[]},"dir":"ltr"},"config":{"plugins":["-sharing","-livereload"],"styles":{"website":"styles/website.css"},"pluginsConfig":{"fontsettings":{"theme":"white","family":"sans","size":2},"highlight":{},"search":{},"lunr":{"maxIndexSize":1000000,"ignoreSpecialCharacters":false},"theme-default":{"styles":{"website":"styles/website.css","pdf":"styles/pdf.css","epub":"styles/epub.css","mobi":"styles/mobi.css","ebook":"styles/ebook.css","print":"styles/print.css"},"showLevel":false}},"theme":"default","author":"oBlank","markdown":{},"pdf":{"pageNumbers":true,"fontSize":12,"fontFamily":"Arial","paperSize":"a4","chapterMark":"pagebreak","pageBreaksBefore":"/","margin":{"right":62,"left":62,"top":56,"bottom":56},"embedFonts":false},"structure":{"langs":"LANGS.md","readme":"README.md","glossary":"GLOSSARY.md","summary":"SUMMARY.md"},"variables":{},"title":"DeepSeek Harness 源码逐章解读","language":"zh-hans","gitbook":"*","description":"19 章中文深读笔记，逐章拆解 DeepSeek Harness 的架构、原理与代码，含 file:line 源码锚点、数据流与定制指引。"},"file":{"path":"02-cordis.md","mtime":"2026-12-09T09:51:12.715Z","type":"markdown"},"gitbook":{"version":"8.1.0","time":"2026-12-09T09:51:13.025Z"},"basePath":".","book":{"language":""}}</script>
+</div>
+
+        
+    <noscript>
+        <link rel="stylesheet" href="gitbook/noscript.css">
+    </noscript>
+    
+    <script src="gitbook/boot.js"></script>
+    
+    <script src="gitbook/gitbook.js" defer></script>
+    <script src="gitbook/theme.js" defer></script>
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/lunr.min.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/search-lunr.js" defer></script>
+        
+    
+
+    </body>
 </html>
+

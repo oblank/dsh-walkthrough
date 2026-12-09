@@ -1,27 +1,432 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>第 4 章 LLM 词汇表、流式线协议与适配器 seam</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
-<meta name="theme-color" content="#0969da">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="topbar">
-  <a class="home" href="index.html">目录</a>
-  <span class="crumb">第 4 章 LLM 词汇表、流式线协议与适配器 seam</span>
-</header>
-<main>
-<div class="nav nav-prev"><a href="03-assembly.html"><span>← 上一章</span>第 3 章 Profile / Bundle / Patch：组装…</a></div>
-<article>
-<h1 id="第-4-章-llm-词汇表流式线协议与适配器-seam">第 4 章 LLM 词汇表、流式线协议与适配器 seam</h1>
+
+<!DOCTYPE HTML>
+<html lang="zh-hans" >
+    <head>
+        <meta charset="UTF-8">
+        <title>第 4 章 LLM 词汇表、流式线协议与适配器 seam · DeepSeek Harness 源码逐章解读</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="">
+        <meta name="generator" content="HonKit 8.1.0">
+        <meta name="author" content="oBlank">
+        
+        
+    
+    <link rel="stylesheet" href="gitbook/style.css">
+
+    
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-highlight/website.css">
+                
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
+                
+            
+        
+
+    
+
+    
+        
+        <link rel="stylesheet" href="styles/website.css">
+        
+    
+
+        
+    
+    
+    <meta name="HandheldFriendly" content="true"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="gitbook/images/apple-touch-icon-precomposed-152.png">
+    <link rel="shortcut icon" href="gitbook/images/favicon.ico" type="image/x-icon">
+
+    
+    <link rel="next" href="05-session.html" />
+    
+    
+    <link rel="prev" href="03-assembly.html" />
+    
+
+    </head>
+    <body>
+        
+<div class="book honkit-cloak font-size-2 font-family-1">
+    <div class="book-summary">
+        
+            
+<div id="book-search-input" role="search">
+    <input type="text" placeholder="输入并搜索" />
+</div>
+
+            
+                <nav role="navigation">
+                
+
+
+<ul class="summary">
+    
+    
+
+    
+
+    
+        
+        
+    
+        <li class="chapter " data-level="1.1" data-path="./">
+            
+                <a href="./">
+            
+                    
+                    前言
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">一 · 导论</li>
+        
+        
+    
+        <li class="chapter " data-level="2.1" data-path="01-repo-map.html">
+            
+                <a href="01-repo-map.html">
+            
+                    
+                    第 1 章 仓库地图与工程体系
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">二 · 框架底座</li>
+        
+        
+    
+        <li class="chapter " data-level="3.1" data-path="02-cordis.html">
+            
+                <a href="02-cordis.html">
+            
+                    
+                    第 2 章 Cordis 插件范式：Context / Service / Event / Effect
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="3.2" data-path="03-assembly.html">
+            
+                <a href="03-assembly.html">
+            
+                    
+                    第 3 章 Profile / Bundle / Patch：组装与启动
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">三 · 内核</li>
+        
+        
+    
+        <li class="chapter active" data-level="4.1" data-path="04-llm.html">
+            
+                <a href="04-llm.html">
+            
+                    
+                    第 4 章 LLM 词汇表、流式线协议与适配器 seam
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.2" data-path="05-session.html">
+            
+                <a href="05-session.html">
+            
+                    
+                    第 5 章 Session：仅追加事件日志与模型历史投影
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.3" data-path="06-agent-loop.html">
+            
+                <a href="06-agent-loop.html">
+            
+                    
+                    第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.4" data-path="07-tools.html">
+            
+                <a href="07-tools.html">
+            
+                    
+                    第 7 章 Tool 系统：注册表、schema DSL 与执行流水线
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.5" data-path="08-system-prompt.html">
+            
+                <a href="08-system-prompt.html">
+            
+                    
+                    第 8 章 System Prompt 组装与上下文注入
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">四 · 能力 seam</li>
+        
+        
+    
+        <li class="chapter " data-level="5.1" data-path="09-execution-world.html">
+            
+                <a href="09-execution-world.html">
+            
+                    
+                    第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.2" data-path="10-delegation.html">
+            
+                <a href="10-delegation.html">
+            
+                    
+                    第 10 章 委派与并行：subagent / workflow / agent-team / jobs
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.3" data-path="11-integrations.html">
+            
+                <a href="11-integrations.html">
+            
+                    
+                    第 11 章 外部集成：MCP / skill / web / lsp / attachment / document
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.4" data-path="12-remote-execution.html">
+            
+                <a href="12-remote-execution.html">
+            
+                    
+                    第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">五 · 会话状态</li>
+        
+        
+    
+        <li class="chapter " data-level="6.1" data-path="13-persistence.html">
+            
+                <a href="13-persistence.html">
+            
+                    
+                    第 13 章 持久化与投影：persistence / session-projection / session-query
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.2" data-path="14-context-governance.html">
+            
+                <a href="14-context-governance.html">
+            
+                    
+                    第 14 章 上下文治理：compaction / token-meter / spill / session-title
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.3" data-path="15-goal-plan.html">
+            
+                <a href="15-goal-plan.html">
+            
+                    
+                    第 15 章 目标与计划：goal / todo / plan / schedule / deliverables
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">六 · 前端与定制</li>
+        
+        
+    
+        <li class="chapter " data-level="7.1" data-path="16-web.html">
+            
+                <a href="16-web.html">
+            
+                    
+                    第 16 章 Web 服务端与客户端：host / api / client
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.2" data-path="17-surfaces.html">
+            
+                <a href="17-surfaces.html">
+            
+                    
+                    第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.3" data-path="18-customize-1.html">
+            
+                <a href="18-customize-1.html">
+            
+                    
+                    第 18 章 定制实战一：加包、加工具、加适配器、加设置卡
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.4" data-path="19-customize-2.html">
+            
+                <a href="19-customize-2.html">
+            
+                    
+                    第 19 章 定制实战二：agent preset、自己的 bundle、以及验证
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+
+    <li class="divider"></li>
+
+    <li>
+        <a href="https://github.com/honkit/honkit" target="blank" class="gitbook-link">
+            本书使用 HonKit 发布
+        </a>
+    </li>
+</ul>
+
+
+                </nav>
+            
+        
+    </div>
+
+    <div class="book-body">
+        
+            <div class="body-inner">
+                
+                    
+
+<div class="book-header" role="navigation">
+    
+
+    <!-- Title -->
+    <h1>
+        <i class="fa fa-circle-o-notch fa-spin"></i>
+        <a href="." >第 4 章 LLM 词汇表、流式线协议与适配器 seam</a>
+    </h1>
+</div>
+
+
+
+
+                    <div class="page-wrapper" tabindex="-1" role="main">
+                        <div class="page-inner">
+                            
+<div id="book-search-results">
+    <div class="search-noresults">
+    
+                                <section class="normal markdown-section">
+                                
+                                <h1 id="第-4-章-llm-词汇表流式线协议与适配器-seam">第 4 章 LLM 词汇表、流式线协议与适配器 seam</h1>
 <blockquote>
-<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src"><code>packages/llm/llm/src/</code></a>（8 个文件，4273 行）
-官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md"><code>packages/llm/llm/README.md</code></a>（205 行，契约写得极完整）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/llm-streaming.zh.md"><code>docs/subsystems/llm-streaming.zh.md</code></a>（1350 行）</p>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src" target="_blank"><code>packages/llm/llm/src/</code></a>（8 个文件，4273 行）
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md" target="_blank"><code>packages/llm/llm/README.md</code></a>（205 行，契约写得极完整）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/llm-streaming.zh.md" target="_blank"><code>docs/subsystems/llm-streaming.zh.md</code></a>（1350 行）</p>
 </blockquote>
 <h2 id="本章目标">本章目标</h2>
 <p>这是内核的第一站，也是你接入任何模型提供方的唯一入口。读完你能回答：</p>
@@ -33,20 +438,20 @@
 <li><code>AssistantStreamAccumulator</code> 把 chunk 压成了什么？为什么不能只存原始列表？</li>
 <li>写一个 <code>LlmAdapter</code> 最少要实现什么？<code>prepareCall</code> 为什么存在？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="41-一句话设计原则">4.1 一句话设计原则</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L113"><code>packages/llm/llm/README.md:113</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L113" target="_blank"><code>packages/llm/llm/README.md:113</code></a>：</p>
 <blockquote>
 <p>The service is built on one separation: <strong>the logical contract is provider-neutral, adapters own the wire.</strong></p>
 </blockquote>
 <p>拆开是三条：</p>
 <ol>
-<li><strong>词汇表只定义一次</strong>：规范的消息、内容块、流帧类型定义在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts"><code>src/types.ts</code></a>。每个 provider 适配器<strong>只做自己线格式到这个词汇表的翻译</strong>。</li>
+<li><strong>词汇表只定义一次</strong>：规范的消息、内容块、流帧类型定义在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts" target="_blank"><code>src/types.ts</code></a>。每个 provider 适配器<strong>只做自己线格式到这个词汇表的翻译</strong>。</li>
 <li><strong>注册表是拓扑所有者</strong>：adapter 路由、可配置 provider 目录、模型发现，都在 <code>ctx.llm</code> 上注册，随 fiber 一起销毁。</li>
 <li><strong>请求是会话日志的纯函数</strong>：loop 构建的请求到达时<strong>深度冻结</strong>（deep-frozen），监听器和适配器只能读，<strong>不能改写</strong>。</li>
 </ol>
 <p>第 3 条对应 DSH 的核心不变式「<strong>Model-visible ⟺ logged</strong>」——任何能到达模型请求的东西都必须能从会话日志重建。冻结请求是这条不变式的运行时保障。</p>
-<hr />
+<hr>
 <h2 id="42-三个类型族">4.2 三个类型族</h2>
 <table>
 <thead>
@@ -56,123 +461,121 @@
 <th>回答的问题</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>Message</strong></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts"><code>message.ts</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts" target="_blank"><code>message.ts</code></a></td>
 <td>这条消息<strong>谁</strong>产生的、是什么形态</td>
 </tr>
 <tr>
 <td><strong>ContentBlock</strong></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L144-L157"><code>types.ts:144-157</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L144-L157" target="_blank"><code>types.ts:144-157</code></a></td>
 <td>消息内容<strong>是什么</strong></td>
 </tr>
 <tr>
 <td><strong>StreamChunk</strong></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L496-L508"><code>types.ts:496-508</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L496-L508" target="_blank"><code>types.ts:496-508</code></a></td>
 <td>模型<strong>怎么</strong>把内容流出来</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>三者的关系：<strong>适配器产出 <code>StreamChunk</code> 流 → <code>BlockAssembler</code> 把它拼成 <code>ContentBlock[]</code> → 包成一条 <code>Message</code></strong>。</p>
-<hr />
+<hr>
 <h2 id="43-contentblockmap用映射接口做可扩展联合">4.3 <code>ContentBlockMap</code>：用映射接口做可扩展联合</h2>
 <p>这是 DSH 里到处出现的类型模式，第一次遇到值得停下来看。</p>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L144-L157"><code>types.ts:144-157</code></a>：</p>
-<pre><code class="language-ts">export interface ContentBlockMap {
-  'text': TextBlock
-  'reasoning': ReasoningBlock
-  'image': ImageBlock
-  'file': FileBlock
-  'tool-call': ToolCallBlock
-  'tool-addition': ToolAdditionBlock
-  'tool-removal': ToolRemovalBlock
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L144-L157" target="_blank"><code>types.ts:144-157</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">ContentBlockMap</span> {
+  <span class="hljs-string">'text'</span>: <span class="hljs-title class_">TextBlock</span>
+  <span class="hljs-string">'reasoning'</span>: <span class="hljs-title class_">ReasoningBlock</span>
+  <span class="hljs-string">'image'</span>: <span class="hljs-title class_">ImageBlock</span>
+  <span class="hljs-string">'file'</span>: <span class="hljs-title class_">FileBlock</span>
+  <span class="hljs-string">'tool-call'</span>: <span class="hljs-title class_">ToolCallBlock</span>
+  <span class="hljs-string">'tool-addition'</span>: <span class="hljs-title class_">ToolAdditionBlock</span>
+  <span class="hljs-string">'tool-removal'</span>: <span class="hljs-title class_">ToolRemovalBlock</span>
 }
 
-/** The block `type` tag vocabulary; widens as plugins add entries to this map. */
-export type ContentBlockType = keyof ContentBlockMap
-/** Any known content block, derived from the map; switch on `type` and fall through unknowns. */
-export type ContentBlock = ContentBlockMap[ContentBlockType]
+<span class="hljs-comment">/** The block `type` tag vocabulary; widens as plugins add entries to this map. */</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">ContentBlockType</span> = keyof <span class="hljs-title class_">ContentBlockMap</span>
+<span class="hljs-comment">/** Any known content block, derived from the map; switch on `type` and fall through unknowns. */</span>
+<span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">ContentBlock</span> = <span class="hljs-title class_">ContentBlockMap</span>[<span class="hljs-title class_">ContentBlockType</span>]
 </code></pre>
-<h3 id="为什么不用-type-contentblock-textblock-reasoningblock">为什么不用 <code>type ContentBlock = TextBlock | ReasoningBlock | ...</code></h3>
+<h3 id="为什么不用-type-contentblock--textblock--reasoningblock--">为什么不用 <code>type ContentBlock = TextBlock | ReasoningBlock | ...</code></h3>
 <p>因为<strong>插件要能加新块类型</strong>。<code>ContentBlockMap</code> 是一个 interface，任何插件都可以：</p>
-<pre><code class="language-ts">declare module '@deepseek-ai/dsh-llm/types' {
-  interface ContentBlockMap {
-    'my-block': MyBlock
+<pre><code class="lang-ts"><span class="hljs-keyword">declare</span> <span class="hljs-variable language_">module</span> <span class="hljs-string">'@deepseek-ai/dsh-llm/types'</span> {
+  <span class="hljs-keyword">interface</span> <span class="hljs-title class_">ContentBlockMap</span> {
+    <span class="hljs-string">'my-block'</span>: <span class="hljs-title class_">MyBlock</span>
   }
 }
 </code></pre>
 <p>然后 <code>ContentBlock</code> 自动包含它，<code>ContentBlockType</code> 自动包含 <code>'my-block'</code>。</p>
-<p>这是 DSH 的<strong>标准模式</strong>，<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 里那条「Typed events use declaration merging and <strong>merge-extensible maps</strong>」就是在说这套做法。你会在 <code>FinishReasonMap</code>、<code>ModelModalityMap</code>、<code>MessageSourceMap</code>、<code>SessionEventMap</code>、<code>Events</code> 上反复见到同一个形状。</p>
+<p>这是 DSH 的<strong>标准模式</strong>，<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions" target="_blank"><code>AGENTS.md</code></a> 里那条「Typed events use declaration merging and <strong>merge-extensible maps</strong>」就是在说这套做法。你会在 <code>FinishReasonMap</code>、<code>ModelModalityMap</code>、<code>MessageSourceMap</code>、<code>SessionEventMap</code>、<code>Events</code> 上反复见到同一个形状。</p>
 <h3 id="代价switch-必须兜底">代价：switch 必须兜底</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 规定：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions" target="_blank"><code>AGENTS.md</code></a> 规定：</p>
 <blockquote>
 <p><strong>Switch on discriminant tags.</strong> <strong>Closed unions end in <code>assertNever</code>; merge-extensible unions fall through a documented default.</strong></p>
 </blockquote>
-<p>所以在 <code>BlockAssembler.push</code> 里你会看到（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L94"><code>assembler.ts:94</code></a>）：</p>
-<pre><code class="language-ts">default: return assertNever(chunk, 'BlockAssembler.push')
+<p>所以在 <code>BlockAssembler.push</code> 里你会看到（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L94" target="_blank"><code>assembler.ts:94</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-attr">default</span>: <span class="hljs-keyword">return</span> <span class="hljs-title function_">assertNever</span>(chunk, <span class="hljs-string">'BlockAssembler.push'</span>)
 </code></pre>
 <p><code>chunk</code> 是 <strong>closed union</strong>（<code>StreamChunk</code> 不是映射接口），所以用 <code>assertNever</code>——新增一种帧会编译报错。</p>
-<p>而在 <code>assemble()</code> 里（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L110-L120"><code>assembler.ts:110-120</code></a>）用的是 <code>default: throw</code>：</p>
-<pre><code class="language-ts">switch (partial.blockType) {
-  case 'text': return { type: 'text', text: partial.text }
-  case 'reasoning': return { type: 'reasoning', text: partial.text }
-  case 'tool-call': return { ... }
-  default: throw new Error(`cannot assemble incomplete block of type &quot;${partial.blockType}&quot;`)
+<p>而在 <code>assemble()</code> 里（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L110-L120" target="_blank"><code>assembler.ts:110-120</code></a>）用的是 <code>default: throw</code>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">switch</span> (partial.<span class="hljs-property">blockType</span>) {
+  <span class="hljs-keyword">case</span> <span class="hljs-string">'text'</span>: <span class="hljs-keyword">return</span> { <span class="hljs-attr">type</span>: <span class="hljs-string">'text'</span>, <span class="hljs-attr">text</span>: partial.<span class="hljs-property">text</span> }
+  <span class="hljs-keyword">case</span> <span class="hljs-string">'reasoning'</span>: <span class="hljs-keyword">return</span> { <span class="hljs-attr">type</span>: <span class="hljs-string">'reasoning'</span>, <span class="hljs-attr">text</span>: partial.<span class="hljs-property">text</span> }
+  <span class="hljs-keyword">case</span> <span class="hljs-string">'tool-call'</span>: <span class="hljs-keyword">return</span> { ... }
+  <span class="hljs-attr">default</span>: <span class="hljs-keyword">throw</span> <span class="hljs-keyword">new</span> <span class="hljs-title class_">Error</span>(<span class="hljs-string">`cannot assemble incomplete block of type "<span class="hljs-subst">${partial.blockType}</span>"`</span>)
 }
 </code></pre>
-<p>因为 <code>blockType</code> 来自<strong>可扩展</strong>的 <code>ContentBlockType</code>——插件可以加新类型，但插件必须自己用 <code>block-end</code> 关闭它。这就是 README 里那条已知限制的由来（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L187"><code>README.md:187</code></a>）：</p>
+<p>因为 <code>blockType</code> 来自<strong>可扩展</strong>的 <code>ContentBlockType</code>——插件可以加新类型，但插件必须自己用 <code>block-end</code> 关闭它。这就是 README 里那条已知限制的由来（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L187" target="_blank"><code>README.md:187</code></a>）：</p>
 <blockquote>
 <p><strong><code>BlockAssembler</code> handles core block kinds only</strong> — a plugin-added block type whose stream is never closed by <code>block-end</code> makes <code>blocks()</code> throw.</p>
 </blockquote>
 <h3 id="加新核心块的隐性成本">加新核心块的隐性成本</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L139-L143"><code>types.ts:139-143</code></a> 的 JSDoc 有一条硬提醒：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L139-L143" target="_blank"><code>types.ts:139-143</code></a> 的 JSDoc 有一条硬提醒：</p>
 <blockquote>
 <p>New core blocks must land with <strong>adapter, UI, and compaction support</strong>.</p>
 </blockquote>
 <p>也就是：往 <code>ContentBlockMap</code> 加一个核心块，不是一个 PR 能完的事——适配器要能产出它、UI 要能渲染它、压缩要能处理它。<strong>这条约束是对"类型系统开放 ≠ 产品开放"的清醒认识。</strong></p>
-<hr />
+<hr>
 <h2 id="44-message-与-source两条独立的轴">4.4 Message 与 source：两条独立的轴</h2>
 <h3 id="kind-与-form-是正交的"><code>kind</code> 与 <code>form</code> 是正交的</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts#L64-L79"><code>message.ts:64-79</code></a> 的注释把设计意图讲得非常清楚：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts#L64-L79" target="_blank"><code>message.ts:64-79</code></a> 的注释把设计意图讲得非常清楚：</p>
 <blockquote>
 <p><code>MessageSource.kind</code> answers <strong>who produced this</strong>; <code>form</code> answers <strong>what kind of thing it is</strong>, and the two axes are deliberately independent — several producers share one form, and one producer may emit more than one form over a session.</p>
 </blockquote>
-<p><code>kind</code> 的取值来自 <code>MessageSourceMap</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts#L135-L140"><code>message.ts:135-140</code></a>）：<code>user</code> / <code>model</code> / <code>tool</code> / <code>system-prompt</code>，且明确写着「<strong>there is no shared catch-all <code>plugin</code> kind</strong>」——每个生产者在自己模块里声明自己的 <code>kind</code>。</p>
-<p><code>form</code> 的取值是 <code>ContextForm</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts#L80-L92"><code>message.ts:80-92</code></a>）：<code>instructions</code> / <code>catalog</code> / <code>snapshot</code> / <code>notice</code> / <code>relay</code> / <code>recall</code>。</p>
+<p><code>kind</code> 的取值来自 <code>MessageSourceMap</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts#L135-L140" target="_blank"><code>message.ts:135-140</code></a>）：<code>user</code> / <code>model</code> / <code>tool</code> / <code>system-prompt</code>，且明确写着「<strong>there is no shared catch-all <code>plugin</code> kind</strong>」——每个生产者在自己模块里声明自己的 <code>kind</code>。</p>
+<p><code>form</code> 的取值是 <code>ContextForm</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts#L80-L92" target="_blank"><code>message.ts:80-92</code></a>）：<code>instructions</code> / <code>catalog</code> / <code>snapshot</code> / <code>notice</code> / <code>relay</code> / <code>recall</code>。</p>
 <h3 id="contextform-是语义词汇绝不视觉"><code>ContextForm</code> 是语义词汇，绝不视觉</h3>
-<p>这是整章我最想让你注意的一条设计纪律（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts#L72-L78"><code>message.ts:72-78</code></a>）：</p>
+<p>这是整章我最想让你注意的一条设计纪律（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts#L72-L78" target="_blank"><code>message.ts:72-78</code></a>）：</p>
 <blockquote>
 <p>The vocabulary is <strong>SEMANTIC, never visual</strong>: a value states that the content is a file's instructions or a catalog of available items, and a consumer decides what that looks like. <strong>Colors, icons, ordering, and collapse defaults are the consumer's business and must not enter this union.</strong></p>
 </blockquote>
 <p>「这个 block 是一份指令」是语义；「这个 block 显示成紫色、可折叠、带书本图标」是表现。<strong>后者被明确禁止进入类型定义。</strong> 这样同一份会话日志可以同时喂给 Web UI、终端、SDK 消费者，各自决定怎么画。</p>
 <h3 id="形式带来义务contextformed">形式带来义务：<code>ContextFormed</code></h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts#L111-L126"><code>message.ts:111-126</code></a> 用判别联合把「选了 form 就得带对应字段」变成类型约束：</p>
-<pre><code class="language-ts">export type ContextFormed =
-  | { readonly form?: never }
-  | { readonly form: 'instructions' }
-  | { readonly form: 'catalog' }
-  | { readonly form: 'snapshot'; readonly sections: readonly ContextSnapshotSection[] }
-  | { readonly form: 'notice'; readonly summary: string }
-  | { readonly form: 'relay' }
-  | { readonly form: 'recall' }
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts#L111-L126" target="_blank"><code>message.ts:111-126</code></a> 用判别联合把「选了 form 就得带对应字段」变成类型约束：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">ContextFormed</span> =
+  | { <span class="hljs-keyword">readonly</span> <span class="hljs-attr">form</span>?: <span class="hljs-built_in">never</span> }
+  | { <span class="hljs-keyword">readonly</span> <span class="hljs-attr">form</span>: <span class="hljs-string">'instructions'</span> }
+  | { <span class="hljs-keyword">readonly</span> <span class="hljs-attr">form</span>: <span class="hljs-string">'catalog'</span> }
+  | { <span class="hljs-keyword">readonly</span> <span class="hljs-attr">form</span>: <span class="hljs-string">'snapshot'</span>; <span class="hljs-keyword">readonly</span> <span class="hljs-attr">sections</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-title class_">ContextSnapshotSection</span>[] }
+  | { <span class="hljs-keyword">readonly</span> <span class="hljs-attr">form</span>: <span class="hljs-string">'notice'</span>; <span class="hljs-keyword">readonly</span> <span class="hljs-attr">summary</span>: <span class="hljs-built_in">string</span> }
+  | { <span class="hljs-keyword">readonly</span> <span class="hljs-attr">form</span>: <span class="hljs-string">'relay'</span> }
+  | { <span class="hljs-keyword">readonly</span> <span class="hljs-attr">form</span>: <span class="hljs-string">'recall'</span> }
 </code></pre>
 <p>注释：</p>
 <blockquote>
 <p>a producer <strong>cannot select a form without the fields needed to present it</strong>: a <code>notice</code> must record its one-line account, a <code>snapshot</code> its sections.</p>
 </blockquote>
-<p><strong>类型系统在这里承担了产品约束。</strong> <code>notice</code> 的 <code>summary</code> 还有长度上限（<code>CONTEXT_SUMMARY_MAX_CHARS = 120</code>，<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts#L147"><code>message.ts:147</code></a>），而且要求生产者<strong>在写日志时就把它定好</strong>——因为它的输入（任务标签、目标描述、工具参数）都是调用方文本，本身没有长度。</p>
-<hr />
+<p><strong>类型系统在这里承担了产品约束。</strong> <code>notice</code> 的 <code>summary</code> 还有长度上限（<code>CONTEXT_SUMMARY_MAX_CHARS = 120</code>，<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/message.ts#L147" target="_blank"><code>message.ts:147</code></a>），而且要求生产者<strong>在写日志时就把它定好</strong>——因为它的输入（任务标签、目标描述、工具参数）都是调用方文本，本身没有长度。</p>
+<hr>
 <h2 id="45-streamchunk只有-7-种帧">4.5 <code>StreamChunk</code>：只有 7 种帧</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L496-L508"><code>types.ts:496-508</code></a>：</p>
-<pre><code class="language-ts">export type StreamChunk =
-  | { type: 'block-start';      index: number; blockType: ContentBlockType }
-  | { type: 'text-delta';       index: number; text: string }
-  | { type: 'reasoning-delta';  index: number; text: string }
-  | { type: 'tool-call-delta';  index: number; id: ToolCallId; name?: string; argumentsDelta: string }
-  | { type: 'block-end';        index: number; block: ContentBlock }
-  | { type: 'usage';            usage: TokenUsage }
-  | { type: 'finish';           reason: FinishReason; replayState?: ReplayEnvelope }
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L496-L508" target="_blank"><code>types.ts:496-508</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">StreamChunk</span> =
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">'block-start'</span>;      <span class="hljs-attr">index</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">blockType</span>: <span class="hljs-title class_">ContentBlockType</span> }
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">'text-delta'</span>;       <span class="hljs-attr">index</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span> }
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">'reasoning-delta'</span>;  <span class="hljs-attr">index</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">text</span>: <span class="hljs-built_in">string</span> }
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">'tool-call-delta'</span>;  <span class="hljs-attr">index</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">id</span>: <span class="hljs-title class_">ToolCallId</span>; <span class="hljs-attr">name</span>?: <span class="hljs-built_in">string</span>; <span class="hljs-attr">argumentsDelta</span>: <span class="hljs-built_in">string</span> }
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">'block-end'</span>;        <span class="hljs-attr">index</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">block</span>: <span class="hljs-title class_">ContentBlock</span> }
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">'usage'</span>;            <span class="hljs-attr">usage</span>: <span class="hljs-title class_">TokenUsage</span> }
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">'finish'</span>;           <span class="hljs-attr">reason</span>: <span class="hljs-title class_">FinishReason</span>; <span class="hljs-attr">replayState</span>?: <span class="hljs-title class_">ReplayEnvelope</span> }
 </code></pre>
 <table>
 <thead>
@@ -181,8 +584,7 @@ export type ContentBlock = ContentBlockMap[ContentBlockType]
 <th>作用</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>block-start</code></td>
 <td>声明一个块开始，给出 <code>index</code> 和 <code>blockType</code></td>
 </tr>
@@ -206,10 +608,9 @@ export type ContentBlock = ContentBlockMap[ContentBlockType]
 <td><code>finish</code></td>
 <td><strong>终止帧</strong>，携带结束原因和可选的 replay 状态</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="三条协议不变式">三条协议不变式</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L145"><code>README.md:145</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L145" target="_blank"><code>README.md:145</code></a>：</p>
 <blockquote>
 <p><strong>Protocol ordering</strong> — <code>usage</code> precedes <code>finish</code>, tool arguments stay raw JSON strings, and <strong>nothing follows the terminal <code>finish</code></strong>.</p>
 </blockquote>
@@ -219,78 +620,78 @@ export type ContentBlock = ContentBlockMap[ContentBlockType]
 <li><strong><code>finish</code> 之后什么都没有</strong>：终止是不可逆的。</li>
 </ul>
 <h3 id="终止结果唯一">终止结果唯一</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L163-L169"><code>types.ts:163-169</code></a> 的 <code>FinishReasonMap</code>：</p>
-<pre><code class="language-ts">export interface FinishReasonMap {
-  'stop':       { kind: 'stop' }
-  'tool-calls': { kind: 'tool-calls' }
-  'max-tokens': { kind: 'max-tokens' }
-  'aborted':    { kind: 'aborted'; failure: LlmFailure }
-  'error':      { kind: 'error';   failure: LlmFailure }
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L163-L169" target="_blank"><code>types.ts:163-169</code></a> 的 <code>FinishReasonMap</code>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">FinishReasonMap</span> {
+  <span class="hljs-string">'stop'</span>:       { <span class="hljs-attr">kind</span>: <span class="hljs-string">'stop'</span> }
+  <span class="hljs-string">'tool-calls'</span>: { <span class="hljs-attr">kind</span>: <span class="hljs-string">'tool-calls'</span> }
+  <span class="hljs-string">'max-tokens'</span>: { <span class="hljs-attr">kind</span>: <span class="hljs-string">'max-tokens'</span> }
+  <span class="hljs-string">'aborted'</span>:    { <span class="hljs-attr">kind</span>: <span class="hljs-string">'aborted'</span>; <span class="hljs-attr">failure</span>: <span class="hljs-title class_">LlmFailure</span> }
+  <span class="hljs-string">'error'</span>:      { <span class="hljs-attr">kind</span>: <span class="hljs-string">'error'</span>;   <span class="hljs-attr">failure</span>: <span class="hljs-title class_">LlmFailure</span> }
 }
 </code></pre>
 <p>注意 <strong><code>aborted</code> 和 <code>error</code> 都带 <code>failure</code></strong>。也就是说：<strong>取消也是一种带结构化事实的终止</strong>，而不是"什么都没有"。</p>
-<p><code>StreamChunk</code> 的 JSDoc（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L488-L495"><code>types.ts:488-495</code></a>）解释了谁来兜底：</p>
+<p><code>StreamChunk</code> 的 JSDoc（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L488-L495" target="_blank"><code>types.ts:488-495</code></a>）解释了谁来兜底：</p>
 <blockquote>
 <p>An adapter implementation may throw, but <strong><code>LlmRuntime.stream()</code> normalizes that failure to a terminal <code>error</code> or <code>aborted</code> finish</strong> before exposing it to consumers.</p>
 </blockquote>
-<p>实现就在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L1183-L1191"><code>index.ts:1183-1191</code></a>：</p>
-<pre><code class="language-ts">/** Convert one adapter throw into the stream protocol's terminal outcome. */
-function adapterFailureChunk(error: unknown, signal?: AbortSignal): StreamChunk {
-  const failure = normalizeLlmFailure(error)
-  return {
-    type: 'finish',
-    reason: signal?.aborted || failure.code === 'ABORTED'
-      ? { kind: 'aborted', failure }
-      : { kind: 'error', failure },
+<p>实现就在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L1183-L1191" target="_blank"><code>index.ts:1183-1191</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-comment">/** Convert one adapter throw into the stream protocol's terminal outcome. */</span>
+<span class="hljs-keyword">function</span> <span class="hljs-title function_">adapterFailureChunk</span>(<span class="hljs-params"><span class="hljs-attr">error</span>: <span class="hljs-built_in">unknown</span>, <span class="hljs-attr">signal</span>?: <span class="hljs-title class_">AbortSignal</span></span>): <span class="hljs-title class_">StreamChunk</span> {
+  <span class="hljs-keyword">const</span> failure = <span class="hljs-title function_">normalizeLlmFailure</span>(error)
+  <span class="hljs-keyword">return</span> {
+    <span class="hljs-attr">type</span>: <span class="hljs-string">'finish'</span>,
+    <span class="hljs-attr">reason</span>: signal?.<span class="hljs-property">aborted</span> || failure.<span class="hljs-property">code</span> === <span class="hljs-string">'ABORTED'</span>
+      ? { <span class="hljs-attr">kind</span>: <span class="hljs-string">'aborted'</span>, failure }
+      : { <span class="hljs-attr">kind</span>: <span class="hljs-string">'error'</span>, failure },
   }
 }
 </code></pre>
 <p><strong>所以 adapter 作者不需要自己 catch 所有异常</strong>——抛出去会被规范化。这条大幅降低了写适配器的门槛。</p>
-<hr />
+<hr>
 <h2 id="46-blockassembler把流拼回消息">4.6 <code>BlockAssembler</code>：把流拼回消息</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts"><code>assembler.ts</code></a>（208 行），是整个 harness <strong>唯一</strong>的组装算法——loop 用它、UI 用它、<code>assembleAssistantStream</code> 也复用它。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts" target="_blank"><code>assembler.ts</code></a>（208 行），是整个 harness <strong>唯一</strong>的组装算法——loop 用它、UI 用它、<code>assembleAssistantStream</code> 也复用它。</p>
 <h3 id="状态只有三个字段">状态只有三个字段</h3>
-<pre><code class="language-ts">private partials = new Map&lt;number, PartialBlock&gt;()
-private order: number[] = []
-private _usage: TokenUsage | undefined
-private _finish: FinishReason | undefined
-private _replayState: ReplayEnvelope | undefined
+<pre><code class="lang-ts"><span class="hljs-keyword">private</span> partials = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">number</span>, <span class="hljs-title class_">PartialBlock</span>&gt;()
+<span class="hljs-keyword">private</span> <span class="hljs-attr">order</span>: <span class="hljs-built_in">number</span>[] = []
+<span class="hljs-keyword">private</span> <span class="hljs-attr">_usage</span>: <span class="hljs-title class_">TokenUsage</span> | <span class="hljs-literal">undefined</span>
+<span class="hljs-keyword">private</span> <span class="hljs-attr">_finish</span>: <span class="hljs-title class_">FinishReason</span> | <span class="hljs-literal">undefined</span>
+<span class="hljs-keyword">private</span> <span class="hljs-attr">_replayState</span>: <span class="hljs-title class_">ReplayEnvelope</span> | <span class="hljs-literal">undefined</span>
 </code></pre>
 <p><code>order</code> 单独记录索引的出现顺序，因为 <code>Map</code> 的迭代顺序虽然也保持插入序，但显式数组让"流顺序"成为可断言的事实。</p>
 <h3 id="容错三条防御">容错：三条防御</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L33-L37"><code>assembler.ts:33-37</code></a> 的类注释：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L33-L37" target="_blank"><code>assembler.ts:33-37</code></a> 的类注释：</p>
 <blockquote>
 <p><strong>Tolerant of delta-only protocols</strong> (no block-start/end); deltas arriving for an index already closed by <code>block-end</code> are <strong>ignored</strong> (malformed stream) so a misbehaving adapter <strong>cannot grow memory or corrupt a completed block</strong>.</p>
 </blockquote>
 <p>具体实现：</p>
-<pre><code class="language-ts">case 'text-delta':
-case 'reasoning-delta': {
-  const partial = this.ensure(chunk.index, chunk.type === 'text-delta' ? 'text' : 'reasoning')
-  if (partial.block) return              // ← 已被 block-end 关闭，忽略散兵
-  partial.text += chunk.text
-  return
+<pre><code class="lang-ts"><span class="hljs-keyword">case</span> <span class="hljs-string">'text-delta'</span>:
+<span class="hljs-keyword">case</span> <span class="hljs-string">'reasoning-delta'</span>: {
+  <span class="hljs-keyword">const</span> partial = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">ensure</span>(chunk.<span class="hljs-property">index</span>, chunk.<span class="hljs-property">type</span> === <span class="hljs-string">'text-delta'</span> ? <span class="hljs-string">'text'</span> : <span class="hljs-string">'reasoning'</span>)
+  <span class="hljs-keyword">if</span> (partial.<span class="hljs-property">block</span>) <span class="hljs-keyword">return</span>              <span class="hljs-comment">// ← 已被 block-end 关闭，忽略散兵</span>
+  partial.<span class="hljs-property">text</span> += chunk.<span class="hljs-property">text</span>
+  <span class="hljs-keyword">return</span>
 }
 </code></pre>
-<p><code>ensure()</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L98-L106"><code>assembler.ts:98-106</code></a>）会在没有 <code>block-start</code> 时<strong>按需创建</strong> partial——这就是"容忍 delta-only 协议"。</p>
-<p>而 <code>block-end</code> 的处理是<strong>首次关闭获胜</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L77-L84"><code>assembler.ts:77-84</code></a>）：</p>
-<pre><code class="language-ts">case 'block-end': {
-  const partial = this.ensure(chunk.index, chunk.block.type)
-  // First close wins; ignoring re-close stragglers keeps streamed output
-  // and the final assembled block in agreement.
-  if (partial.block) return
-  partial.block = chunk.block
-  return
+<p><code>ensure()</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L98-L106" target="_blank"><code>assembler.ts:98-106</code></a>）会在没有 <code>block-start</code> 时<strong>按需创建</strong> partial——这就是"容忍 delta-only 协议"。</p>
+<p>而 <code>block-end</code> 的处理是<strong>首次关闭获胜</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L77-L84" target="_blank"><code>assembler.ts:77-84</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">case</span> <span class="hljs-string">'block-end'</span>: {
+  <span class="hljs-keyword">const</span> partial = <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">ensure</span>(chunk.<span class="hljs-property">index</span>, chunk.<span class="hljs-property">block</span>.<span class="hljs-property">type</span>)
+  <span class="hljs-comment">// First close wins; ignoring re-close stragglers keeps streamed output</span>
+  <span class="hljs-comment">// and the final assembled block in agreement.</span>
+  <span class="hljs-keyword">if</span> (partial.<span class="hljs-property">block</span>) <span class="hljs-keyword">return</span>
+  partial.<span class="hljs-property">block</span> = chunk.<span class="hljs-property">block</span>
+  <span class="hljs-keyword">return</span>
 }
 </code></pre>
 <p>注释点出了原因：<strong>流式已发出的内容和最终组装的块必须一致</strong>。如果允许二次关闭，UI 已经渲染的内容会和最终消息不符。</p>
 <h3 id="max-tokens-时为什么要丢掉-tool-call">max-tokens 时为什么要丢掉 tool-call</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L130-L150"><code>assembler.ts:130-150</code></a>：</p>
-<pre><code class="language-ts">private assembled(): { blocks: ContentBlock[]; replay: ReplayEnvelope | undefined } {
-  const all = this.order.map(index =&gt; this.assemble(this.mustGet(index), index))
-  const kept = this.finish.kind === 'max-tokens'
-    ? all.map(block =&gt; block.type !== 'tool-call')
-    : undefined
-  const blocks = kept === undefined ? all : all.filter((_, position) =&gt; kept[position])
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L130-L150" target="_blank"><code>assembler.ts:130-150</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">private</span> <span class="hljs-title function_">assembled</span>(): { <span class="hljs-attr">blocks</span>: <span class="hljs-title class_">ContentBlock</span>[]; <span class="hljs-attr">replay</span>: <span class="hljs-title class_">ReplayEnvelope</span> | <span class="hljs-literal">undefined</span> } {
+  <span class="hljs-keyword">const</span> all = <span class="hljs-variable language_">this</span>.<span class="hljs-property">order</span>.<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">index</span> =&gt;</span> <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">assemble</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-title function_">mustGet</span>(index), index))
+  <span class="hljs-keyword">const</span> kept = <span class="hljs-variable language_">this</span>.<span class="hljs-property">finish</span>.<span class="hljs-property">kind</span> === <span class="hljs-string">'max-tokens'</span>
+    ? all.<span class="hljs-title function_">map</span>(<span class="hljs-function"><span class="hljs-params">block</span> =&gt;</span> block.<span class="hljs-property">type</span> !== <span class="hljs-string">'tool-call'</span>)
+    : <span class="hljs-literal">undefined</span>
+  <span class="hljs-keyword">const</span> blocks = kept === <span class="hljs-literal">undefined</span> ? all : all.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">_, position</span>) =&gt;</span> kept[position])
   ...
 }
 </code></pre>
@@ -299,57 +700,57 @@ case 'reasoning-delta': {
 <p>max-token truncation <strong>drops tool calls that cannot be executed safely</strong>.</p>
 </blockquote>
 <p><strong>因为被截断的工具调用参数是不完整的 JSON。</strong> 如果保留它，工具执行层会拿到残缺的参数去跑——那是最难排查的一类错误。所以宁可不执行。</p>
-<p>注意 <code>kept</code> 同时用于<strong>裁剪 replay 元数据</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L141-L149"><code>assembler.ts:141-149</code></a>），而且是按<strong>位置</strong>裁剪：</p>
-<pre><code class="language-ts">replay: kept === undefined || blocks.length === all.length
+<p>注意 <code>kept</code> 同时用于<strong>裁剪 replay 元数据</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L141-L149" target="_blank"><code>assembler.ts:141-149</code></a>），而且是按<strong>位置</strong>裁剪：</p>
+<pre><code class="lang-ts"><span class="hljs-attr">replay</span>: kept === <span class="hljs-literal">undefined</span> || blocks.<span class="hljs-property">length</span> === all.<span class="hljs-property">length</span>
   ? envelope
-  : { response: envelope.response, blocks: envelope.blocks.filter((_, position) =&gt; kept[position]) },
+  : { <span class="hljs-attr">response</span>: envelope.<span class="hljs-property">response</span>, <span class="hljs-attr">blocks</span>: envelope.<span class="hljs-property">blocks</span>.<span class="hljs-title function_">filter</span>(<span class="hljs-function">(<span class="hljs-params">_, position</span>) =&gt;</span> kept[position]) },
 </code></pre>
-<p>注释说明了这个共享决策的意义：「Emitted blocks and replay metadata both derive from this result, so they <strong>cannot disagree</strong>」。如果块被丢了但 replay 元数据没丢，重放时块数量就对不上了——所以 <code>ReplayEnvelope.blocks</code> 的长度校验（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L476-L485"><code>types.ts:476-485</code></a>）和这里的同步裁剪是配套的。</p>
+<p>注释说明了这个共享决策的意义：「Emitted blocks and replay metadata both derive from this result, so they <strong>cannot disagree</strong>」。如果块被丢了但 replay 元数据没丢，重放时块数量就对不上了——所以 <code>ReplayEnvelope.blocks</code> 的长度校验（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L476-L485" target="_blank"><code>types.ts:476-485</code></a>）和这里的同步裁剪是配套的。</p>
 <h3 id="interruptedblocks中断时能安全保留什么"><code>interruptedBlocks()</code>：中断时能安全保留什么</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L162-L179"><code>assembler.ts:162-179</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assembler.ts#L162-L179" target="_blank"><code>assembler.ts:162-179</code></a>：</p>
 <blockquote>
 <p>Assemble the prefix an interrupted stream can safely finalize: <strong>closed and open text/reasoning blocks with non-whitespace content</strong>, in stream order. <strong>Tool calls are omitted because interruption precedes dispatch</strong>; retaining one would require a fabricated result. Open unknown blocks are also omitted.</p>
 </blockquote>
 <p>三个过滤条件：只留 <code>text</code>/<code>reasoning</code>、内容非空白、开放块也算（因为是文本，可以安全截断）。<strong>tool-call 一律丢</strong>，理由很实在：中断发生在派发之前，保留它就得伪造一个工具结果。</p>
-<hr />
+<hr>
 <h2 id="47-assistantstreamaccumulator紧凑的时间流">4.7 <code>AssistantStreamAccumulator</code>：紧凑的时间流</h2>
 <p>这是 DSH 里比较独特的一个设计，值得单独讲。</p>
 <h3 id="问题既要精确时间戳又不想存两份">问题：既要精确时间戳，又不想存两份</h3>
-<p>会话日志要保留每次尝试的<strong>精确时间戳和 token 边界</strong>（UI 要做流式回放、首 token 时间统计）。但原始 chunk 列表非常占空间，而 <code>assistant/message</code> 事件已经嵌了一个组装好的紧凑流（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L132"><code>docs/architecture.zh.md:132</code></a>）。</p>
+<p>会话日志要保留每次尝试的<strong>精确时间戳和 token 边界</strong>（UI 要做流式回放、首 token 时间统计）。但原始 chunk 列表非常占空间，而 <code>assistant/message</code> 事件已经嵌了一个组装好的紧凑流（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L132" target="_blank"><code>docs/architecture.zh.md:132</code></a>）。</p>
 <h3 id="解法把同类-delta-打包成运行段">解法：把同类 delta 打包成"运行段"</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assistant-stream.ts#L19-L43"><code>assistant-stream.ts:19-43</code></a>：</p>
-<pre><code class="language-ts">export type AssistantStreamRecord =
-  | { type: 'text-chunks';      time0: number; index: number; dt: readonly number[]; texts: readonly string[] }
-  | { type: 'reasoning-chunks'; time0: number; index: number; dt: readonly number[]; texts: readonly string[] }
-  | { type: 'tool-call-chunks'; time0: number; index: number; dt: readonly number[]; id: ToolCallId; name?: string; args: readonly string[] }
-  | { type: 'chunk';            time: number; chunk: StreamChunk }
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assistant-stream.ts#L19-L43" target="_blank"><code>assistant-stream.ts:19-43</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">AssistantStreamRecord</span> =
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">'text-chunks'</span>;      <span class="hljs-attr">time0</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">index</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">dt</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">number</span>[]; <span class="hljs-attr">texts</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">string</span>[] }
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">'reasoning-chunks'</span>; <span class="hljs-attr">time0</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">index</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">dt</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">number</span>[]; <span class="hljs-attr">texts</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">string</span>[] }
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">'tool-call-chunks'</span>; <span class="hljs-attr">time0</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">index</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">dt</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">number</span>[]; <span class="hljs-attr">id</span>: <span class="hljs-title class_">ToolCallId</span>; <span class="hljs-attr">name</span>?: <span class="hljs-built_in">string</span>; <span class="hljs-attr">args</span>: <span class="hljs-keyword">readonly</span> <span class="hljs-built_in">string</span>[] }
+  | { <span class="hljs-attr">type</span>: <span class="hljs-string">'chunk'</span>;            <span class="hljs-attr">time</span>: <span class="hljs-built_in">number</span>; <span class="hljs-attr">chunk</span>: <span class="hljs-title class_">StreamChunk</span> }
 </code></pre>
-<p>看 <code>push</code> 的合并条件（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assistant-stream.ts#L112-L127"><code>assistant-stream.ts:112-127</code></a>）：</p>
-<pre><code class="language-ts">case 'text-delta':
-case 'reasoning-delta': {
+<p>看 <code>push</code> 的合并条件（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assistant-stream.ts#L112-L127" target="_blank"><code>assistant-stream.ts:112-127</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">case</span> <span class="hljs-string">'text-delta'</span>:
+<span class="hljs-keyword">case</span> <span class="hljs-string">'reasoning-delta'</span>: {
   ...
-  const gap = previous !== undefined &amp;&amp; previous.type === type ? safeGap(previous.lastTime, time) : undefined
-  if (previous !== undefined &amp;&amp; previous.type === type &amp;&amp; previous.index === chunk.index &amp;&amp; gap !== undefined) {
-    previous.dt.push(gap)          // ← 存时间增量，不是绝对时间
-    previous.texts.push(chunk.text)
-    previous.lastTime = time
-  } else {
-    this.records.push({ type, time0: time, index: chunk.index, dt: [], texts: [chunk.text], lastTime: time })
+  <span class="hljs-keyword">const</span> gap = previous !== <span class="hljs-literal">undefined</span> &amp;&amp; previous.<span class="hljs-property">type</span> === <span class="hljs-keyword">type</span> ? <span class="hljs-title function_">safeGap</span>(previous.<span class="hljs-property">lastTime</span>, time) : <span class="hljs-literal">undefined</span>
+  <span class="hljs-keyword">if</span> (previous !== <span class="hljs-literal">undefined</span> &amp;&amp; previous.<span class="hljs-property">type</span> === <span class="hljs-keyword">type</span> &amp;&amp; previous.<span class="hljs-property">index</span> === chunk.<span class="hljs-property">index</span> &amp;&amp; gap !== <span class="hljs-literal">undefined</span>) {
+    previous.<span class="hljs-property">dt</span>.<span class="hljs-title function_">push</span>(gap)          <span class="hljs-comment">// ← 存时间增量，不是绝对时间</span>
+    previous.<span class="hljs-property">texts</span>.<span class="hljs-title function_">push</span>(chunk.<span class="hljs-property">text</span>)
+    previous.<span class="hljs-property">lastTime</span> = time
+  } <span class="hljs-keyword">else</span> {
+    <span class="hljs-variable language_">this</span>.<span class="hljs-property">records</span>.<span class="hljs-title function_">push</span>({ <span class="hljs-keyword">type</span>, <span class="hljs-attr">time0</span>: time, <span class="hljs-attr">index</span>: chunk.<span class="hljs-property">index</span>, <span class="hljs-attr">dt</span>: [], <span class="hljs-attr">texts</span>: [chunk.<span class="hljs-property">text</span>], <span class="hljs-attr">lastTime</span>: time })
   }
-  return timed
+  <span class="hljs-keyword">return</span> timed
 }
 </code></pre>
 <p>三个压缩手段：</p>
 <ol>
 <li><strong>同类同 index 的连续 delta 合并成一条记录</strong>。</li>
 <li><strong>时间存增量（<code>dt</code>）而不是绝对值</strong>——<code>time0</code> + 一串小整数。</li>
-<li><code>safeGap</code> 检查增量是安全整数且能精确还原（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assistant-stream.ts#L93-L96"><code>assistant-stream.ts:93-96</code></a>），保证无损。</li>
+<li><code>safeGap</code> 检查增量是安全整数且能精确还原（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assistant-stream.ts#L93-L96" target="_blank"><code>assistant-stream.ts:93-96</code></a>），保证无损。</li>
 </ol>
-<p>而<strong>只有非 delta 帧</strong>保留为原始 <code>chunk</code> 记录（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assistant-stream.ts#L52"><code>assistant-stream.ts:52</code></a>）：</p>
-<pre><code class="language-ts">export type RawStreamChunkType = Exclude&lt;StreamChunk['type'], 'text-delta' | 'reasoning-delta' | 'tool-call-delta'&gt;
+<p>而<strong>只有非 delta 帧</strong>保留为原始 <code>chunk</code> 记录（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assistant-stream.ts#L52" target="_blank"><code>assistant-stream.ts:52</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">RawStreamChunkType</span> = <span class="hljs-title class_">Exclude</span>&lt;<span class="hljs-title class_">StreamChunk</span>[<span class="hljs-string">'type'</span>], <span class="hljs-string">'text-delta'</span> | <span class="hljs-string">'reasoning-delta'</span> | <span class="hljs-string">'tool-call-delta'</span>&gt;
 </code></pre>
 <h3 id="记录级读取器回答常见问题而不展开">记录级读取器：回答常见问题而不展开</h3>
-<p>因为压缩后记录不能直接当 chunk 读，所以提供了一批<strong>早退扫描</strong>函数（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assistant-stream.ts#L311-L430"><code>assistant-stream.ts:311-430</code></a>）：</p>
+<p>因为压缩后记录不能直接当 chunk 读，所以提供了一批<strong>早退扫描</strong>函数（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/assistant-stream.ts#L311-L430" target="_blank"><code>assistant-stream.ts:311-430</code></a>）：</p>
 <table>
 <thead>
 <tr>
@@ -357,8 +758,7 @@ case 'reasoning-delta': {
 <th>回答</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>assistantStreamFirstTokenTime</code></td>
 <td>首个 token 的时间</td>
 </tr>
@@ -378,17 +778,16 @@ case 'reasoning-delta': {
 <td><code>assembleAssistantStream</code></td>
 <td>每段 delta 喂一次 <code>BlockAssembler</code>，得到与逐成员展开<strong>完全相同</strong>的块、usage 和 replay 状态</td>
 </tr>
-</tbody>
-</table>
-<p>关键设计在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L95"><code>README.md:95</code></a>：</p>
+</tbody></table>
+<p>关键设计在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L95" target="_blank"><code>README.md:95</code></a>：</p>
 <blockquote>
 <p><strong><code>expandAssistantStream</code> remains the validating path for records read at a durable boundary; it is not memoized, because a retained expansion costs roughly ten times the compact stream for as long as the event lives.</strong></p>
 </blockquote>
 <p>也就是说：<strong>压缩表示是常态，展开是有意的昂贵操作，而且绝不缓存</strong>——因为缓存会把"10 倍体积"钉死在内存里，而这个事件可能活很久。</p>
 <p><strong>这是一个很典型的 DSH 取舍模式</strong>：为了长期内存占用，接受短期的展开开销；并且把"哪个读法信任静态类型、哪个读法要校验"明确分工（记录级读取器信任类型，<code>expandAssistantStream</code> 是持久化边界的校验路径）。</p>
-<hr />
+<hr>
 <h2 id="48-llmadapter唯一必选的方法是-stream">4.8 <code>LlmAdapter</code>：唯一必选的方法是 <code>stream()</code></h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L190-L285"><code>index.ts:190-285</code></a>。这是一个抽象类，不是 TypeScript <code>interface</code>——符合 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/glossary.zh.md#L9"><code>docs/glossary.zh.md:9</code></a> 对 Service Definition 的要求。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L190-L285" target="_blank"><code>index.ts:190-285</code></a>。这是一个抽象类，不是 TypeScript <code>interface</code>——符合 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/glossary.zh.md#L9" target="_blank"><code>docs/glossary.zh.md:9</code></a> 对 Service Definition 的要求。</p>
 <h3 id="必选-vs-可选">必选 vs 可选</h3>
 <table>
 <thead>
@@ -398,8 +797,7 @@ case 'reasoning-delta': {
 <th>默认行为</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>stream(options)</code></td>
 <td><strong>✅ <code>abstract</code></strong></td>
 <td>——</td>
@@ -439,45 +837,44 @@ case 'reasoning-delta': {
 <td>❌</td>
 <td>把 <code>resolveModel</code> 和 <code>this.stream</code> 打包</td>
 </tr>
-</tbody>
-</table>
-<p><strong>所以最小可用适配器只需要一个方法。</strong> 这解释了为什么 <code>dsh-llm</code> 的 base 实现"offers no GUI models"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L28"><code>README.md:28</code></a>）：</p>
+</tbody></table>
+<p><strong>所以最小可用适配器只需要一个方法。</strong> 这解释了为什么 <code>dsh-llm</code> 的 base 实现"offers no GUI models"（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L28" target="_blank"><code>README.md:28</code></a>）：</p>
 <blockquote>
 <p>The base implementation returns an empty list and therefore offers no GUI models. ... adapters intended for GUI use <strong>must implement <code>listModels</code></strong>.</p>
 </blockquote>
 <h3 id="preparecall-为什么存在"><code>prepareCall</code> 为什么存在</h3>
-<p>这是这一章最微妙的一个设计。它的 JSDoc（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L263-L271"><code>index.ts:263-271</code></a>）：</p>
+<p>这是这一章最微妙的一个设计。它的 JSDoc（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L263-L271" target="_blank"><code>index.ts:263-271</code></a>）：</p>
 <blockquote>
 <p>Bind exact model metadata and the eventual request dispatch to <strong>one adapter generation</strong>. <strong>Dynamic adapters override this</strong> so settings changes between preparation and dispatch <strong>cannot combine one generation's capabilities with another's endpoint</strong>.</p>
 </blockquote>
 <p>场景：你在 <code>prepareCall</code> 时解析出「这个模型支持图像，预算 5MB」，但<strong>在真正派发之前</strong>用户改了设置（比如换了 endpoint）。如果没有代际绑定，就可能出现「用旧代际的图像能力 + 新代际的 endpoint」这种错配。</p>
-<p><code>PreparedLlmCall</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L151-L174"><code>index.ts:151-174</code></a>）把整套事实冻结在一起：</p>
-<pre><code class="language-ts">export interface PreparedLlmCall {
-  readonly config: LlmCallConfig                                  // 深度冻结，适配器默认值已落实
-  readonly retryPolicy: ResolvedRetryPolicy
-  readonly context?: LlmModelContext
-  readonly inputModalities?: readonly ModelModality[]
-  readonly systemPromptUpdate?: SystemPromptUpdate
-  readonly toolUpdate?: ToolUpdate
-  readonly adapterDefaults: LlmCallConfigAdapterDefaults
-  stream(options: GenerateOptions): AsyncIterable&lt;StreamChunk&gt;
+<p><code>PreparedLlmCall</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L151-L174" target="_blank"><code>index.ts:151-174</code></a>）把整套事实冻结在一起：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">PreparedLlmCall</span> {
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">config</span>: <span class="hljs-title class_">LlmCallConfig</span>                                  <span class="hljs-comment">// 深度冻结，适配器默认值已落实</span>
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">retryPolicy</span>: <span class="hljs-title class_">ResolvedRetryPolicy</span>
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">context</span>?: <span class="hljs-title class_">LlmModelContext</span>
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">inputModalities</span>?: <span class="hljs-keyword">readonly</span> <span class="hljs-title class_">ModelModality</span>[]
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">systemPromptUpdate</span>?: <span class="hljs-title class_">SystemPromptUpdate</span>
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">toolUpdate</span>?: <span class="hljs-title class_">ToolUpdate</span>
+  <span class="hljs-keyword">readonly</span> <span class="hljs-attr">adapterDefaults</span>: <span class="hljs-title class_">LlmCallConfigAdapterDefaults</span>
+  <span class="hljs-title function_">stream</span>(<span class="hljs-attr">options</span>: <span class="hljs-title class_">GenerateOptions</span>): <span class="hljs-title class_">AsyncIterable</span>&lt;<span class="hljs-title class_">StreamChunk</span>&gt;
 }
 </code></pre>
-<p>而且它<strong>一次性</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L142"><code>README.md:142</code></a>）：</p>
+<p>而且它<strong>一次性</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L142" target="_blank"><code>README.md:142</code></a>）：</p>
 <blockquote>
 <p><strong>Prepared calls are one-shot</strong> — a prepared call can be dispatched exactly once, and its call-config fields must match the prepared config.</p>
 </blockquote>
 <p>复用或 config 不匹配会以 <code>INVALID_PREPARED_CALL</code> 失败。</p>
 <h3 id="硬契约attributionheaders">硬契约：<code>attributionHeaders()</code></h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L184-L189"><code>index.ts:184-189</code></a>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L184-L189" target="_blank"><code>index.ts:184-189</code></a>：</p>
 <blockquote>
 <p>Every provider HTTP request <strong>must</strong> include <code>attributionHeaders()</code>; prove the headers are added in the wire request or library header hook.</p>
 </blockquote>
-<p>实现在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/attribution.ts#L86"><code>attribution.ts:86</code></a>。还有一个限制值得注意（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L184"><code>README.md:184</code></a>）：<strong>只有 <code>attributionHeaders()</code> 会带 <code>DSH_USER_AGENT_SUFFIX</code></strong>，DeepSeek 的 web search / web API 插件发自己的固定 <code>User-Agent</code>，profile 后缀到不了那里。</p>
-<hr />
+<p>实现在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/attribution.ts#L86" target="_blank"><code>attribution.ts:86</code></a>。还有一个限制值得注意（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L184" target="_blank"><code>README.md:184</code></a>）：<strong>只有 <code>attributionHeaders()</code> 会带 <code>DSH_USER_AGENT_SUFFIX</code></strong>，DeepSeek 的 web search / web API 插件发自己的固定 <code>User-Agent</code>，profile 后缀到不了那里。</p>
+<hr>
 <h2 id="49-失败分类稳定-code不靠-message-文本">4.9 失败分类：稳定 code，不靠 message 文本</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/error.ts#L17"><code>error.ts:17</code></a> 的 <code>LLM_FAILURE_CODES</code> 是一个大字典，从 <code>ABORTED</code> 到 <code>NO_ADAPTER</code> 几十个码。<code>LlmError</code> <strong>只接受这些码或 <code>HTTP_&lt;status&gt;</code> 形式</strong>。</p>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L99"><code>README.md:99</code></a> 给了消费者规则：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/error.ts#L17" target="_blank"><code>error.ts:17</code></a> 的 <code>LLM_FAILURE_CODES</code> 是一个大字典，从 <code>ABORTED</code> 到 <code>NO_ADAPTER</code> 几十个码。<code>LlmError</code> <strong>只接受这些码或 <code>HTTP_&lt;status&gt;</code> 形式</strong>。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L99" target="_blank"><code>README.md:99</code></a> 给了消费者规则：</p>
 <blockquote>
 <p>Failures carry stable codes such as <code>NO_ADAPTER</code>, <code>MISSING_CREDENTIAL</code>, <code>AUTH</code>, <code>RATE_LIMIT</code>, and <code>CONTEXT_WINDOW_EXCEEDED</code>; <strong>consumers route on the code, never on message text.</strong></p>
 </blockquote>
@@ -489,8 +886,7 @@ case 'reasoning-delta': {
 <th>含义</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>NO_ADAPTER</code></td>
 <td>请求了一个未注册的 provider</td>
 </tr>
@@ -510,85 +906,84 @@ case 'reasoning-delta': {
 <td><code>IMAGE_OFFLOAD_REQUIRED</code></td>
 <td>携带 <code>offloadImages</code> 字段，告诉调用方还需卸载几张最老的图</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><code>QUOTA</code> vs <code>ACCOUNT_QUOTA</code> 的区分很实用：前者你只能等或换 provider，后者用户可以去充值。<strong>把"用户能做什么"编码进了错误分类。</strong></p>
-<p><code>retryChoice</code> 标记（如 <code>EMPTY_RESPONSE</code>、<code>INVALID_TOOL_ARGUMENTS</code>、<code>MALFORMED_RESPONSE</code>）的含义在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L99"><code>README.md:99</code></a>：</p>
+<p><code>retryChoice</code> 标记（如 <code>EMPTY_RESPONSE</code>、<code>INVALID_TOOL_ARGUMENTS</code>、<code>MALFORMED_RESPONSE</code>）的含义在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L99" target="_blank"><code>README.md:99</code></a>：</p>
 <blockquote>
 <p>Codes marked <code>retryChoice</code> are the choices a provider <code>retryPolicy.retryableCodes</code> schema <strong>publishes to settings forms</strong>; <strong>being a choice does not add a code to the default retried set.</strong></p>
 </blockquote>
-<p>即：它只决定"设置表单里能不能勾"，不改变默认行为。<strong>这是把"可配置"和"默认"分开的一例</strong>，呼应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions"><code>AGENTS.md</code></a> 的 "No hardcoded tunables in plugins"。</p>
+<p>即：它只决定"设置表单里能不能勾"，不改变默认行为。<strong>这是把"可配置"和"默认"分开的一例</strong>，呼应 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/AGENTS.md#conventions" target="_blank"><code>AGENTS.md</code></a> 的 "No hardcoded tunables in plugins"。</p>
 <h3 id="本服务永不重试">本服务永不重试</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L99"><code>README.md:99</code></a> 最后一句：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L99" target="_blank"><code>README.md:99</code></a> 最后一句：</p>
 <blockquote>
-<p><strong>This service never re-runs a request</strong>: retrying is the job of <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm-retry"><code>dsh-llm-retry</code></a> at the agent's failed-step extension point.</p>
+<p><strong>This service never re-runs a request</strong>: retrying is the job of <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm-retry" target="_blank"><code>dsh-llm-retry</code></a> at the agent's failed-step extension point.</p>
 </blockquote>
 <p>一次 stream = <strong>一次 provider 尝试</strong>。这是职责划分，不是能力缺失。</p>
-<hr />
+<hr>
 <h2 id="410-事件与注册">4.10 事件与注册</h2>
 <h3 id="两个事件">两个事件</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L13-L32"><code>types.ts:13-32</code></a>：</p>
-<pre><code class="language-ts">'llm/adapters-updated'(): void                       // @mode emit
-'llm/models-updated'(provider: string): void         // @mode emit
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/types.ts#L13-L32" target="_blank"><code>types.ts:13-32</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-string">'llm/adapters-updated'</span>(): <span class="hljs-built_in">void</span>                       <span class="hljs-comment">// @mode emit</span>
+<span class="hljs-string">'llm/models-updated'</span>(<span class="hljs-attr">provider</span>: <span class="hljs-built_in">string</span>): <span class="hljs-built_in">void</span>         <span class="hljs-comment">// @mode emit</span>
 </code></pre>
-<p><code>llm/adapters-updated</code> <strong>故意没有 payload</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L203"><code>README.md:203</code></a>）：</p>
+<p><code>llm/adapters-updated</code> <strong>故意没有 payload</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L203" target="_blank"><code>README.md:203</code></a>）：</p>
 <blockquote>
 <p>The <code>llm/adapters-updated</code> event is <strong>payload-free by design</strong>; consumers re-read the registries instead of receiving the new topology in the event.</p>
 </blockquote>
 <p>理由和 Cordis 的 <code>internal/service</code> 一致：拓扑变化是"去重新读"的信号，不是"把新拓扑塞给你"。</p>
 <h3 id="registeradapter-返回的不是普通-disposer"><code>registerAdapter</code> 返回的不是普通 disposer</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L291-L308"><code>index.ts:291-308</code></a>：</p>
-<pre><code class="language-ts">export interface AdapterRegistrationHandle {
-  (): void                                    // 仍可作为 disposer 调用
-  replace(providers: string[]): void          // ← 原子替换路由
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L291-L308" target="_blank"><code>index.ts:291-308</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">interface</span> <span class="hljs-title class_">AdapterRegistrationHandle</span> {
+  (): <span class="hljs-built_in">void</span>                                    <span class="hljs-comment">// 仍可作为 disposer 调用</span>
+  <span class="hljs-title function_">replace</span>(<span class="hljs-attr">providers</span>: <span class="hljs-built_in">string</span>[]): <span class="hljs-built_in">void</span>          <span class="hljs-comment">// ← 原子替换路由</span>
 }
 </code></pre>
 <p><code>replace</code> 的契约：</p>
 <blockquote>
 <p>The candidate set is <strong>validated in full first</strong> — a conflict with another adapter, an invalid name, or bad provider metadata <strong>throws and leaves the current routes untouched</strong> — and the swap itself is <strong>one synchronous section</strong>, so <strong>no request can observe a gap</strong>.</p>
 </blockquote>
-<p>这就是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L146"><code>README.md:146</code></a> 那条不变式的实现：</p>
+<p>这就是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/README.md#L146" target="_blank"><code>README.md:146</code></a> 那条不变式的实现：</p>
 <blockquote>
 <p><strong>Registry mutations are atomic</strong> — route and directory registration validates the whole candidate set before anything moves, so a refused change leaves the previous state serving.</p>
 </blockquote>
 <p>注意 <code>replace([])</code> 是<strong>合法</strong>的（"一个设置节被清空"），而<strong>初始注册空数组不合法</strong>——这个不对称是有意的。</p>
 <h3 id="llmstream-是一个-waterfall"><code>llm/stream</code> 是一个 waterfall</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L1169-L1179"><code>index.ts:1169-1179</code></a>：</p>
-<pre><code class="language-ts">private streamWithRegistration(options: GenerateOptions, prepared?: PreparedDispatch): AsyncIterable&lt;StreamChunk&gt; {
-  return this.ctx.waterfall(
-    this,
-    'llm/stream',
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm/src/index.ts#L1169-L1179" target="_blank"><code>index.ts:1169-1179</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">private</span> <span class="hljs-title function_">streamWithRegistration</span>(<span class="hljs-attr">options</span>: <span class="hljs-title class_">GenerateOptions</span>, <span class="hljs-attr">prepared</span>?: <span class="hljs-title class_">PreparedDispatch</span>): <span class="hljs-title class_">AsyncIterable</span>&lt;<span class="hljs-title class_">StreamChunk</span>&gt; {
+  <span class="hljs-keyword">return</span> <span class="hljs-variable language_">this</span>.<span class="hljs-property">ctx</span>.<span class="hljs-title function_">waterfall</span>(
+    <span class="hljs-variable language_">this</span>,
+    <span class="hljs-string">'llm/stream'</span>,
     options,
-    () =&gt; this.adapterStream(options, prepared),
+    <span class="hljs-function">() =&gt;</span> <span class="hljs-variable language_">this</span>.<span class="hljs-title function_">adapterStream</span>(options, prepared),
   )
 }
 </code></pre>
 <p><strong>这是你拦截模型输出的官方入口</strong>——第 2 章讲的 waterfall 语义在这里直接适用：你可以改写 <code>options</code>、包装返回的流，或者短路。当然，<strong>记得调 <code>next()</code></strong>。</p>
-<hr />
+<hr>
 <h2 id="411-写一个适配器的最小清单">4.11 写一个适配器的最小清单</h2>
-<pre><code class="language-ts">import { Context, Service } from '@deepseek-ai/cordis'
-import { LlmAdapter, attributionHeaders, type GenerateOptions, type StreamChunk } from '@deepseek-ai/dsh-llm'
+<pre><code class="lang-ts"><span class="hljs-keyword">import</span> { <span class="hljs-title class_">Context</span>, <span class="hljs-title class_">Service</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">'@deepseek-ai/cordis'</span>
+<span class="hljs-keyword">import</span> { <span class="hljs-title class_">LlmAdapter</span>, attributionHeaders, <span class="hljs-keyword">type</span> <span class="hljs-title class_">GenerateOptions</span>, <span class="hljs-keyword">type</span> <span class="hljs-title class_">StreamChunk</span> } <span class="hljs-keyword">from</span> <span class="hljs-string">'@deepseek-ai/dsh-llm'</span>
 
-class MyAdapter extends LlmAdapter {
-  constructor(private ctx: Context) { super() }
+<span class="hljs-keyword">class</span> <span class="hljs-title class_">MyAdapter</span> <span class="hljs-keyword">extends</span> <span class="hljs-title class_ inherited__">LlmAdapter</span> {
+  <span class="hljs-title function_">constructor</span>(<span class="hljs-params"><span class="hljs-keyword">private</span> <span class="hljs-attr">ctx</span>: <span class="hljs-title class_">Context</span></span>) { <span class="hljs-variable language_">super</span>() }
 
-  async *stream(options: GenerateOptions): AsyncIterable&lt;StreamChunk&gt; {
-    const res = await fetch(this.endpoint, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', ...attributionHeaders() },   // ← 硬契约
-      body: JSON.stringify(this.translate(options)),                              // 你自己的线格式
-      signal: options.signal,                                                     // ← 必须遵守
+  <span class="hljs-keyword">async</span> *<span class="hljs-title function_">stream</span>(<span class="hljs-attr">options</span>: <span class="hljs-title class_">GenerateOptions</span>): <span class="hljs-title class_">AsyncIterable</span>&lt;<span class="hljs-title class_">StreamChunk</span>&gt; {
+    <span class="hljs-keyword">const</span> res = <span class="hljs-keyword">await</span> <span class="hljs-title function_">fetch</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-property">endpoint</span>, {
+      <span class="hljs-attr">method</span>: <span class="hljs-string">'POST'</span>,
+      <span class="hljs-attr">headers</span>: { <span class="hljs-string">'content-type'</span>: <span class="hljs-string">'application/json'</span>, ...<span class="hljs-title function_">attributionHeaders</span>() },   <span class="hljs-comment">// ← 硬契约</span>
+      <span class="hljs-attr">body</span>: <span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">stringify</span>(<span class="hljs-variable language_">this</span>.<span class="hljs-title function_">translate</span>(options)),                              <span class="hljs-comment">// 你自己的线格式</span>
+      <span class="hljs-attr">signal</span>: options.<span class="hljs-property">signal</span>,                                                     <span class="hljs-comment">// ← 必须遵守</span>
     })
-    // 把 provider 的 SSE/JSON 翻译成 StreamChunk
-    yield { type: 'text-delta', index: 0, text: '...' }
-    yield { type: 'block-end', index: 0, block: { type: 'text', text: '...' } }
-    yield { type: 'usage', usage: { inputTokens: 10, outputTokens: 5 } }           // ← usage 先于 finish
-    yield { type: 'finish', reason: { kind: 'stop' } }                            // ← 终止帧
+    <span class="hljs-comment">// 把 provider 的 SSE/JSON 翻译成 StreamChunk</span>
+    <span class="hljs-keyword">yield</span> { <span class="hljs-attr">type</span>: <span class="hljs-string">'text-delta'</span>, <span class="hljs-attr">index</span>: <span class="hljs-number">0</span>, <span class="hljs-attr">text</span>: <span class="hljs-string">'...'</span> }
+    <span class="hljs-keyword">yield</span> { <span class="hljs-attr">type</span>: <span class="hljs-string">'block-end'</span>, <span class="hljs-attr">index</span>: <span class="hljs-number">0</span>, <span class="hljs-attr">block</span>: { <span class="hljs-attr">type</span>: <span class="hljs-string">'text'</span>, <span class="hljs-attr">text</span>: <span class="hljs-string">'...'</span> } }
+    <span class="hljs-keyword">yield</span> { <span class="hljs-attr">type</span>: <span class="hljs-string">'usage'</span>, <span class="hljs-attr">usage</span>: { <span class="hljs-attr">inputTokens</span>: <span class="hljs-number">10</span>, <span class="hljs-attr">outputTokens</span>: <span class="hljs-number">5</span> } }           <span class="hljs-comment">// ← usage 先于 finish</span>
+    <span class="hljs-keyword">yield</span> { <span class="hljs-attr">type</span>: <span class="hljs-string">'finish'</span>, <span class="hljs-attr">reason</span>: { <span class="hljs-attr">kind</span>: <span class="hljs-string">'stop'</span> } }                            <span class="hljs-comment">// ← 终止帧</span>
   }
 }
 
-// 注册：路由名 → 适配器实例
-const dispose = ctx.llm.registerAdapter(['my-provider'], new MyAdapter(ctx))
+<span class="hljs-comment">// 注册：路由名 → 适配器实例</span>
+<span class="hljs-keyword">const</span> dispose = ctx.<span class="hljs-property">llm</span>.<span class="hljs-title function_">registerAdapter</span>([<span class="hljs-string">'my-provider'</span>], <span class="hljs-keyword">new</span> <span class="hljs-title class_">MyAdapter</span>(ctx))
 </code></pre>
 <p><strong>必须做的事</strong>：</p>
 <ol>
@@ -601,8 +996,8 @@ const dispose = ctx.llm.registerAdapter(['my-provider'], new MyAdapter(ctx))
 <li>报错抛 <code>LlmError</code>，用 <code>LLM_FAILURE_CODES</code> 里的码（或 <code>HTTP_&lt;status&gt;</code>）。</li>
 </ol>
 <p><strong>不用做的事</strong>：不用自己组装消息（<code>BlockAssembler</code> 负责）、不用自己重试（<code>dsh-llm-retry</code> 负责）、不用自己 catch 所有异常（<code>adapterFailureChunk</code> 兜底）。</p>
-<p>官方有两个可直接对照的实现：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm-deepseek"><code>dsh-llm-deepseek</code></a>（直接 fetch 的 Messages 实现）和 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm-pi-ai"><code>dsh-llm-pi-ai</code></a>（基于 pi-ai 库的多 provider 实现）。<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/notes/implemented/architecture/2026-06-13-twin-llm-adapters.md"><code>.agents/notes/implemented/architecture/2026-06-13-twin-llm-adapters.md</code></a> 解释了为什么 DeepSeek 一条路由要出两个结构不同的适配器。</p>
-<hr />
+<p>官方有两个可直接对照的实现：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm-deepseek" target="_blank"><code>dsh-llm-deepseek</code></a>（直接 fetch 的 Messages 实现）和 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/llm/llm-pi-ai" target="_blank"><code>dsh-llm-pi-ai</code></a>（基于 pi-ai 库的多 provider 实现）。<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/.agents/notes/implemented/architecture/2026-06-13-twin-llm-adapters.md" target="_blank"><code>.agents/notes/implemented/architecture/2026-06-13-twin-llm-adapters.md</code></a> 解释了为什么 DeepSeek 一条路由要出两个结构不同的适配器。</p>
+<hr>
 <h2 id="412-本章自检">4.12 本章自检</h2>
 <ol>
 <li><code>ContentBlockMap</code> 为什么是 interface 而不是联合类型？加一个核心块要同时改哪些地方？</li>
@@ -619,17 +1014,80 @@ const dispose = ctx.llm.registerAdapter(['my-provider'], new MyAdapter(ctx))
 <li><code>QUOTA</code> 和 <code>ACCOUNT_QUOTA</code> 的区别是什么？为什么这个区分对用户有价值？</li>
 <li>想拦截每一次模型请求，应该监听哪个事件？它是什么分发模式？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="下一章">下一章</h2>
 <p>第 5 章进入<strong>会话日志</strong> —— DSH 的核心不变式「Model-visible ⟺ logged」的载体。你会看到 <code>SessionEventMap</code> 的完整变体目录、<code>deriveMessages()</code> 如何从日志投影出模型历史、<code>TurnEndReason</code> 的取值，以及"仅追加"是怎么靠 generation 目录维护的。</p>
-</article>
-<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#41-一句话设计原则">4.1 一句话设计原则</a></li><li><a href="#42-三个类型族">4.2 三个类型族</a></li><li><a href="#43-contentblockmap用映射接口做可扩展联合">4.3 ContentBlockMap：用映射接口做可扩展联合</a></li><li><a href="#44-message-与-source两条独立的轴">4.4 Message 与 source：两条独立的轴</a></li><li><a href="#45-streamchunk只有-7-种帧">4.5 StreamChunk：只有 7 种帧</a></li><li><a href="#46-blockassembler把流拼回消息">4.6 BlockAssembler：把流拼回消息</a></li><li><a href="#47-assistantstreamaccumulator紧凑的时间流">4.7 AssistantStreamAccumulator：紧凑的时间流</a></li><li><a href="#48-llmadapter唯一必选的方法是-stream">4.8 LlmAdapter：唯一必选的方法是 stream()</a></li><li><a href="#49-失败分类稳定-code不靠-message-文本">4.9 失败分类：稳定 code，不靠 message 文本</a></li><li><a href="#410-事件与注册">4.10 事件与注册</a></li><li><a href="#411-写一个适配器的最小清单">4.11 写一个适配器的最小清单</a></li><li><a href="#412-本章自检">4.12 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
-<div class="nav nav-next"><a href="05-session.html"><span>下一章 →</span>第 5 章 Session：仅追加事件日志与模型历史投影</a></div>
-</main>
-<footer>
-  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
-     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
-     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
-</footer>
-</body>
+
+                                
+                                </section>
+                            
+    </div>
+    <div class="search-results">
+        <div class="has-results">
+            
+            <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+            <ul class="search-results-list"></ul>
+            
+        </div>
+        <div class="no-results">
+            
+            <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+            
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                
+            </div>
+
+            
+                
+                <a href="03-assembly.html" class="navigation navigation-prev " aria-label="Previous page: 第 3 章 Profile / Bundle / Patch：组装与启动">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+                
+                
+                <a href="05-session.html" class="navigation navigation-next " aria-label="Next page: 第 5 章 Session：仅追加事件日志与模型历史投影">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+                
+            
+        
+    </div>
+
+    
+    <script type="application/json" id="honkit-page-context">{"page":{"title":"第 4 章 LLM 词汇表、流式线协议与适配器 seam","level":"4.1","depth":1,"next":{"title":"第 5 章 Session：仅追加事件日志与模型历史投影","level":"4.2","depth":1,"path":"05-session.md","ref":"05-session.md","articles":[]},"previous":{"title":"第 3 章 Profile / Bundle / Patch：组装与启动","level":"3.2","depth":1,"path":"03-assembly.md","ref":"03-assembly.md","articles":[]},"dir":"ltr"},"config":{"plugins":["-sharing","-livereload"],"styles":{"website":"styles/website.css"},"pluginsConfig":{"fontsettings":{"theme":"white","family":"sans","size":2},"highlight":{},"search":{},"lunr":{"maxIndexSize":1000000,"ignoreSpecialCharacters":false},"theme-default":{"styles":{"website":"styles/website.css","pdf":"styles/pdf.css","epub":"styles/epub.css","mobi":"styles/mobi.css","ebook":"styles/ebook.css","print":"styles/print.css"},"showLevel":false}},"theme":"default","author":"oBlank","markdown":{},"pdf":{"pageNumbers":true,"fontSize":12,"fontFamily":"Arial","paperSize":"a4","chapterMark":"pagebreak","pageBreaksBefore":"/","margin":{"right":62,"left":62,"top":56,"bottom":56},"embedFonts":false},"structure":{"langs":"LANGS.md","readme":"README.md","glossary":"GLOSSARY.md","summary":"SUMMARY.md"},"variables":{},"title":"DeepSeek Harness 源码逐章解读","language":"zh-hans","gitbook":"*","description":"19 章中文深读笔记，逐章拆解 DeepSeek Harness 的架构、原理与代码，含 file:line 源码锚点、数据流与定制指引。"},"file":{"path":"04-llm.md","mtime":"2026-12-09T09:51:12.717Z","type":"markdown"},"gitbook":{"version":"8.1.0","time":"2026-12-09T09:51:13.025Z"},"basePath":".","book":{"language":""}}</script>
+</div>
+
+        
+    <noscript>
+        <link rel="stylesheet" href="gitbook/noscript.css">
+    </noscript>
+    
+    <script src="gitbook/boot.js"></script>
+    
+    <script src="gitbook/gitbook.js" defer></script>
+    <script src="gitbook/theme.js" defer></script>
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/lunr.min.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/search-lunr.js" defer></script>
+        
+    
+
+    </body>
 </html>
+

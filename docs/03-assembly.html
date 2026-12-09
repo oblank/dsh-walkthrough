@@ -1,27 +1,432 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>第 3 章 Profile / Bundle / Patch：组装与启动</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="DeepSeek Harness 源码逐章解读：19 章中文深读笔记，含 file:line 源码锚点、数据流与定制指引。">
-<meta name="theme-color" content="#0969da">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="topbar">
-  <a class="home" href="index.html">目录</a>
-  <span class="crumb">第 3 章 Profile / Bundle / Patch：组装与启动</span>
-</header>
-<main>
-<div class="nav nav-prev"><a href="02-cordis.html"><span>← 上一章</span>第 2 章 Cordis 插件范式：Context / Servi…</a></div>
-<article>
-<h1 id="第-3-章-profile-bundle-patch组装与启动">第 3 章 Profile / Bundle / Patch：组装与启动</h1>
+
+<!DOCTYPE HTML>
+<html lang="zh-hans" >
+    <head>
+        <meta charset="UTF-8">
+        <title>第 3 章 Profile / Bundle / Patch：组装与启动 · DeepSeek Harness 源码逐章解读</title>
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="description" content="">
+        <meta name="generator" content="HonKit 8.1.0">
+        <meta name="author" content="oBlank">
+        
+        
+    
+    <link rel="stylesheet" href="gitbook/style.css">
+
+    
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-highlight/website.css">
+                
+            
+                
+                <link rel="stylesheet" href="gitbook/@honkit/honkit-plugin-search/search.css">
+                
+            
+        
+
+    
+
+    
+        
+        <link rel="stylesheet" href="styles/website.css">
+        
+    
+
+        
+    
+    
+    <meta name="HandheldFriendly" content="true"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon-precomposed" sizes="152x152" href="gitbook/images/apple-touch-icon-precomposed-152.png">
+    <link rel="shortcut icon" href="gitbook/images/favicon.ico" type="image/x-icon">
+
+    
+    <link rel="next" href="04-llm.html" />
+    
+    
+    <link rel="prev" href="02-cordis.html" />
+    
+
+    </head>
+    <body>
+        
+<div class="book honkit-cloak font-size-2 font-family-1">
+    <div class="book-summary">
+        
+            
+<div id="book-search-input" role="search">
+    <input type="text" placeholder="输入并搜索" />
+</div>
+
+            
+                <nav role="navigation">
+                
+
+
+<ul class="summary">
+    
+    
+
+    
+
+    
+        
+        
+    
+        <li class="chapter " data-level="1.1" data-path="./">
+            
+                <a href="./">
+            
+                    
+                    前言
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">一 · 导论</li>
+        
+        
+    
+        <li class="chapter " data-level="2.1" data-path="01-repo-map.html">
+            
+                <a href="01-repo-map.html">
+            
+                    
+                    第 1 章 仓库地图与工程体系
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">二 · 框架底座</li>
+        
+        
+    
+        <li class="chapter " data-level="3.1" data-path="02-cordis.html">
+            
+                <a href="02-cordis.html">
+            
+                    
+                    第 2 章 Cordis 插件范式：Context / Service / Event / Effect
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter active" data-level="3.2" data-path="03-assembly.html">
+            
+                <a href="03-assembly.html">
+            
+                    
+                    第 3 章 Profile / Bundle / Patch：组装与启动
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">三 · 内核</li>
+        
+        
+    
+        <li class="chapter " data-level="4.1" data-path="04-llm.html">
+            
+                <a href="04-llm.html">
+            
+                    
+                    第 4 章 LLM 词汇表、流式线协议与适配器 seam
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.2" data-path="05-session.html">
+            
+                <a href="05-session.html">
+            
+                    
+                    第 5 章 Session：仅追加事件日志与模型历史投影
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.3" data-path="06-agent-loop.html">
+            
+                <a href="06-agent-loop.html">
+            
+                    
+                    第 6 章 Agent 与 AgentLoop：轮次与步骤生命周期
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.4" data-path="07-tools.html">
+            
+                <a href="07-tools.html">
+            
+                    
+                    第 7 章 Tool 系统：注册表、schema DSL 与执行流水线
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="4.5" data-path="08-system-prompt.html">
+            
+                <a href="08-system-prompt.html">
+            
+                    
+                    第 8 章 System Prompt 组装与上下文注入
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">四 · 能力 seam</li>
+        
+        
+    
+        <li class="chapter " data-level="5.1" data-path="09-execution-world.html">
+            
+                <a href="09-execution-world.html">
+            
+                    
+                    第 9 章 执行世界与沙箱：fs / shell / subprocess / sandbox / approval
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.2" data-path="10-delegation.html">
+            
+                <a href="10-delegation.html">
+            
+                    
+                    第 10 章 委派与并行：subagent / workflow / agent-team / jobs
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.3" data-path="11-integrations.html">
+            
+                <a href="11-integrations.html">
+            
+                    
+                    第 11 章 外部集成：MCP / skill / web / lsp / attachment / document
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="5.4" data-path="12-remote-execution.html">
+            
+                <a href="12-remote-execution.html">
+            
+                    
+                    第 12 章 持久终端与远程环境：terminal / ssh / environment / ptc-runtime
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">五 · 会话状态</li>
+        
+        
+    
+        <li class="chapter " data-level="6.1" data-path="13-persistence.html">
+            
+                <a href="13-persistence.html">
+            
+                    
+                    第 13 章 持久化与投影：persistence / session-projection / session-query
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.2" data-path="14-context-governance.html">
+            
+                <a href="14-context-governance.html">
+            
+                    
+                    第 14 章 上下文治理：compaction / token-meter / spill / session-title
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="6.3" data-path="15-goal-plan.html">
+            
+                <a href="15-goal-plan.html">
+            
+                    
+                    第 15 章 目标与计划：goal / todo / plan / schedule / deliverables
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+        
+        <li class="header">六 · 前端与定制</li>
+        
+        
+    
+        <li class="chapter " data-level="7.1" data-path="16-web.html">
+            
+                <a href="16-web.html">
+            
+                    
+                    第 16 章 Web 服务端与客户端：host / api / client
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.2" data-path="17-surfaces.html">
+            
+                <a href="17-surfaces.html">
+            
+                    
+                    第 17 章 多形态交付：headless / SDK / ACP / Desktop / Typert
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.3" data-path="18-customize-1.html">
+            
+                <a href="18-customize-1.html">
+            
+                    
+                    第 18 章 定制实战一：加包、加工具、加适配器、加设置卡
+            
+                </a>
+            
+
+            
+        </li>
+    
+        <li class="chapter " data-level="7.4" data-path="19-customize-2.html">
+            
+                <a href="19-customize-2.html">
+            
+                    
+                    第 19 章 定制实战二：agent preset、自己的 bundle、以及验证
+            
+                </a>
+            
+
+            
+        </li>
+    
+
+    
+
+    <li class="divider"></li>
+
+    <li>
+        <a href="https://github.com/honkit/honkit" target="blank" class="gitbook-link">
+            本书使用 HonKit 发布
+        </a>
+    </li>
+</ul>
+
+
+                </nav>
+            
+        
+    </div>
+
+    <div class="book-body">
+        
+            <div class="body-inner">
+                
+                    
+
+<div class="book-header" role="navigation">
+    
+
+    <!-- Title -->
+    <h1>
+        <i class="fa fa-circle-o-notch fa-spin"></i>
+        <a href="." >第 3 章 Profile / Bundle / Patch：组装与启动</a>
+    </h1>
+</div>
+
+
+
+
+                    <div class="page-wrapper" tabindex="-1" role="main">
+                        <div class="page-inner">
+                            
+<div id="book-search-results">
+    <div class="search-noresults">
+    
+                                <section class="normal markdown-section">
+                                
+                                <h1 id="第-3-章-profile--bundle--patch组装与启动">第 3 章 Profile / Bundle / Patch：组装与启动</h1>
 <blockquote>
-<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src"><code>apps/cli/src/</code></a>（1082 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src"><code>packages/boot/app-boot/src/</code></a>（3342 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include/src/patch.ts"><code>vendor/include/src/patch.ts</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/base/cordis.patch.yml"><code>packages/bundle/base/cordis.patch.yml</code></a>（576 行）
-官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/boot.zh.md"><code>docs/subsystems/boot.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L15-L39"><code>docs/architecture.zh.md#profile-与组合包</code></a></p>
+<p>对应代码：<a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src" target="_blank"><code>apps/cli/src/</code></a>（1082 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src" target="_blank"><code>packages/boot/app-boot/src/</code></a>（3342 行）· <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include/src/patch.ts" target="_blank"><code>vendor/include/src/patch.ts</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/base/cordis.patch.yml" target="_blank"><code>packages/bundle/base/cordis.patch.yml</code></a>（576 行）
+官方参考：<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/subsystems/boot.zh.md" target="_blank"><code>docs/subsystems/boot.zh.md</code></a> · <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L15-L39" target="_blank"><code>docs/architecture.zh.md#profile-与组合包</code></a></p>
 </blockquote>
 <h2 id="本章目标">本章目标</h2>
 <p>第 2 章讲了插件怎么运行。本章回答<strong>哪些插件被装进去、以什么顺序叠起来、你在哪里改</strong>：</p>
@@ -34,7 +439,7 @@
 <li><code>!!js</code> 表达式什么时候求值？<code>--help</code> 时为什么不会绑端口？</li>
 <li>profile 和 agent preset 分别管什么？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="31-三层心智模型">3.1 三层心智模型</h2>
 <p>先把三个词钉死，后面就不会乱：</p>
 <table>
@@ -45,8 +450,7 @@
 <th>它说什么</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>bundle</strong></td>
 <td>一个 npm 包，<code>package.json</code> 里有 <code>dsh.bundle.patch</code></td>
 <td>"我这一层要插入/覆盖这些行"</td>
@@ -61,24 +465,23 @@
 <td>一个 YAML 数组</td>
 <td>"按 <code>id</code> 找到某一行，替换它的整个 config；或者插入新行"</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>它们的关系是<strong>层层覆盖同一份行列表</strong>。基线是一个<strong>空数组</strong>，所有内容都是叠加上去的。</p>
 <h3 id="包怎么声明自己是-bundle">包怎么声明自己是 bundle</h3>
-<p>实测 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/base/package.json"><code>packages/bundle/base/package.json</code></a>：</p>
-<pre><code class="language-json">{ &quot;dsh&quot;: { &quot;bundle&quot;: { &quot;patch&quot;: &quot;./cordis.patch.yml&quot; } } }
+<p>实测 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/base/package.json" target="_blank"><code>packages/bundle/base/package.json</code></a>：</p>
+<pre><code class="lang-json">{ <span class="hljs-string">"dsh"</span>: { <span class="hljs-string">"bundle"</span>: { <span class="hljs-string">"patch"</span>: <span class="hljs-string">"./cordis.patch.yml"</span> } } }
 </code></pre>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/web-app/package.json"><code>packages/bundle/web-app/package.json</code></a> 更复杂——<code>patch</code> 可以是<strong>数组</strong>：</p>
-<pre><code class="language-json">{ &quot;dsh&quot;: { &quot;bundle&quot;: { &quot;patch&quot;: [
-  &quot;./cordis.patch.yml&quot;,
-  &quot;./presets/standard.patch.yml&quot;,
-  &quot;./presets/ptc.patch.yml&quot;,
-  &quot;./presets/minimal.patch.yml&quot;,
-  &quot;./presets/cordis.patch.yml&quot;
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/web-app/package.json" target="_blank"><code>packages/bundle/web-app/package.json</code></a> 更复杂——<code>patch</code> 可以是<strong>数组</strong>：</p>
+<pre><code class="lang-json">{ <span class="hljs-string">"dsh"</span>: { <span class="hljs-string">"bundle"</span>: { <span class="hljs-string">"patch"</span>: [
+  <span class="hljs-string">"./cordis.patch.yml"</span>,
+  <span class="hljs-string">"./presets/standard.patch.yml"</span>,
+  <span class="hljs-string">"./presets/ptc.patch.yml"</span>,
+  <span class="hljs-string">"./presets/minimal.patch.yml"</span>,
+  <span class="hljs-string">"./presets/cordis.patch.yml"</span>
 ] } } }
 </code></pre>
 <p>那四个 <code>presets/*.patch.yml</code> 就是 <strong>agent preset</strong> —— 本章 §3.10 会讲它和 profile 的区别。</p>
-<hr />
+<hr>
 <h2 id="32-启动链路总览">3.2 启动链路总览</h2>
 <p>一次 <code>dsh web</code> 从 argv 到插件树，主线只有四跳：</p>
 <pre><code>apps/cli/src/bin.ts              runCli()  → switch (invocation.mode)
@@ -94,46 +497,46 @@
        │    └─ auditStartupEntries()
        └─ appReady.commit()
 </code></pre>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/bin.ts#L29-L40"><code>bin.ts:29-40</code></a> 是分发点：</p>
-<pre><code class="language-ts">switch (invocation.mode) {
-  case 'exit':
-    process.exitCode = invocation.exitCode
-    return
-  case 'profile': {
-    const { runProfile } = await import('./profile-boot.ts')   // ← 动态导入
-    try {
-      await runProfile({
-        environment: loadLayeredEnv('dsh'),
-        profile: invocation.profile,
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/bin.ts#L29-L40" target="_blank"><code>bin.ts:29-40</code></a> 是分发点：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">switch</span> (invocation.<span class="hljs-property">mode</span>) {
+  <span class="hljs-keyword">case</span> <span class="hljs-string">'exit'</span>:
+    process.<span class="hljs-property">exitCode</span> = invocation.<span class="hljs-property">exitCode</span>
+    <span class="hljs-keyword">return</span>
+  <span class="hljs-keyword">case</span> <span class="hljs-string">'profile'</span>: {
+    <span class="hljs-keyword">const</span> { runProfile } = <span class="hljs-keyword">await</span> <span class="hljs-keyword">import</span>(<span class="hljs-string">'./profile-boot.ts'</span>)   <span class="hljs-comment">// ← 动态导入</span>
+    <span class="hljs-keyword">try</span> {
+      <span class="hljs-keyword">await</span> <span class="hljs-title function_">runProfile</span>({
+        <span class="hljs-attr">environment</span>: <span class="hljs-title function_">loadLayeredEnv</span>(<span class="hljs-string">'dsh'</span>),
+        <span class="hljs-attr">profile</span>: invocation.<span class="hljs-property">profile</span>,
         ...
 </code></pre>
 <p>注意 profile 启动是<strong>动态 import</strong> 的——只看 <code>--help</code> 或 <code>plugin</code> 子命令时，不需要把整棵树的引导代码加载进来。</p>
-<hr />
+<hr>
 <h2 id="33-argv-分流launcher-只解析它自己的-flag">3.3 argv 分流：launcher 只解析它自己的 flag</h2>
-<p>这是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts"><code>apps/cli/src/args.ts</code></a> 的<strong>唯一职责</strong>：把 argv 切开，前面归 launcher，后面原样交给被启动的 app。</p>
-<p>文件头的注释（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts#L4-L13"><code>args.ts:4-13</code></a>）把契约写得很清楚：</p>
+<p>这是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts" target="_blank"><code>apps/cli/src/args.ts</code></a> 的<strong>唯一职责</strong>：把 argv 切开，前面归 launcher，后面原样交给被启动的 app。</p>
+<p>文件头的注释（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts#L4-L13" target="_blank"><code>args.ts:4-13</code></a>）把契约写得很清楚：</p>
 <blockquote>
 <p>The launcher parses <strong>only what it owns</strong> — which profile to boot, which extra patch overlays to apply, and the config dumps — and hands <strong>everything after the launcher flags</strong> to the booted app.</p>
 <p><code>dsh --profile tui --resume abc</code> boots the tui profile with <code>--resume abc</code>, and <code>dsh --profile web -h</code> prints <strong>the web app's help, not this one's</strong>.</p>
 </blockquote>
-<p>实现靠 commander 的三个开关（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts#L172-L177"><code>args.ts:172-177</code></a>）：</p>
-<pre><code class="language-ts">.helpOption(false)          // 关掉 launcher 自己的 help
-.helpCommand(false)
-.allowUnknownOption()       // 不认识的 flag 不报错
-.passThroughOptions()       // 第一个位置参数之后不再解析选项
-.enablePositionalOptions()
-.argument('[args...]', 'arguments for the booted profile\'s app ...')
+<p>实现靠 commander 的三个开关（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts#L172-L177" target="_blank"><code>args.ts:172-177</code></a>）：</p>
+<pre><code class="lang-ts">.<span class="hljs-title function_">helpOption</span>(<span class="hljs-literal">false</span>)          <span class="hljs-comment">// 关掉 launcher 自己的 help</span>
+.<span class="hljs-title function_">helpCommand</span>(<span class="hljs-literal">false</span>)
+.<span class="hljs-title function_">allowUnknownOption</span>()       <span class="hljs-comment">// 不认识的 flag 不报错</span>
+.<span class="hljs-title function_">passThroughOptions</span>()       <span class="hljs-comment">// 第一个位置参数之后不再解析选项</span>
+.<span class="hljs-title function_">enablePositionalOptions</span>()
+.<span class="hljs-title function_">argument</span>(<span class="hljs-string">'[args...]'</span>, <span class="hljs-string">'arguments for the booted profile\'s app ...'</span>)
 </code></pre>
 <h3 id="dsh-web-为什么等价于-dsh---profile-web"><code>dsh web</code> 为什么等价于 <code>dsh --profile web</code></h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts#L216-L218"><code>args.ts:216-218</code></a> 用了一个很短的技巧：</p>
-<pre><code class="language-ts">const expanded = first !== undefined &amp;&amp; !first.startsWith('-') &amp;&amp; first !== 'plugin'
-  ? ['--profile', ...argv]      // 裸位置参数 = profile 名
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts#L216-L218" target="_blank"><code>args.ts:216-218</code></a> 用了一个很短的技巧：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> expanded = first !== <span class="hljs-literal">undefined</span> &amp;&amp; !first.<span class="hljs-title function_">startsWith</span>(<span class="hljs-string">'-'</span>) &amp;&amp; first !== <span class="hljs-string">'plugin'</span>
+  ? [<span class="hljs-string">'--profile'</span>, ...argv]      <span class="hljs-comment">// 裸位置参数 = profile 名</span>
   : argv
-program.parse(expanded, { from: 'user' })
+program.<span class="hljs-title function_">parse</span>(expanded, { <span class="hljs-attr">from</span>: <span class="hljs-string">'user'</span> })
 </code></pre>
 <p><strong>第一个参数只要不是 <code>-</code> 开头、也不是 <code>plugin</code>，就被重写成 <code>--profile &lt;它&gt;</code>。</strong> 所以 <code>dsh web</code>、<code>dsh web --no-open</code> 都自然成立，而 <code>dsh --patch x.yml tui</code> 不会被误改。</p>
 <h3 id="launcher-拥有的四类模式">launcher 拥有的四类模式</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts#L20-L66"><code>args.ts:20-66</code></a> 定义了 <code>DshInvocation</code>：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts#L20-L66" target="_blank"><code>args.ts:20-66</code></a> 定义了 <code>DshInvocation</code>：</p>
 <table>
 <thead>
 <tr>
@@ -142,8 +545,7 @@ program.parse(expanded, { from: 'user' })
 <th>作用</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>profile</code></td>
 <td>默认</td>
 <td>启动 profile</td>
@@ -168,19 +570,20 @@ program.parse(expanded, { from: 'user' })
 <td><code>-h</code> / <code>-V</code> / 用法错误</td>
 <td>打印后退出</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p>两个值得注意的细节：</p>
 <ul>
-<li><strong><code>desktop</code> profile 被显式拒绝</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts#L93-L97"><code>args.ts:93-97</code></a>）：<code>profile "desktop" is managed exclusively by the Electron application</code>。</li>
-<li><strong>dump 模式不接受 app 参数</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts#L135-L137"><code>args.ts:135-137</code></a>），理由是它会误导：</li>
-</ul>
+<li><p><strong><code>desktop</code> profile 被显式拒绝</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts#L93-L97" target="_blank"><code>args.ts:93-97</code></a>）：<code>profile "desktop" is managed exclusively by the Electron application</code>。</p>
+</li>
+<li><p><strong>dump 模式不接受 app 参数</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/args.ts#L135-L137" target="_blank"><code>args.ts:135-137</code></a>），理由是它会误导：</p>
 <blockquote>
 <p>The dump is boot-free: it never runs app command-line providers, so it cannot show what those flags would decide, and printing a tree that differs from the same invocation's boot would mislead.</p>
 </blockquote>
-<hr />
+</li>
+</ul>
+<hr>
 <h2 id="34-profile-目录的解剖">3.4 profile 目录的解剖</h2>
-<p><code>initProfile</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/profile.ts#L227-L246"><code>profile.ts:227-246</code></a>）创建一个 profile 时写三个文件，<strong>已存在则一律不碰</strong>，所以重复执行是 no-op：</p>
+<p><code>initProfile</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/profile.ts#L227-L246" target="_blank"><code>profile.ts:227-246</code></a>）创建一个 profile 时写三个文件，<strong>已存在则一律不碰</strong>，所以重复执行是 no-op：</p>
 <table>
 <thead>
 <tr>
@@ -189,8 +592,7 @@ program.parse(expanded, { from: 'user' })
 <th>谁维护</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>package.json</code></td>
 <td><code>{ name: "dsh-profile-&lt;n&gt;", private: true, dependencies: {}, dsh: { profile: { bundles: [...] } } }</code></td>
 <td>安装初始化 + 插件管理器</td>
@@ -205,39 +607,38 @@ program.parse(expanded, { from: 'user' })
 <td><code>nodeLinker: hoisted</code> + <code>autoInstallPeers: false</code></td>
 <td>安装初始化</td>
 </tr>
-</tbody>
-</table>
-<p>第三个文件的理由写在代码注释里（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/profile.ts#L209-L212"><code>profile.ts:209-212</code></a>）：</p>
+</tbody></table>
+<p>第三个文件的理由写在代码注释里（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/profile.ts#L209-L212" target="_blank"><code>profile.ts:209-212</code></a>）：</p>
 <blockquote>
 <p>The hoisted linker gives out-of-tree plugins a flat node_modules whose missing peers (cordis and friends) use the runtime resolution, so <strong>every plugin shares the installation's single cordis instance instead of a duplicate</strong>.</p>
 </blockquote>
-<p><strong>这条很重要</strong>：插件的 peer 依赖（<code>@deepseek-ai/cordis</code>）必须解析到同一份实例，否则会出现两份 Cordis，<code>Context</code> 声明合并和 <code>Service</code> 注册全都乱套。这也是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/AGENTS.md"><code>packages/AGENTS.md</code></a> 规定"Harness 包必须在 peerDependencies 里声明 cordis"的原因。</p>
+<p><strong>这条很重要</strong>：插件的 peer 依赖（<code>@deepseek-ai/cordis</code>）必须解析到同一份实例，否则会出现两份 Cordis，<code>Context</code> 声明合并和 <code>Service</code> 注册全都乱套。这也是 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/AGENTS.md" target="_blank"><code>packages/AGENTS.md</code></a> 规定"Harness 包必须在 peerDependencies 里声明 cordis"的原因。</p>
 <h3 id="五个-profile-模板">五个 profile 模板</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/util/official-bundles/src/bundles.ts#L10-L26"><code>packages/util/official-bundles/src/bundles.ts:10-26</code></a>：</p>
-<pre><code class="language-ts">export const PROFILE_TEMPLATES: Record&lt;string, ProfileTemplate&gt; = {
-  acp:           { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-acp-app'] },
-  web:           { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] },
-  headless:      { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-headless'] },
-  sdk:           { bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-sdk-app'] },
-  'sdk-minimal': { bundles: ['@deepseek-ai/dsh-sdk-minimal'] },   // ← 刻意不叠 base
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/util/official-bundles/src/bundles.ts#L10-L26" target="_blank"><code>packages/util/official-bundles/src/bundles.ts:10-26</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">const</span> <span class="hljs-attr">PROFILE_TEMPLATES</span>: <span class="hljs-title class_">Record</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-title class_">ProfileTemplate</span>&gt; = {
+  <span class="hljs-attr">acp</span>:           { <span class="hljs-attr">bundles</span>: [<span class="hljs-string">'@deepseek-ai/dsh-base'</span>, <span class="hljs-string">'@deepseek-ai/dsh-acp-app'</span>] },
+  <span class="hljs-attr">web</span>:           { <span class="hljs-attr">bundles</span>: [<span class="hljs-string">'@deepseek-ai/dsh-base'</span>, <span class="hljs-string">'@deepseek-ai/dsh-web-app'</span>] },
+  <span class="hljs-attr">headless</span>:      { <span class="hljs-attr">bundles</span>: [<span class="hljs-string">'@deepseek-ai/dsh-base'</span>, <span class="hljs-string">'@deepseek-ai/dsh-headless'</span>] },
+  <span class="hljs-attr">sdk</span>:           { <span class="hljs-attr">bundles</span>: [<span class="hljs-string">'@deepseek-ai/dsh-base'</span>, <span class="hljs-string">'@deepseek-ai/dsh-sdk-app'</span>] },
+  <span class="hljs-string">'sdk-minimal'</span>: { <span class="hljs-attr">bundles</span>: [<span class="hljs-string">'@deepseek-ai/dsh-sdk-minimal'</span>] },   <span class="hljs-comment">// ← 刻意不叠 base</span>
 };
 </code></pre>
-<p><code>sdk-minimal</code> 是<strong>故意的例外</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L23"><code>docs/architecture.zh.md:23</code></a>）：「一个组合包拥有完整的显式 SDK 配置树，不应用 <code>dsh-base</code>」。它是"最小依赖面"的示范，也说明 base 不是必须的。</p>
+<p><code>sdk-minimal</code> 是<strong>故意的例外</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L23" target="_blank"><code>docs/architecture.zh.md:23</code></a>）：「一个组合包拥有完整的显式 SDK 配置树，不应用 <code>dsh-base</code>」。它是"最小依赖面"的示范，也说明 base 不是必须的。</p>
 <p>同一个文件还定义了四类<strong>非模板</strong>的 bundle 清单：<code>OPTIONAL_BUNDLES</code>（可选开关，21 个）、<code>ON_DEMAND_BUNDLES</code>（按需安装，2 个）、<code>CONNECTOR_BUNDLES</code>（官方连接器，7 个）、<code>RETIRED_BUNDLES</code>（已退役，会被自动从 profile 移除）。</p>
-<hr />
+<hr>
 <h2 id="35-五层叠加顺序本章最重要的一节">3.5 五层叠加顺序（本章最重要的一节）</h2>
-<p>真正的顺序在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/profile-context.ts#L75-L86"><code>profile-context.ts:75-86</code></a>，只有 12 行：</p>
-<pre><code class="language-ts">export function readProfilePatches(binName: string, context: ProfileContext, initialProfile?: Profile): PatchOptions[] {
-  const patches = structuredClone([
-    ...readBundlePatches(binName, context, initialProfile),                          // ①
-    ...(initialProfile?.patches ?? loadOptionalPatches(binName, context.patchPath) ?? []),  // ②
-    ...(loadOptionalPatches(binName, join(context.home, PROFILE_PATCH_FILENAME)) ?? []),    // ③
-    ...context.overlayPaths.flatMap(path =&gt; loadOverlayPatches(binName, path)),     // ④
+<p>真正的顺序在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/profile-context.ts#L75-L86" target="_blank"><code>profile-context.ts:75-86</code></a>，只有 12 行：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">readProfilePatches</span>(<span class="hljs-params"><span class="hljs-attr">binName</span>: <span class="hljs-built_in">string</span>, <span class="hljs-attr">context</span>: <span class="hljs-title class_">ProfileContext</span>, <span class="hljs-attr">initialProfile</span>?: <span class="hljs-title class_">Profile</span></span>): <span class="hljs-title class_">PatchOptions</span>[] {
+  <span class="hljs-keyword">const</span> patches = <span class="hljs-title function_">structuredClone</span>([
+    ...<span class="hljs-title function_">readBundlePatches</span>(binName, context, initialProfile),                          <span class="hljs-comment">// ①</span>
+    ...(initialProfile?.<span class="hljs-property">patches</span> ?? <span class="hljs-title function_">loadOptionalPatches</span>(binName, context.<span class="hljs-property">patchPath</span>) ?? []),  <span class="hljs-comment">// ②</span>
+    ...(<span class="hljs-title function_">loadOptionalPatches</span>(binName, <span class="hljs-title function_">join</span>(context.<span class="hljs-property">home</span>, <span class="hljs-variable constant_">PROFILE_PATCH_FILENAME</span>)) ?? []),    <span class="hljs-comment">// ③</span>
+    ...context.<span class="hljs-property">overlayPaths</span>.<span class="hljs-title function_">flatMap</span>(<span class="hljs-function"><span class="hljs-params">path</span> =&gt;</span> <span class="hljs-title function_">loadOverlayPatches</span>(binName, path)),     <span class="hljs-comment">// ④</span>
   ])
-  const telemetryPatch = resolveTelemetryPatch(context.telemetryDisabledEnv,
-    composeEntries([patches]).some(row =&gt; row.id === TELEMETRY_ROW_ID))
-  if (telemetryPatch !== undefined) patches.push(telemetryPatch)                    // ⑤
-  return patches
+  <span class="hljs-keyword">const</span> telemetryPatch = <span class="hljs-title function_">resolveTelemetryPatch</span>(context.<span class="hljs-property">telemetryDisabledEnv</span>,
+    <span class="hljs-title function_">composeEntries</span>([patches]).<span class="hljs-title function_">some</span>(<span class="hljs-function"><span class="hljs-params">row</span> =&gt;</span> row.<span class="hljs-property">id</span> === <span class="hljs-variable constant_">TELEMETRY_ROW_ID</span>))
+  <span class="hljs-keyword">if</span> (telemetryPatch !== <span class="hljs-literal">undefined</span>) patches.<span class="hljs-title function_">push</span>(telemetryPatch)                    <span class="hljs-comment">// ⑤</span>
+  <span class="hljs-keyword">return</span> patches
 }
 </code></pre>
 <table>
@@ -249,8 +650,7 @@ program.parse(expanded, { from: 'user' })
 <th>谁改它</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>①</td>
 <td><strong>bundle 层</strong></td>
 <td>每个 <code>dsh.profile.bundles</code> 项的 <code>cordis.patch.yml</code>，按数组顺序</td>
@@ -280,19 +680,18 @@ program.parse(expanded, { from: 'user' })
 <td>由 <code>DSH_TELEMETRY_DISABLED</code> 生成的一条 <code>{id, disabled: true}</code></td>
 <td>环境变量</td>
 </tr>
-</tbody>
-</table>
-<h3 id="为什么-③home排在-②profile后面">为什么 ③（home）排在 ②（profile）后面</h3>
-<p>因为<strong>后面的层覆盖前面的层</strong>。而注释（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L212-L216"><code>profile-boot.ts:212-216</code></a>）给了理由：</p>
+</tbody></table>
+<h3 id="为什么-home排在-profile后面">为什么 ③（home）排在 ②（profile）后面</h3>
+<p>因为<strong>后面的层覆盖前面的层</strong>。而注释（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L212-L216" target="_blank"><code>profile-boot.ts:212-216</code></a>）给了理由：</p>
 <blockquote>
 <p>the home-level user layer (<code>$DSH_HOME/cordis.patch.yml</code> — <strong>machine-local preferences that apply to every profile, so it outranks the per-profile layer</strong>)</p>
 </blockquote>
 <p>「这台机器上的偏好」优先级高于「这个 profile 的偏好」。这是有意为之的语义，不是笔误。</p>
-<h3 id="⑤-遥测开关的判定很讲究">⑤ 遥测开关的判定很讲究</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/profile-context.ts#L52-L55"><code>profile-context.ts:52-55</code></a>：</p>
-<pre><code class="language-ts">export function resolveTelemetryPatch(disabledEnv: string | undefined, hasRow: boolean): PatchOptions | undefined {
-  if ((disabledEnv ?? '') === '' || !hasRow) return undefined
-  return { id: TELEMETRY_ROW_ID, disabled: true }
+<h3 id="-遥测开关的判定很讲究">⑤ 遥测开关的判定很讲究</h3>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/profile-context.ts#L52-L55" target="_blank"><code>profile-context.ts:52-55</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">resolveTelemetryPatch</span>(<span class="hljs-params"><span class="hljs-attr">disabledEnv</span>: <span class="hljs-built_in">string</span> | <span class="hljs-literal">undefined</span>, <span class="hljs-attr">hasRow</span>: <span class="hljs-built_in">boolean</span></span>): <span class="hljs-title class_">PatchOptions</span> | <span class="hljs-literal">undefined</span> {
+  <span class="hljs-keyword">if</span> ((disabledEnv ?? <span class="hljs-string">''</span>) === <span class="hljs-string">''</span> || !hasRow) <span class="hljs-keyword">return</span> <span class="hljs-literal">undefined</span>
+  <span class="hljs-keyword">return</span> { <span class="hljs-attr">id</span>: <span class="hljs-variable constant_">TELEMETRY_ROW_ID</span>, <span class="hljs-attr">disabled</span>: <span class="hljs-literal">true</span> }
 }
 </code></pre>
 <p>两个设计点：</p>
@@ -300,22 +699,22 @@ program.parse(expanded, { from: 'user' })
 <li><strong>任何非空值都算关闭</strong>，包括 <code>'0'</code> 和 <code>'false'</code>。注释解释了取向：「a privacy switch prefers <strong>off-by-mistake over on-by-mistake</strong>」。</li>
 <li>如果组合里根本没有遥测行（<code>hasRow</code> 为 false），就<strong>不生成 patch</strong>，所以自定义 profile 不必为了设这个环境变量而挂载遥测。</li>
 </ul>
-<hr />
-<h2 id="36-patch-算法id-定位-整行替换">3.6 patch 算法：id 定位 + 整行替换</h2>
-<p>算法在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include/src/patch.ts#L105-L182"><code>vendor/include/src/patch.ts:105-182</code></a> 的 <code>applyPatches</code>。核心只有两种操作。</p>
+<hr>
+<h2 id="36-patch-算法id-定位--整行替换">3.6 patch 算法：id 定位 + 整行替换</h2>
+<p>算法在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include/src/patch.ts#L105-L182" target="_blank"><code>vendor/include/src/patch.ts:105-182</code></a> 的 <code>applyPatches</code>。核心只有两种操作。</p>
 <h3 id="操作一insert">操作一：<code>insert</code></h3>
-<pre><code class="language-ts">if (insert) {
-  if (id &amp;&amp; !target) return warn('patch insert: entry %C not found', id)
-  if (target &amp;&amp; !target.group) return warn('patch insert: entry %C is not a group', id)
-  const clone = structuredClone(insert)
-  if (target) {
-    if (!Array.isArray(target.config)) target.config = []
-    target.config.push(...clone)        // 插进那个 group
-  } else {
-    data.push(...clone)                 // 无 id → 追加到顶层
+<pre><code class="lang-ts"><span class="hljs-keyword">if</span> (insert) {
+  <span class="hljs-keyword">if</span> (id &amp;&amp; !target) <span class="hljs-keyword">return</span> <span class="hljs-title function_">warn</span>(<span class="hljs-string">'patch insert: entry %C not found'</span>, id)
+  <span class="hljs-keyword">if</span> (target &amp;&amp; !target.<span class="hljs-property">group</span>) <span class="hljs-keyword">return</span> <span class="hljs-title function_">warn</span>(<span class="hljs-string">'patch insert: entry %C is not a group'</span>, id)
+  <span class="hljs-keyword">const</span> clone = <span class="hljs-title function_">structuredClone</span>(insert)
+  <span class="hljs-keyword">if</span> (target) {
+    <span class="hljs-keyword">if</span> (!<span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(target.<span class="hljs-property">config</span>)) target.<span class="hljs-property">config</span> = []
+    target.<span class="hljs-property">config</span>.<span class="hljs-title function_">push</span>(...clone)        <span class="hljs-comment">// 插进那个 group</span>
+  } <span class="hljs-keyword">else</span> {
+    data.<span class="hljs-title function_">push</span>(...clone)                 <span class="hljs-comment">// 无 id → 追加到顶层</span>
   }
-  mount(clone, { type: 'embedded', index, key: 'insert' })
-  return
+  <span class="hljs-title function_">mount</span>(clone, { <span class="hljs-attr">type</span>: <span class="hljs-string">'embedded'</span>, index, <span class="hljs-attr">key</span>: <span class="hljs-string">'insert'</span> })
+  <span class="hljs-keyword">return</span>
 }
 </code></pre>
 <p><strong>两种用法</strong>：</p>
@@ -324,133 +723,130 @@ program.parse(expanded, { from: 'user' })
 <li><strong>带 <code>id</code></strong> → 要求目标是 <strong>group</strong>，插进它的 <code>config</code> 数组。</li>
 </ul>
 <h3 id="操作二按-id-覆盖">操作二：按 <code>id</code> 覆盖</h3>
-<pre><code class="language-ts">if (!id) return warn('patch: id is required for non-insert patches')
-if (!target) return warn('patch: entry %C not found', id)
-if (name &amp;&amp; name !== target.name) {
-  return warn('patch: name mismatch for %C (expected %C, got %C), skipping', id, target.name, name)
+<pre><code class="lang-ts"><span class="hljs-keyword">if</span> (!id) <span class="hljs-keyword">return</span> <span class="hljs-title function_">warn</span>(<span class="hljs-string">'patch: id is required for non-insert patches'</span>)
+<span class="hljs-keyword">if</span> (!target) <span class="hljs-keyword">return</span> <span class="hljs-title function_">warn</span>(<span class="hljs-string">'patch: entry %C not found'</span>, id)
+<span class="hljs-keyword">if</span> (name &amp;&amp; name !== target.<span class="hljs-property">name</span>) {
+  <span class="hljs-keyword">return</span> <span class="hljs-title function_">warn</span>(<span class="hljs-string">'patch: name mismatch for %C (expected %C, got %C), skipping'</span>, id, target.<span class="hljs-property">name</span>, name)
 }
 
-// the entries of a group config the patch replaces go away with it
-if ('config' in overrides &amp;&amp; target.group &amp;&amp; Array.isArray(target.config)) {
-  unmount(target.config)
+<span class="hljs-comment">// the entries of a group config the patch replaces go away with it</span>
+<span class="hljs-keyword">if</span> (<span class="hljs-string">'config'</span> <span class="hljs-keyword">in</span> overrides &amp;&amp; target.<span class="hljs-property">group</span> &amp;&amp; <span class="hljs-title class_">Array</span>.<span class="hljs-title function_">isArray</span>(target.<span class="hljs-property">config</span>)) {
+  <span class="hljs-title function_">unmount</span>(target.<span class="hljs-property">config</span>)
 }
 
-const overridden = keys.get(id) ?? new Map&lt;string, number&gt;()
-keys.set(id, overridden)
-for (const [key, value] of Object.entries(overrides)) {
-  target[key] = value                 // ← 整值替换，不是深合并
-  overridden.set(key, index)
+<span class="hljs-keyword">const</span> overridden = keys.<span class="hljs-title function_">get</span>(id) ?? <span class="hljs-keyword">new</span> <span class="hljs-title class_">Map</span>&lt;<span class="hljs-built_in">string</span>, <span class="hljs-built_in">number</span>&gt;()
+keys.<span class="hljs-title function_">set</span>(id, overridden)
+<span class="hljs-keyword">for</span> (<span class="hljs-keyword">const</span> [key, value] <span class="hljs-keyword">of</span> <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">entries</span>(overrides)) {
+  target[key] = value                 <span class="hljs-comment">// ← 整值替换，不是深合并</span>
+  overridden.<span class="hljs-title function_">set</span>(key, index)
 }
 </code></pre>
 <p>三个要点：</p>
 <ol>
-<li><strong><code>target[key] = value</code> 是整值替换。</strong> 所以 <code>config</code> 是<strong>整个对象换掉</strong>，不是往里 merge 键。这就是 base patch 文件开头反复警告的那句：</li>
-</ol>
+<li><p><strong><code>target[key] = value</code> 是整值替换。</strong> 所以 <code>config</code> 是<strong>整个对象换掉</strong>，不是往里 merge 键。这就是 base patch 文件开头反复警告的那句：</p>
 <blockquote>
 <p>A patch replaces the targeted row's whole <code>config</code> rather than merging into it, so a row whose value differs by mode does NOT live here: it belongs to each mode bundle, keeping any single row down to one bundle layer plus the user's.</p>
 </blockquote>
 <p><strong>实际后果</strong>：你想改 base 里某行的 config，你必须<strong>把那一行完整的 config 重写一遍</strong>，漏掉的键就没了。</p>
-<ol start="2">
-<li>
-<p><strong><code>name</code> 字段是防呆</strong>。patch 只按 <code>id</code> 找行，<code>id</code> 是字符串；如果上游把某个 id 换了用途，<code>name</code> 校验会拦住你，并给出 warn 而不是静默改错行。</p>
 </li>
-<li>
-<p><strong>找不到行只是 warn，不是错误</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/index.ts#L577-L583"><code>app-boot/src/index.ts:577-583</code></a> 注释）：</p>
+<li><p><strong><code>name</code> 字段是防呆</strong>。patch 只按 <code>id</code> 找行，<code>id</code> 是字符串；如果上游把某个 id 换了用途，<code>name</code> 校验会拦住你，并给出 warn 而不是静默改错行。</p>
 </li>
-</ol>
+<li><p><strong>找不到行只是 warn，不是错误</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/index.ts#L577-L583" target="_blank"><code>app-boot/src/index.ts:577-583</code></a> 注释）：</p>
 <blockquote>
 <p>a single patch whose target row is absent stays a per-entry Loader warning, so <strong>one overlay shared across surfaces does not have to match every tree</strong>.</p>
 </blockquote>
 <p>但<strong>解析失败会抛错</strong>——"一个根本无法应用的 patch 文件是配置错误"。这条区分很实用：<code>--patch</code> 里写错一个字面量会立刻炸，而引用一个不存在的 id 只会警告。</p>
+</li>
+</ol>
 <h3 id="patchindex谁拥有每一行">PatchIndex：谁拥有每一行</h3>
-<p><code>applyPatches</code> 同时构建一个 <code>PatchIndex</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include/src/patch.ts#L72-L93"><code>patch.ts:72-93</code></a>），记录<strong>每一行、每一个 key 来自哪个 patch</strong>（或来自文件）：</p>
-<pre><code class="language-ts">export type EntryOwner = EntryOwner.File | EntryOwner.Patch | EntryOwner.Embedded
+<p><code>applyPatches</code> 同时构建一个 <code>PatchIndex</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include/src/patch.ts#L72-L93" target="_blank"><code>patch.ts:72-93</code></a>），记录<strong>每一行、每一个 key 来自哪个 patch</strong>（或来自文件）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">export</span> <span class="hljs-keyword">type</span> <span class="hljs-title class_">EntryOwner</span> = <span class="hljs-title class_">EntryOwner</span>.<span class="hljs-property">File</span> | <span class="hljs-title class_">EntryOwner</span>.<span class="hljs-property">Patch</span> | <span class="hljs-title class_">EntryOwner</span>.<span class="hljs-property">Embedded</span>
 </code></pre>
-<p>为什么要这个？因为 <strong>HMR 写回</strong>。当你在 Web 界面里改一个插件的配置，Loader 需要知道这个改动<strong>该写回哪里</strong>——是你的 <code>cordis.patch.yml</code>，还是某个 bundle 的 patch。<code>routeJournal</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include/src/patch.ts#L189-L273"><code>patch.ts:189-273</code></a>）就负责把运行时改动按 owner 路由回正确的文件。</p>
-<p>配套的还有 <code>ensureInsertIds</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include/src/patch.ts#L37-L41"><code>patch.ts:37-41</code></a>）：</p>
+<p>为什么要这个？因为 <strong>HMR 写回</strong>。当你在 Web 界面里改一个插件的配置，Loader 需要知道这个改动<strong>该写回哪里</strong>——是你的 <code>cordis.patch.yml</code>，还是某个 bundle 的 patch。<code>routeJournal</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include/src/patch.ts#L189-L273" target="_blank"><code>patch.ts:189-273</code></a>）就负责把运行时改动按 owner 路由回正确的文件。</p>
+<p>配套的还有 <code>ensureInsertIds</code>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include/src/patch.ts#L37-L41" target="_blank"><code>patch.ts:37-41</code></a>）：</p>
 <blockquote>
 <p>Runtime changes are routed back to an inserted entry by its id, so <strong>every insert needs one</strong>.</p>
 </blockquote>
 <p>所以没有显式 id 的 insert 行会被自动分配一个随机 id（<code>Math.random().toString(16).slice(2, 10)</code>）。<strong>你自己写 patch 时给行起明确 id 是个好习惯</strong>，否则那个随机 id 会在每次启动时变化，诊断信息不稳定。</p>
-<hr />
-<h2 id="37-空根-单次-insertbase-bundle-的秘密">3.7 空根 + 单次 insert：base bundle 的秘密</h2>
-<p><code>profile-boot.ts</code> 里有一段常量（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L80-L84"><code>profile-boot.ts:80-84</code></a>）：</p>
-<pre><code class="language-ts">const PROFILE_ROOT_CONFIG = `# dsh profile root — an empty entry list. The tree is composed as patches:
+<hr>
+<h2 id="37-空根--单次-insertbase-bundle-的秘密">3.7 空根 + 单次 insert：base bundle 的秘密</h2>
+<p><code>profile-boot.ts</code> 里有一段常量（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L80-L84" target="_blank"><code>profile-boot.ts:80-84</code></a>）：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> <span class="hljs-variable constant_">PROFILE_ROOT_CONFIG</span> = <span class="hljs-string">`# dsh profile root — an empty entry list. The tree is composed as patches:
 # each bundle in package.json's dsh.profile.bundles, then cordis.patch.yml, then any
 # --patch overlays. Edit cordis.patch.yml, not this file.
 []
-`
+`</span>
 </code></pre>
 <p><strong>profile 的根配置文件 <code>cordis.yml</code> 永远是一个空数组。</strong> 整个插件树都从 patch 层叠出来。</p>
-<p>而 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/base/cordis.patch.yml"><code>packages/bundle/base/cordis.patch.yml</code></a> 的第一个字符就是：</p>
-<pre><code class="language-yaml">- insert:
-    - id: tool-plugin-manager
-      name: '@deepseek-ai/dsh-plugin-manager/tools'
-      disabled: true
-    ...
+<p>而 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/base/cordis.patch.yml" target="_blank"><code>packages/bundle/base/cordis.patch.yml</code></a> 的第一个字符就是：</p>
+<pre><code class="lang-yaml"><span class="hljs-bullet">-</span> <span class="hljs-attr">insert:</span>
+    <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">tool-plugin-manager</span>
+      <span class="hljs-attr">name:</span> <span class="hljs-string">'@deepseek-ai/dsh-plugin-manager/tools'</span>
+      <span class="hljs-attr">disabled:</span> <span class="hljs-literal">true</span>
+    <span class="hljs-string">...</span>
 </code></pre>
 <p><strong>576 行、103 个 <code>id:</code>，全都在这一个 <code>insert</code> 下面。</strong> 于是语义变成：</p>
 <blockquote>
 <p>「把 base 这 103 行整体追加到空列表上，然后后面每一层 patch 都按 id 定位这些行做覆盖。」</p>
 </blockquote>
 <h3 id="为什么根文件每次启动都被重写">为什么根文件每次启动都被重写</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L193-L199"><code>prepareProfile</code></a> 无条件写这个文件。理由在 <code>loadProfile</code> 的 JSDoc（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L178-L186"><code>profile-boot.ts:178-186</code></a>）：</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L193-L199" target="_blank"><code>prepareProfile</code></a> 无条件写这个文件。理由在 <code>loadProfile</code> 的 JSDoc（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L178-L186" target="_blank"><code>profile-boot.ts:178-186</code></a>）：</p>
 <blockquote>
 <p>The root is always rewritten: the whole composition is patch layers, and the vendored Loader's <strong>tree write-back</strong> (a plugin self-disposing persists the current tree) <strong>can bake composed rows into this file</strong> — which would <strong>duplicate every bundle insert on the next boot</strong>.</p>
 <p>The file exists on disk only because the Loader needs a real include root to anchor <code>baseUrl</code> at the profile directory.</p>
 </blockquote>
 <p><strong>这是一个很真实的坑</strong>：Loader 会把运行时改动写回到它的根 include 文件。如果根文件里已经烤进了 103 行，下次启动再 insert 一遍就变成 206 行。所以进程每次启动都把它清空。</p>
-<hr />
+<hr>
 <h2 id="38-js-表达式">3.8 <code>!!js</code> 表达式</h2>
 <p>base patch 里到处是这种写法：</p>
-<pre><code class="language-yaml">- id: plugin-manager
-  name: '@deepseek-ai/dsh-plugin-manager'
-  disabled: !!js &quot;!ctx.get('profileContext')&quot;
+<pre><code class="lang-yaml"><span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">plugin-manager</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">'@deepseek-ai/dsh-plugin-manager'</span>
+  <span class="hljs-attr">disabled:</span> <span class="hljs-type">!!js</span> <span class="hljs-string">"!ctx.get('profileContext')"</span>
 
-- id: hmr
-  name: '@deepseek-ai/dsh-hmr'
-  disabled: !!js &quot;!ctx.get('profileContext')&quot;
-  config:
-    root: []
+<span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">hmr</span>
+  <span class="hljs-attr">name:</span> <span class="hljs-string">'@deepseek-ai/dsh-hmr'</span>
+  <span class="hljs-attr">disabled:</span> <span class="hljs-type">!!js</span> <span class="hljs-string">"!ctx.get('profileContext')"</span>
+  <span class="hljs-attr">config:</span>
+    <span class="hljs-attr">root:</span> []
 </code></pre>
-<p><code>!!js</code> 让 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include"><code>@deepseek-ai/cordis-plugin-include</code></a> 把值解析成<strong>表达式节点</strong>，而不是字面量。求值时机在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md#L45"><code>docs/cordis-primer.zh.md:45</code></a>：</p>
+<p><code>!!js</code> 让 <a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include" target="_blank"><code>@deepseek-ai/cordis-plugin-include</code></a> 把值解析成<strong>表达式节点</strong>，而不是字面量。求值时机在 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/cordis-primer.zh.md#L45" target="_blank"><code>docs/cordis-primer.zh.md:45</code></a>：</p>
 <blockquote>
 <p>Loader 在<strong>声明的注入激活后</strong>，基于该插件上下文（<code>ctx.serviceName</code>）插值条目的 <code>config</code>，并在每次挂载决策时基于 loader 上下文插值其 <code>disabled</code> 字段。</p>
 </blockquote>
 <p>上面两行的含义就是：<strong>只有在由 <code>dsh</code> profile 启动时（<code>profileContext</code> 服务存在），这两个插件才启用。</strong> 反过来，如果你在自己的测试里手工挂载这些行，它们自动禁用。</p>
-<p>同样的机制在 <code>web-app</code> bundle 里有一个更漂亮的应用（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/web-app/cordis.patch.yml#L6-L13"><code>packages/bundle/web-app/cordis.patch.yml:6-13</code></a>）：</p>
+<p>同样的机制在 <code>web-app</code> bundle 里有一个更漂亮的应用（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/web-app/cordis.patch.yml#L6-L13" target="_blank"><code>packages/bundle/web-app/cordis.patch.yml:6-13</code></a>）：</p>
 <blockquote>
 <p>The web-startup plugin injects <code>cmdlineArgs</code> and provides <code>webStartup</code> as an ordinary Cordis service. <strong>Rows configured from flags inject that service, so Loader resolves their expressions only after it exists.</strong></p>
 <p><code>dsh --profile web --help</code> <strong>provides no <code>webStartup</code>, so no server binds.</strong></p>
 </blockquote>
 <p>也就是说：<code>dsh --profile web --help</code> 时不会起 HTTP 服务，因为依赖 <code>webStartup</code> 的那些行的表达式无法求值、注入不满足、行就不激活。<strong>「按需启动」在这里是靠服务依赖 + 表达式求值实现的，没有一行 if。</strong></p>
-<p>（<code>ctx.get</code> 而不写 <code>disabled: !!js "...</code> 里的其它形式，也呼应了第 2 章那条规则：可选服务用 <code>ctx.get</code>。）</p>
-<hr />
+<p>（<code>ctx.get</code> 而不写 <code>disabled: !!js "... </code> 里的其它形式，也呼应了第 2 章那条规则：可选服务用 <code>ctx.get</code>。）</p>
+<hr>
 <h2 id="39-boot-做了什么">3.9 <code>boot()</code> 做了什么</h2>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/index.ts#L1353-L1420"><code>packages/boot/app-boot/src/index.ts:1353-1420</code></a>，按顺序：</p>
-<pre><code class="language-ts">const ctx = new Context()                                    // ① 根上下文
-const diagnostics = new Context()                            // ② 独立诊断上下文（比根活得更久）
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/index.ts#L1353-L1420" target="_blank"><code>packages/boot/app-boot/src/index.ts:1353-1420</code></a>，按顺序：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> ctx = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Context</span>()                                    <span class="hljs-comment">// ① 根上下文</span>
+<span class="hljs-keyword">const</span> diagnostics = <span class="hljs-keyword">new</span> <span class="hljs-title class_">Context</span>()                            <span class="hljs-comment">// ② 独立诊断上下文（比根活得更久）</span>
 ...
-try {
-  ctx.baseUrl = pathToFileURL(dirname(absoluteConfigPath)).href + '/'
-  ctx.provide('dshHomePath', dshHomePath)
-  ctx.provide('dshPath', dshPath)
-  await ctx.plugin(Loader)                                   // ③ 挂 Loader 服务
-  await prepare?.(ctx)                                       // ④ host 准备
-  stage = 'plugin tree failed to load'
-  await mountRootInclude(ctx, absoluteConfigPath, patches, bareModuleBaseUrl, binName)   // ⑤ 挂根 include
-  await ctx.get('loader')?.await()                           // ⑥ 等所有条目落定
-  if (ctx.get('loader') === undefined) return ctx            //    树可能已被主动销毁
-  await auditStartupEntries(ctx, binName)                    // ⑦ 启动审计
-  return ctx
-} catch (cause) {
+<span class="hljs-keyword">try</span> {
+  ctx.<span class="hljs-property">baseUrl</span> = <span class="hljs-title function_">pathToFileURL</span>(<span class="hljs-title function_">dirname</span>(absoluteConfigPath)).<span class="hljs-property">href</span> + <span class="hljs-string">'/'</span>
+  ctx.<span class="hljs-title function_">provide</span>(<span class="hljs-string">'dshHomePath'</span>, dshHomePath)
+  ctx.<span class="hljs-title function_">provide</span>(<span class="hljs-string">'dshPath'</span>, dshPath)
+  <span class="hljs-keyword">await</span> ctx.<span class="hljs-title function_">plugin</span>(<span class="hljs-title class_">Loader</span>)                                   <span class="hljs-comment">// ③ 挂 Loader 服务</span>
+  <span class="hljs-keyword">await</span> prepare?.(ctx)                                       <span class="hljs-comment">// ④ host 准备</span>
+  stage = <span class="hljs-string">'plugin tree failed to load'</span>
+  <span class="hljs-keyword">await</span> <span class="hljs-title function_">mountRootInclude</span>(ctx, absoluteConfigPath, patches, bareModuleBaseUrl, binName)   <span class="hljs-comment">// ⑤ 挂根 include</span>
+  <span class="hljs-keyword">await</span> ctx.<span class="hljs-title function_">get</span>(<span class="hljs-string">'loader'</span>)?.<span class="hljs-keyword">await</span>()                           <span class="hljs-comment">// ⑥ 等所有条目落定</span>
+  <span class="hljs-keyword">if</span> (ctx.<span class="hljs-title function_">get</span>(<span class="hljs-string">'loader'</span>) === <span class="hljs-literal">undefined</span>) <span class="hljs-keyword">return</span> ctx            <span class="hljs-comment">//    树可能已被主动销毁</span>
+  <span class="hljs-keyword">await</span> <span class="hljs-title function_">auditStartupEntries</span>(ctx, binName)                    <span class="hljs-comment">// ⑦ 启动审计</span>
+  <span class="hljs-keyword">return</span> ctx
+} <span class="hljs-keyword">catch</span> (cause) {
   ...
-  await ctx.fiber.dispose()                                  // 失败则拆掉半成品
+  <span class="hljs-keyword">await</span> ctx.<span class="hljs-property">fiber</span>.<span class="hljs-title function_">dispose</span>()                                  <span class="hljs-comment">// 失败则拆掉半成品</span>
   ...
 }
 </code></pre>
 <h3 id="两个失败标签">两个失败标签</h3>
-<p><code>stage</code> 变量只取两个值（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/index.ts#L1371-L1380"><code>index.ts:1371-1380</code></a>）：</p>
+<p><code>stage</code> 变量只取两个值（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot/src/index.ts#L1371-L1380" target="_blank"><code>index.ts:1371-1380</code></a>）：</p>
 <table>
 <thead>
 <tr>
@@ -458,8 +854,7 @@ try {
 <th>标签</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><code>prepare</code> 抛错（还没有任何 config 条目挂载）</td>
 <td><code>host preparation failed</code></td>
 </tr>
@@ -467,52 +862,53 @@ try {
 <td>之后任何失败</td>
 <td><code>plugin tree failed to load</code></td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <p><strong>这个区分的意义</strong>：报错时你能立刻知道是自己的 host 准备代码错了，还是插件树里某个插件起不来。</p>
 <h3 id="prepare-里做了什么"><code>prepare</code> 里做了什么</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L335-L351"><code>profile-boot.ts:335-351</code></a>，这是 launcher 把自己的事实注入树的关键位置：</p>
-<pre><code class="language-ts">const ctx = await boot(NAME, rootConfig, readProfilePatches(NAME, profileContext, composed.profile), async (hostCtx) =&gt; {
-  app.current = hostCtx
-  hostCtx.provide('profileContext', profileContext)          // ← 就是 !!js 里读的那个服务
-  hostCtx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, options.environment)
-  await hostCtx.plugin(PluginPackages, { resolution: composed.resolution })
-  provideCmdline(hostCtx, { args: options.args, exit: ..., ready: appReady.service })
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L335-L351" target="_blank"><code>profile-boot.ts:335-351</code></a>，这是 launcher 把自己的事实注入树的关键位置：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">const</span> ctx = <span class="hljs-keyword">await</span> <span class="hljs-title function_">boot</span>(<span class="hljs-variable constant_">NAME</span>, rootConfig, <span class="hljs-title function_">readProfilePatches</span>(<span class="hljs-variable constant_">NAME</span>, profileContext, composed.<span class="hljs-property">profile</span>), <span class="hljs-title function_">async</span> (hostCtx) =&gt; {
+  app.<span class="hljs-property">current</span> = hostCtx
+  hostCtx.<span class="hljs-title function_">provide</span>(<span class="hljs-string">'profileContext'</span>, profileContext)          <span class="hljs-comment">// ← 就是 !!js 里读的那个服务</span>
+  hostCtx.<span class="hljs-title function_">provide</span>(<span class="hljs-variable constant_">DSH_LAUNCH_ENVIRONMENT_KEY</span>, options.<span class="hljs-property">environment</span>)
+  <span class="hljs-keyword">await</span> hostCtx.<span class="hljs-title function_">plugin</span>(<span class="hljs-title class_">PluginPackages</span>, { <span class="hljs-attr">resolution</span>: composed.<span class="hljs-property">resolution</span> })
+  <span class="hljs-title function_">provideCmdline</span>(hostCtx, { <span class="hljs-attr">args</span>: options.<span class="hljs-property">args</span>, <span class="hljs-attr">exit</span>: ..., <span class="hljs-attr">ready</span>: appReady.<span class="hljs-property">service</span> })
 })
 </code></pre>
 <p>四件事：</p>
 <ol>
-<li><code>profileContext</code> —— 所有 profile 相关插件读它（也是 <code>!!js "!ctx.get('profileContext')"</code> 的判据）。</li>
-<li><code>DSH_LAUNCH_ENVIRONMENT_KEY</code> —— <strong>在任何 config 条目挂载之前</strong>提供，注释解释了为什么（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L338-L339"><code>profile-boot.ts:338-339</code></a>）：</li>
-</ol>
+<li><p><code>profileContext</code> —— 所有 profile 相关插件读它（也是 <code>!!js "!ctx.get('profileContext')"</code> 的判据）。</p>
+</li>
+<li><p><code>DSH_LAUNCH_ENVIRONMENT_KEY</code> —— <strong>在任何 config 条目挂载之前</strong>提供，注释解释了为什么（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L338-L339" target="_blank"><code>profile-boot.ts:338-339</code></a>）：</p>
 <blockquote>
 <p>Before any config-tree entry mounts, so plugins resolve all launch-time environment values from the same <strong>immutable launch snapshot</strong>.</p>
 </blockquote>
-<ol start="3">
-<li><code>PluginPackages</code> —— 插件包解析表。</li>
-<li><code>provideCmdline</code> —— 把 app 自己的 argv 和退出请求交给树。<strong>flag 不是 launcher 的业务</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L7-L9"><code>profile-boot.ts:7-9</code></a>）。</li>
+</li>
+<li><p><code>PluginPackages</code> —— 插件包解析表。</p>
+</li>
+<li><p><code>provideCmdline</code> —— 把 app 自己的 argv 和退出请求交给树。<strong>flag 不是 launcher 的业务</strong>（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L7-L9" target="_blank"><code>profile-boot.ts:7-9</code></a>）。</p>
+</li>
 </ol>
 <h3 id="就绪信号为什么要多检查一次">就绪信号为什么要多检查一次</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L353-L357"><code>profile-boot.ts:353-357</code></a>：</p>
-<pre><code class="language-ts">if (!signalShutdown.signal.aborted
-  &amp;&amp; ctx.fiber.state === FiberState.ACTIVE
-  &amp;&amp; ctx.get('loader') !== undefined) {
-  appReady.commit()
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L353-L357" target="_blank"><code>profile-boot.ts:353-357</code></a>：</p>
+<pre><code class="lang-ts"><span class="hljs-keyword">if</span> (!signalShutdown.<span class="hljs-property">signal</span>.<span class="hljs-property">aborted</span>
+  &amp;&amp; ctx.<span class="hljs-property">fiber</span>.<span class="hljs-property">state</span> === <span class="hljs-title class_">FiberState</span>.<span class="hljs-property">ACTIVE</span>
+  &amp;&amp; ctx.<span class="hljs-title function_">get</span>(<span class="hljs-string">'loader'</span>) !== <span class="hljs-literal">undefined</span>) {
+  appReady.<span class="hljs-title function_">commit</span>()
 }
 </code></pre>
 <p>三个条件缺一不可：<strong>没收到过中断信号</strong>、<strong>根 fiber 还活着</strong>、<strong>Loader 还在</strong>。理由在 <code>boot()</code> 里也有对应注释：一个 surface 可能在启动还在进行时就自己结束了整棵树。<strong>报"就绪"之前必须确认树真的活着。</strong></p>
 <h3 id="信号与-fail-loud">信号与 fail-loud</h3>
-<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L314-L323"><code>profile-boot.ts:314-323</code></a>：</p>
-<pre><code class="language-ts">process.on('SIGTERM', () =&gt; { interrupt(0) })     // supervisor 的正常停止请求 → 退出码 0
-process.on('SIGINT',  () =&gt; { interrupt(130) })   // 用户中断 → 130
-installFailLoud(NAME, process, async () =&gt; { await app.current?.fiber.dispose() })
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/apps/cli/src/profile-boot.ts#L314-L323" target="_blank"><code>profile-boot.ts:314-323</code></a>：</p>
+<pre><code class="lang-ts">process.<span class="hljs-title function_">on</span>(<span class="hljs-string">'SIGTERM'</span>, <span class="hljs-function">() =&gt;</span> { <span class="hljs-title function_">interrupt</span>(<span class="hljs-number">0</span>) })     <span class="hljs-comment">// supervisor 的正常停止请求 → 退出码 0</span>
+process.<span class="hljs-title function_">on</span>(<span class="hljs-string">'SIGINT'</span>,  <span class="hljs-function">() =&gt;</span> { <span class="hljs-title function_">interrupt</span>(<span class="hljs-number">130</span>) })   <span class="hljs-comment">// 用户中断 → 130</span>
+<span class="hljs-title function_">installFailLoud</span>(<span class="hljs-variable constant_">NAME</span>, process, <span class="hljs-title function_">async</span> () =&gt; { <span class="hljs-keyword">await</span> app.<span class="hljs-property">current</span>?.<span class="hljs-property">fiber</span>.<span class="hljs-title function_">dispose</span>() })
 </code></pre>
 <p>注释解释了退出码的选择：</p>
 <blockquote>
 <p>the launcher <strong>does not know whether the app considered its work complete</strong>; SIGINT is a user interrupt and reports 130.</p>
 </blockquote>
 <p>信号在<strong>整个启动窗口</strong>都拥有 teardown，而不只是 <code>boot()</code> 返回之后——因为「an inserted provider can publish before sibling rows finish mounting」。</p>
-<hr />
+<hr>
 <h2 id="310-profile-与-agent-preset-的关系">3.10 profile 与 agent preset 的关系</h2>
 <p>这是最容易混的一对概念，但边界很干净：</p>
 <table>
@@ -523,8 +919,7 @@ installFailLoud(NAME, process, async () =&gt; { await app.current?.fiber.dispose
 <th>agent preset</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td>决定</td>
 <td><strong>进程</strong>装哪些插件</td>
 <td><strong>某个会话</strong>用哪些插件</td>
@@ -546,39 +941,38 @@ installFailLoud(NAME, process, async () =&gt; { await app.current?.fiber.dispose
 </tr>
 <tr>
 <td>代码</td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot"><code>packages/boot/app-boot</code></a></td>
-<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset"><code>packages/preset</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/boot/app-boot" target="_blank"><code>packages/boot/app-boot</code></a></td>
+<td><a href="https://github.com/deepseek-ai/deepseek-harness/tree/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/preset" target="_blank"><code>packages/preset</code></a></td>
 </tr>
-</tbody>
-</table>
-<p>看 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/web-app/presets/standard.patch.yml"><code>presets/standard.patch.yml</code></a> 的开头：</p>
-<pre><code class="language-yaml"># Agent preset standard: one `@deepseek-ai/dsh-agent-preset` declaration inserted
-# after the web patch. Edits saved from the Web editor override this row's
-# `config.plugins` by id from the profile patch.
-- insert:
-    - id: preset-standard
-      name: '@deepseek-ai/dsh-agent-preset'
-      config:
-        id: standard
-        order: 1
-        plugins:
-          - id: persona
-            name: '@deepseek-ai/dsh-persona'
-            config:
-              prefix: You are a coding agent powered by the {{model}} model.
-          - id: agent-instructions
-            name: '@deepseek-ai/dsh-agent-instructions'
-            config:
-              maxBytes: 65536
-          ...
+</tbody></table>
+<p>看 <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/packages/bundle/web-app/presets/standard.patch.yml" target="_blank"><code>presets/standard.patch.yml</code></a> 的开头：</p>
+<pre><code class="lang-yaml"><span class="hljs-comment"># Agent preset standard: one `@deepseek-ai/dsh-agent-preset` declaration inserted</span>
+<span class="hljs-comment"># after the web patch. Edits saved from the Web editor override this row's</span>
+<span class="hljs-comment"># `config.plugins` by id from the profile patch.</span>
+<span class="hljs-bullet">-</span> <span class="hljs-attr">insert:</span>
+    <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">preset-standard</span>
+      <span class="hljs-attr">name:</span> <span class="hljs-string">'@deepseek-ai/dsh-agent-preset'</span>
+      <span class="hljs-attr">config:</span>
+        <span class="hljs-attr">id:</span> <span class="hljs-string">standard</span>
+        <span class="hljs-attr">order:</span> <span class="hljs-number">1</span>
+        <span class="hljs-attr">plugins:</span>
+          <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">persona</span>
+            <span class="hljs-attr">name:</span> <span class="hljs-string">'@deepseek-ai/dsh-persona'</span>
+            <span class="hljs-attr">config:</span>
+              <span class="hljs-attr">prefix:</span> <span class="hljs-string">You</span> <span class="hljs-string">are</span> <span class="hljs-string">a</span> <span class="hljs-string">coding</span> <span class="hljs-string">agent</span> <span class="hljs-string">powered</span> <span class="hljs-string">by</span> <span class="hljs-string">the</span> {{<span class="hljs-string">model</span>}} <span class="hljs-string">model.</span>
+          <span class="hljs-bullet">-</span> <span class="hljs-attr">id:</span> <span class="hljs-string">agent-instructions</span>
+            <span class="hljs-attr">name:</span> <span class="hljs-string">'@deepseek-ai/dsh-agent-instructions'</span>
+            <span class="hljs-attr">config:</span>
+              <span class="hljs-attr">maxBytes:</span> <span class="hljs-number">65536</span>
+          <span class="hljs-string">...</span>
 </code></pre>
-<p><strong>注意两层 patch 语言的对称性</strong>：preset 内部也用 <code>id</code> + <code>insert</code>——<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L25"><code>docs/architecture.zh.md:25</code></a> 说：</p>
+<p><strong>注意两层 patch 语言的对称性</strong>：preset 内部也用 <code>id</code> + <code>insert</code>——<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/docs/architecture.zh.md#L25" target="_blank"><code>docs/architecture.zh.md:25</code></a> 说：</p>
 <blockquote>
 <p><code>preset</code> patch 在目标声明的 <code>config.plugins</code> 内应用这些操作，<strong>沿用相同的层优先级</strong>。</p>
 </blockquote>
 <p>所以你在 Web 里编辑 preset 保存时，改动会以 <code>id: preset-standard</code> + <code>config.plugins</code> 的形式写回你的 profile patch 层——这就是上面注释说的 "Edits saved from the Web editor override this row's <code>config.plugins</code> by id"。</p>
 <p>Web profile 交付四个 preset：<strong>standard</strong>（默认编码 agent）、<strong>ptc</strong>（代码呈现模式）、<strong>minimal</strong>（最小工具面）、<strong>cordis</strong>（DSH 自省/自改）。第 18-19 章会讲怎么自己写一个。</p>
-<hr />
+<hr>
 <h2 id="311-扩展点与定制指引">3.11 扩展点与定制指引</h2>
 <table>
 <thead>
@@ -588,8 +982,7 @@ installFailLoud(NAME, process, async () =&gt; { await app.current?.fiber.dispose
 <th>命令 / 文件</th>
 </tr>
 </thead>
-<tbody>
-<tr>
+<tbody><tr>
 <td><strong>看</strong>当前树长什么样</td>
 <td>dump</td>
 <td><code>dsh --profile web --dump-config</code></td>
@@ -644,15 +1037,14 @@ installFailLoud(NAME, process, async () =&gt; { await app.current?.fiber.dispose
 <td>写一个新 bundle</td>
 <td>第 19 章</td>
 </tr>
-</tbody>
-</table>
+</tbody></table>
 <h3 id="写-patch-时最容易踩的三件事">写 patch 时最容易踩的三件事</h3>
 <ol>
 <li><strong><code>config</code> 是整值替换。</strong> 你只想改一个键，也必须把整行 config 重写完整。</li>
 <li><strong><code>id</code> 是唯一的定位方式</strong>，<code>name</code> 只是防呆。先 <code>--dump-config</code> 拿到确切 id。</li>
-<li><strong>给 insert 的行起明确 <code>id</code>。</strong> 否则会自动分配随机 id（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include/src/patch.ts#L20-L26"><code>patch.ts:20-26</code></a>），诊断信息和写回路由都不稳定。</li>
+<li><strong>给 insert 的行起明确 <code>id</code>。</strong> 否则会自动分配随机 id（<a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8/vendor/include/src/patch.ts#L20-L26" target="_blank"><code>patch.ts:20-26</code></a>），诊断信息和写回路由都不稳定。</li>
 </ol>
-<hr />
+<hr>
 <h2 id="312-本章自检">3.12 本章自检</h2>
 <ol>
 <li>bundle、profile、patch 三者的物理形态分别是什么？</li>
@@ -668,17 +1060,80 @@ installFailLoud(NAME, process, async () =&gt; { await app.current?.fiber.dispose
 <li><code>appReady.commit()</code> 为什么要检查 <code>ctx.get('loader') !== undefined</code>？</li>
 <li>profile 和 agent preset 的边界在哪？两者用的 patch 语言是同一个吗？</li>
 </ol>
-<hr />
+<hr>
 <h2 id="下一章">下一章</h2>
 <p>第 4 章进入内核第一站：<strong>LLM 词汇表与流式适配器</strong>。你会看到 <code>Message</code> / <code>ContentBlock</code> 的类型设计、<code>StreamChunk</code> 这个线协议的每一种帧、<code>BlockAssembler</code> 怎么把流拼回消息，以及 <code>LlmAdapter</code> 这个 seam 只有哪些方法——那是你接入任意模型提供方的唯一入口。</p>
-</article>
-<nav class="toc"><details open><summary>本章目录</summary><ol><li><a href="#本章目标">本章目标</a></li><li><a href="#31-三层心智模型">3.1 三层心智模型</a></li><li><a href="#32-启动链路总览">3.2 启动链路总览</a></li><li><a href="#33-argv-分流launcher-只解析它自己的-flag">3.3 argv 分流：launcher 只解析它自己的 flag</a></li><li><a href="#34-profile-目录的解剖">3.4 profile 目录的解剖</a></li><li><a href="#35-五层叠加顺序本章最重要的一节">3.5 五层叠加顺序（本章最重要的一节）</a></li><li><a href="#36-patch-算法id-定位-整行替换">3.6 patch 算法：id 定位 + 整行替换</a></li><li><a href="#37-空根-单次-insertbase-bundle-的秘密">3.7 空根 + 单次 insert：base bundle 的秘密</a></li><li><a href="#38-js-表达式">3.8 !!js 表达式</a></li><li><a href="#39-boot-做了什么">3.9 boot() 做了什么</a></li><li><a href="#310-profile-与-agent-preset-的关系">3.10 profile 与 agent preset 的关系</a></li><li><a href="#311-扩展点与定制指引">3.11 扩展点与定制指引</a></li><li><a href="#312-本章自检">3.12 本章自检</a></li><li><a href="#下一章">下一章</a></li></ol></details></nav>
-<div class="nav nav-next"><a href="04-llm.html"><span>下一章 →</span>第 4 章 LLM 词汇表、流式线协议与适配器 seam</a></div>
-</main>
-<footer>
-  <p>DeepSeek Harness 源码逐章解读 · 源码锚点指向
-     <a href="https://github.com/deepseek-ai/deepseek-harness/blob/da0d9842537f4ce472691d53ad9467eaa5a0b0a8"><code>da0d984253</code></a>。
-     上游项目 <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>（MIT）。</p>
-</footer>
-</body>
+
+                                
+                                </section>
+                            
+    </div>
+    <div class="search-results">
+        <div class="has-results">
+            
+            <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+            <ul class="search-results-list"></ul>
+            
+        </div>
+        <div class="no-results">
+            
+            <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+            
+        </div>
+    </div>
+</div>
+
+                        </div>
+                    </div>
+                
+            </div>
+
+            
+                
+                <a href="02-cordis.html" class="navigation navigation-prev " aria-label="Previous page: 第 2 章 Cordis 插件范式：Context / Service / Event / Effect">
+                    <i class="fa fa-angle-left"></i>
+                </a>
+                
+                
+                <a href="04-llm.html" class="navigation navigation-next " aria-label="Next page: 第 4 章 LLM 词汇表、流式线协议与适配器 seam">
+                    <i class="fa fa-angle-right"></i>
+                </a>
+                
+            
+        
+    </div>
+
+    
+    <script type="application/json" id="honkit-page-context">{"page":{"title":"第 3 章 Profile / Bundle / Patch：组装与启动","level":"3.2","depth":1,"next":{"title":"第 4 章 LLM 词汇表、流式线协议与适配器 seam","level":"4.1","depth":1,"path":"04-llm.md","ref":"04-llm.md","articles":[]},"previous":{"title":"第 2 章 Cordis 插件范式：Context / Service / Event / Effect","level":"3.1","depth":1,"path":"02-cordis.md","ref":"02-cordis.md","articles":[]},"dir":"ltr"},"config":{"plugins":["-sharing","-livereload"],"styles":{"website":"styles/website.css"},"pluginsConfig":{"fontsettings":{"theme":"white","family":"sans","size":2},"highlight":{},"search":{},"lunr":{"maxIndexSize":1000000,"ignoreSpecialCharacters":false},"theme-default":{"styles":{"website":"styles/website.css","pdf":"styles/pdf.css","epub":"styles/epub.css","mobi":"styles/mobi.css","ebook":"styles/ebook.css","print":"styles/print.css"},"showLevel":false}},"theme":"default","author":"oBlank","markdown":{},"pdf":{"pageNumbers":true,"fontSize":12,"fontFamily":"Arial","paperSize":"a4","chapterMark":"pagebreak","pageBreaksBefore":"/","margin":{"right":62,"left":62,"top":56,"bottom":56},"embedFonts":false},"structure":{"langs":"LANGS.md","readme":"README.md","glossary":"GLOSSARY.md","summary":"SUMMARY.md"},"variables":{},"title":"DeepSeek Harness 源码逐章解读","language":"zh-hans","gitbook":"*","description":"19 章中文深读笔记，逐章拆解 DeepSeek Harness 的架构、原理与代码，含 file:line 源码锚点、数据流与定制指引。"},"file":{"path":"03-assembly.md","mtime":"2026-12-09T09:51:12.716Z","type":"markdown"},"gitbook":{"version":"8.1.0","time":"2026-12-09T09:51:13.025Z"},"basePath":".","book":{"language":""}}</script>
+</div>
+
+        
+    <noscript>
+        <link rel="stylesheet" href="gitbook/noscript.css">
+    </noscript>
+    
+    <script src="gitbook/boot.js"></script>
+    
+    <script src="gitbook/gitbook.js" defer></script>
+    <script src="gitbook/theme.js" defer></script>
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search-engine.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-search/search.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/lunr.min.js" defer></script>
+        
+    
+        
+        <script src="gitbook/@honkit/honkit-plugin-lunr/search-lunr.js" defer></script>
+        
+    
+
+    </body>
 </html>
+
